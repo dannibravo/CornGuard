@@ -22,7 +22,7 @@ Dev Convex (`upbeat-camel-718`) runs `feature/leaf-camera-guide`. Old app builds
 
 ## 2. Scan review: auto-verify at 80 %
 
-**Why:** in a 56-photo test of model v5, the old 60 % cut-off let 5 of 49 auto-verified scans through wrong; at 80 % it was 1 of 35 (`SCAN_REVIEW_THRESHOLD.md`).
+**Why:** in a 56-photo test of model v5, the old 60 % cut-off let 5 of 49 auto-verified scans through wrong; at 80 % it was 1 of 35 (`docs/SCAN_REVIEW_THRESHOLD.md`).
 
 ### Rule (`backend/convex/lib/scanReview.ts`, one place for the backend)
 

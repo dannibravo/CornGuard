@@ -8,7 +8,7 @@ const DAY = 24 * 60 * 60 * 1000;
 const scan = (over: Partial<Parameters<typeof reviewReasons>[0]> = {}) =>
   ({ confidence: 0.9, hasPhoto: true, capturedAt: NOW - DAY, sharedAt: NOW, ...over });
 
-test("cut-off is 80% (SCAN_REVIEW_THRESHOLD.md; KEEP IN SYNC with ConfidenceBand.AUTO_VERIFY_AT)", () => {
+test("cut-off is 80% (docs/SCAN_REVIEW_THRESHOLD.md; KEEP IN SYNC with ConfidenceBand.AUTO_VERIFY_AT)", () => {
   assert.equal(AUTO_VERIFY_CONFIDENCE, 0.8);
   assert.equal(AUTO_VERIFY_MAX_AGE_MS, 14 * DAY);
 });

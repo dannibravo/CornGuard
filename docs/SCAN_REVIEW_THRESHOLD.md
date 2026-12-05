@@ -4,9 +4,9 @@
 |---|---|
 | Date | 2026-12-04 |
 | Model | `cornguard_mobilenetv2_v5` |
-| Review cutoff | 60% now, **80% recommended** |
+| Review cutoff | **80%** since 2026-12-04 (60% before) |
 | Corn check cutoff | 50%, no change recommended yet (section 5) |
-| Status | **Proposed.** The app and backend still use 60% for review. |
+| Status | **Built** (2026-12-04) as a development value. Expert or adviser approval (D-07) still pending. |
 
 ## Summary
 
@@ -35,7 +35,7 @@ A shared scan waits for an admin if **any** of these is true:
 Otherwise it is verified automatically. Only verified scans count toward outbreak detection, so a wrong scan that is
 verified automatically can affect outbreak levels. Admins can still reject a scan after automatic verification.
 
-The rule is in `CornGuard/backend/convex/diagnosisRecords.ts` (`AUTO_VERIFY_CONFIDENCE`).
+The rule is in `CornGuard/backend/convex/lib/scanReview.ts` (`AUTO_VERIFY_CONFIDENCE`).
 
 ### What the admin checks
 

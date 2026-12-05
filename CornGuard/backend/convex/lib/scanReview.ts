@@ -4,7 +4,7 @@
  * One place for the rule, so `diagnosisRecords.share` (decides) and `admin.listRecords` (explains to
  * the admin) can't drift apart. Pure functions: unit-tested in scripts/scan-review.test.mts.
  *
- * Cut-off: 80% for model v5, from the 56-image test in SCAN_REVIEW_THRESHOLD.md (2026-12-04): at 60%
+ * Cut-off: 80% for model v5, from the 56-image test in docs/SCAN_REVIEW_THRESHOLD.md (2026-12-04): at 60%
  * 5 of 49 auto-verified scans were wrong, at 80% 1 of 35. DEVELOPMENT VALUE — decision gate D-07
  * needs an agricultural expert or the adviser to approve it, then a field test with expert labels.
  * KEEP IN SYNC with ConfidenceBand.AUTO_VERIFY_AT in the Android app.

@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Date | 2026-12-04 |
-| Status | **Proposal, not approved.** Nothing here is built. |
+| Status | **Built on `develop` (2026-12-04) as a development value. Not approved yet:** the decisions in section 9 are still open. |
 | Affects | Backend, admin website, Android app |
 | Evidence | [SCAN_REVIEW_THRESHOLD.md](SCAN_REVIEW_THRESHOLD.md) |
 | Needs approval from | Agricultural expert or adviser (decision gate D-07), and the team |
