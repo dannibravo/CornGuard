@@ -21,7 +21,10 @@ import com.cornguard.app.data.remote.convex.execute
 import com.cornguard.app.data.remote.convex.queryOnce
 import com.cornguard.app.data.repository.GisRepository
 import com.google.firebase.messaging.FirebaseMessaging
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.tasks.await
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.JsonArray
 
 /**
  * Map/area data from Convex, plus device-token registration for push. Area topics stay on FCM
@@ -140,6 +143,11 @@ class ConvexGisRepository(
                     )
                 }
             }
+
+    override suspend fun getDemoFarmAreasJson(): String {
+        val rows = client.queryOnce<JsonArray>("demoFarmAreas:list")
+        return withContext(Dispatchers.Default) { rows.toString() }
+    }
 
     override fun observeMapReports(): Flow<List<MapReport>> =
         client.observe<List<MapReportDto>>("diagnosisRecords:mapReports", emptyMap(), fallback = emptyList())

@@ -14,10 +14,16 @@ plugins {
 // Convex deployment URL, per developer: set `convex.url=https://<name>.convex.cloud` in
 // android/local.properties (or the CONVEX_URL env var). Left blank, the app still builds and the
 // offline scan/history/treatment path works; online features report that it's not configured.
-val convexUrl: String = Properties().run {
+val localProperties = Properties().apply {
     rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
-    getProperty("convex.url") ?: System.getenv("CONVEX_URL") ?: ""
 }
+val convexUrl: String = localProperties.getProperty("convex.url") ?: System.getenv("CONVEX_URL") ?: ""
+
+// D-13 demo farm areas (simulated, not real farms) on the Outbreak Map's "Farms" view. On in debug
+// builds and off in release builds unless android/local.properties says `demo.farmAreas=true|false`
+// (e.g. true for a demo APK). Never on in a build for farmers.
+fun demoFarmAreas(default: Boolean): String =
+    (localProperties.getProperty("demo.farmAreas")?.trim()?.toBooleanStrictOrNull() ?: default).toString()
 
 android {
     namespace = "com.cornguard.app"
@@ -47,6 +53,7 @@ android {
             isDebuggable = true
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-debug"
+            buildConfigField("boolean", "DEMO_FARM_AREAS", demoFarmAreas(default = true))
         }
         release {
             isMinifyEnabled = true
@@ -55,6 +62,7 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            buildConfigField("boolean", "DEMO_FARM_AREAS", demoFarmAreas(default = false))
             // Release signing config is intentionally not wired here. Per
             // claude/10_ENV_GUIDE.md, release keystores/passwords must never be committed;
             // a signing config is injected from a controlled, non-committed location when a
