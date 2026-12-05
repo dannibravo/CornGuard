@@ -332,10 +332,10 @@ The sign-in screen opens from any "Sign In" button (Settings, Community, Outbrea
 **Platform:** 📱 Mobile app
 **Steps:**
 1. Tap "Open Camera". If Android asks for camera permission, tap "While using the app".
-2. Take a photo of a corn leaf (or any object) and confirm it.
-**Expected result:** The camera opens. After confirming the photo, "Analyzing Leaf…" shows with a spinner, then the result sheet slides up (see 3.5).
+2. Fill the box with a corn leaf and tap "Take photo" when it turns on (see M-SCAN-09).
+**Expected result:** The camera opens inside the app with a box in the middle ("Put one corn leaf in the box"). After the photo, "Analyzing Leaf…" shows with a spinner, then the result sheet slides up (see 3.5).
 **Explanation:** The app needs the camera to photograph leaves.
-**Error/edge cases:** Pressing Back/cancel inside the camera returns to the scan screen with no result and no error.
+**Error/edge cases:** The X button or Back closes the camera and returns to the scan screen with no result and no error.
 **Result:** ☐ Pass ☐ Fail — Notes: ____________
 
 #### M-SCAN-03 · Camera permission — deny
@@ -389,6 +389,50 @@ The sign-in screen opens from any "Sign In" button (Settings, Community, Outbrea
 **Explanation:** Location is optional. With permission, the app uses a recent position if the phone has one, otherwise it asks for a fresh GPS fix and waits at most about 8 seconds (GPS works without internet). It never asks for permission in the middle of a scan.
 **Result:** ☐ Pass ☐ Fail — Notes: ____________
 
+#### M-SCAN-09 · In-app camera: leaf box and live corn check
+**Platform:** 📱 Mobile app (real phone; the emulator camera shows a test pattern)
+**Steps:**
+1. Tap "Open Camera".
+2. Point the box at a wall or the floor.
+3. Point it at one corn leaf, close enough that the leaf fills the box, and hold still.
+**Expected result:** Step 2: hint "Point the box at a corn leaf so the leaf fills it", the box stays white and "Take photo" is greyed out. Step 3: within about a second the box turns green, the hint says "Corn leaf detected. Take the photo." and "Take photo" turns on.
+**Explanation:** The box is fixed in the middle; the farmer moves the phone, not the box. The app checks the box about 3 times a second with the on-phone corn check. It does not look for leaves by itself, and the box does not show where a disease is.
+**Error/edge cases:** A real corn leaf that stays "not corn" (write down how often) means the corn check is too strict for that photo; note the light and distance.
+**Result:** ☐ Pass ☐ Fail — Notes: ____________
+
+#### M-SCAN-10 · In-app camera: unclear squares and one hint
+**Platform:** 📱 Mobile app (real phone)
+**Steps:**
+1. With a corn leaf in the box, cover most of the lens with a finger or go to a dark room.
+2. Point the box at a sunlit, shiny leaf or a white sheet in direct sun.
+3. Move the phone quickly.
+**Expected result:** Only one hint at a time. Step 1: "Too dark. Move to better light." with dark squares shaded. Step 2: "Too bright. Move out of direct sunlight or shade the leaf." with the bright squares shaded. Step 3: "Hold still", with squares shaded while it's blurry. "Take photo" stays off until it passes; then the shading clears.
+**Explanation:** The shaded squares show which part of the photo is unclear (blurry, too dark or too bright), so the farmer knows what to fix. They describe photo quality only, never the disease.
+**Result:** ☐ Pass ☐ Fail — Notes: ____________
+
+#### M-SCAN-11 · In-app camera: the saved photo is the box
+**Platform:** 📱 Mobile app (real phone)
+**Steps:**
+1. Take a scan with M-SCAN-09.
+2. Open History and the new scan.
+**Expected result:** The saved photo shows only what was inside the box (square), not the whole camera view.
+**Explanation:** The corn check and the AI detection both run on the box, and the same box is saved.
+**Result:** ☐ Pass ☐ Fail — Notes: ____________
+
+#### M-SCAN-12 · In-app camera works offline
+**Platform:** 📱 Mobile app (real phone)
+**Steps:** 1. Turn on Airplane mode (GPS stays on). 2. Open Camera, take a scan at your farm.
+**Expected result:** The box, hints and green box work the same; the result appears and is saved in History.
+**Explanation:** All checks run on the phone.
+**Result:** ☐ Pass ☐ Fail — Notes: ____________
+
+#### M-SCAN-13 · Fallback to the phone's camera app
+**Platform:** 📱 Mobile app (phone or emulator without a usable back camera)
+**Steps:** 1. Tap "Open Camera" on a phone where the in-app camera can't open.
+**Expected result:** Message "The in-app camera isn't available on this phone, so the phone's camera app is used." The phone's camera app opens; after the photo, "Frame the leaf" appears: move the box onto one leaf and tap "Analyze leaf", as before.
+**Explanation:** Scanning never dead-ends on phones where the in-app camera fails.
+**Result:** ☐ Pass ☐ Fail — Notes: ____________
+
 ---
 
 ### 3.5 Result sheet
@@ -400,6 +444,16 @@ The result sheet slides up after every scan, and when a History item is tapped.
 **Steps:** 1. Scan any leaf.
 **Expected result:** The sheet shows: the photo thumbnail, the disease name in large text, "Confidence: NN.N%", a location line, a "Recommended Action" box with a short treatment preview and "View Full Details →", "Scanned <date and time> · <model version>", a green "Share to Community" button and "✓ Saved to History".
 **Explanation:** Gives the farmer the diagnosis, how sure the model is, and what to do next.
+**Result:** ☐ Pass ☐ Fail — Notes: ____________
+
+#### M-RES-01a · Confidence notices
+**Platform:** 📱 Mobile app
+**Steps:** Scan leaves until you have results at about 85%, 70% and 50% confidence (or use History).
+**Expected result:**
+- **80% or higher** ("High confidence"): no notice and no "Retake photo" button.
+- **60–79%** ("Medium confidence"): a notice "If you share this, an admin checks it before it counts on the map." No "Retake photo" button.
+- **Below 60%** ("Low confidence", in the warning colour): "Not sure. Retake the photo closer to one leaf, in good light. If you share this, an admin checks it before it counts on the map." and a "Retake photo" button.
+**Explanation:** Scans below 80% need an admin's check before they count toward outbreaks; only the least confident ones are worth retaking.
 **Result:** ☐ Pass ☐ Fail — Notes: ____________
 
 #### M-RES-02 · Close the sheet
@@ -451,7 +505,7 @@ The result sheet slides up after every scan, and when a History item is tapped.
 **Explanation:** Sharing sends the scan (photo, disease, confidence, location) to the server so it can count toward outbreak detection.
 **Error/edge cases:**
 - Tapping the button many times quickly shares only once.
-- A share at **60% confidence or higher** is verified automatically and appears as a dot on the Outbreak Map. Below 60% it waits for an admin to verify it (see W-REV-03).
+- A share at **80% confidence or higher** (with a photo, captured within 14 days) is verified automatically and appears as a dot on the Outbreak Map. Below 80% it waits for an admin to verify it (see W-REV-03).
 - A farmer can share at most **30 scans per day**; the 31st is refused with an error (hard to trigger by hand).
 **Result:** ☐ Pass ☐ Fail — Notes: ____________
 
@@ -963,6 +1017,13 @@ The result sheet slides up after every scan, and when a History item is tapped.
 **Error/edge cases:** Clicking "Verify" twice quickly causes no error. If the action fails (e.g. internet lost), a red message appears above the list. For a scan with a red "No location" badge, "Verify" is greyed out (hover: "No location: this scan can't be placed on the map") — such scans can only be rejected.
 **Result:** ☐ Pass ☐ Fail — Notes: ____________
 
+#### W-REV-03a · Why a scan is waiting
+**Platform:** 💻 Web
+**Steps:** 1. From the app, share a scan at about 72% confidence, and (with the smoke test or a test account) one at 90% without a photo. 2. Open Review → Leaf scans → "Awaiting review". 3. Open "How to tell the diseases apart".
+**Expected result:** The "Why it's here" column shows "Low confidence" for the 72% scan, "No photo" for the 90% scan without a photo, both badges for a scan that is below 80% and has no photo, and "Old scan" for one captured more than 15 days before it was shared. A scan at 80% or higher with a photo is not in the list (it was verified automatically). The guide opens and lists Common Rust, Northern Leaf Blight and Gray Leaf Spot. The column is not shown on the Verified, Rejected and All tabs.
+**Explanation:** Admins see at a glance what to check; the guide helps them tell the diseases apart.
+**Result:** ☐ Pass ☐ Fail — Notes: ____________
+
 #### W-REV-04 · Post authenticity signals
 **Platform:** 💻 Web
 **Steps:** 1. Open "Posts" and look at a post.
@@ -1138,7 +1199,7 @@ Alerts are sent automatically when a level goes **up** (Moderate → awareness n
 ### 6.3 Glossary
 
 - **Barangay** — the smallest local government area in the Philippines (a village or district). Bukidnon has 464.
-- **Verified** — a shared scan accepted as real: automatically at 60%+ confidence with a photo, or by an admin.
+- **Verified** — a shared scan accepted as real: automatically at 80%+ confidence with a photo (captured within 14 days of sharing), or by an admin.
 - **Awareness notice / Outbreak warning** — the automatic push sent when a barangay reaches Moderate / Severe for a disease.
 - **Push notification** — a message that appears on the phone even when the app is closed.
 - **Admin** — a trusted account (e.g. DA technician) that can use the CornGuard Admin website.

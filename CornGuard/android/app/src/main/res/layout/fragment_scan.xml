@@ -51,7 +51,7 @@
             android:textColor="@color/cg_text_tertiary"
             android:textSize="17sp" />
 
-        <!-- Where scans are filed: the Settings barangay (the only place a location is set). -->
+        <!-- Guest mode, "record your farm first", or the farms scans are checked against. -->
         <TextView
             android:id="@+id/scanArea"
             android:layout_width="wrap_content"
@@ -66,7 +66,7 @@
             android:textSize="15sp"
             app:drawableStartCompat="@drawable/ic_location"
             app:drawableTint="@color/cg_accent_green"
-            tools:text="Lourdes, City of Valencia · Change in Settings" />
+            tools:text="Photos must be taken within 100 m of your farms (2 recorded) · My Farms" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/scanCameraButton"
@@ -77,16 +77,6 @@
             android:text="@string/scan_open_camera"
             app:cornerRadius="10dp"
             app:icon="@drawable/ic_camera" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/scanGalleryButton"
-            style="@style/Widget.CornGuard.Button.Secondary"
-            android:layout_width="264dp"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="@string/scan_pick_gallery"
-            app:cornerRadius="10dp"
-            app:icon="@drawable/ic_images" />
 
         <TextView
             android:id="@+id/scanError"
@@ -135,6 +125,19 @@
             android:textColor="@color/cg_text_secondary"
             android:textSize="15sp" />
 
+        <!-- Where the photo was taken: at which farm, or that it's away from every farm. -->
+        <TextView
+            android:id="@+id/scanFrameNotice"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="center"
+            android:textColor="@color/cg_accent_green"
+            android:textSize="14sp"
+            android:visibility="gone"
+            tools:text="Taken at North field · 8 Dec 2026, 9:41 AM · 8.15213, 125.12709"
+            tools:visibility="visible" />
+
         <com.cornguard.app.ui.scan.LeafFrameView
             android:id="@+id/scanFrameView"
             android:layout_width="match_parent"
@@ -163,6 +166,100 @@
             app:cornerRadius="10dp" />
     </LinearLayout>
 
+    <!-- In-app scan camera: live preview, the fixed leaf box with its quality grid (LeafBoxOverlayView),
+         and one hint line. No shutter: the photo is taken by itself once the live checks pass (AutoCapture). -->
+    <FrameLayout
+        android:id="@+id/scanCameraLayer"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#000000"
+        android:clickable="true"
+        android:focusable="true"
+        android:visibility="gone"
+        tools:visibility="visible">
+
+        <androidx.camera.view.PreviewView
+            android:id="@+id/scanPreview"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            app:scaleType="fillCenter" />
+
+        <com.cornguard.app.ui.scan.LeafBoxOverlayView
+            android:id="@+id/scanBoxOverlay"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:importantForAccessibility="no" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:paddingHorizontal="16dp"
+            android:paddingTop="12dp">
+
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <ImageButton
+                    android:id="@+id/scanCameraClose"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:layout_gravity="start|center_vertical"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/scan_camera_close"
+                    android:src="@drawable/ic_close"
+                    app:tint="#FFFFFF" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:text="@string/scan_camera_title"
+                    android:textColor="#FFFFFF"
+                    android:textSize="17sp"
+                    android:textStyle="bold" />
+            </FrameLayout>
+
+            <!-- One instruction at a time: "Corn leaf detected" or what to fix. -->
+            <TextView
+                android:id="@+id/scanCameraHint"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_input"
+                android:backgroundTint="#CC000000"
+                android:gravity="center"
+                android:paddingHorizontal="16dp"
+                android:paddingVertical="8dp"
+                android:text="@string/scan_camera_starting"
+                android:textColor="#FFFFFF"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                tools:text="Corn leaf detected" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:paddingHorizontal="16dp"
+            android:paddingBottom="24dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:text="@string/scan_camera_grid_legend"
+                android:textColor="#E6FFFFFF"
+                android:textSize="15sp" />
+        </LinearLayout>
+    </FrameLayout>
+
     <LinearLayout
         android:id="@+id/scanProcessingOverlay"
         android:layout_width="match_parent"
@@ -185,6 +282,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
+            android:id="@+id/scanProcessingText"
             android:text="@string/scan_processing"
             android:textColor="#FFFFFF"
             android:textSize="18sp"

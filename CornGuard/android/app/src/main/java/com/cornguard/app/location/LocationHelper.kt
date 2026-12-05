@@ -12,7 +12,18 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.getSystemService
 import androidx.core.location.LocationManagerCompat
 import androidx.core.os.CancellationSignal
+import com.google.android.gms.common.ConnectionResult
+import com.google.android.gms.common.GoogleApiAvailability
+import com.google.android.gms.location.LocationAvailability
+import com.google.android.gms.location.LocationCallback
+import com.google.android.gms.location.LocationRequest
+import com.google.android.gms.location.LocationResult
+import com.google.android.gms.location.LocationServices
+import com.google.android.gms.location.Priority
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
@@ -70,6 +81,93 @@ class LocationHelper(private val appContext: Context) {
         }
     }
 
+    /** Whether the phone's location setting is on (GPS can't give a fix otherwise). */
+    fun isLocationEnabled(): Boolean {
+        val manager = appContext.getSystemService<LocationManager>() ?: return false
+        return LocationManagerCompat.isLocationEnabled(manager)
+    }
+
+    /**
+     * Live fixes for walking a farm boundary (FarmBoundaryFragment), about one a second. Works offline.
+     *
+     * With Google Play services (almost every phone): Google's fused location at high accuracy. It
+     * runs satellite GPS and blends in Wi-Fi/cell data, so it locks faster and updates steadily, as in
+     * Google Maps. Without it: the platform's satellite GPS, plus a rough network position every few
+     * seconds. Raw GPS alone left farmers on "waiting for a signal" with no points on a street where
+     * the phone never got a satellite fix (field test 2026-12-05).
+     *
+     * Callers keep a fix as a boundary point only if [isPreciseSource] and its accuracy is good
+     * enough (BoundaryRecording.MAX_ACCURACY_M). Fails (closes with an error) if location is
+     * switched off, instead of waiting forever. Stays on until the collector stops.
+     */
+    fun gpsUpdates(): Flow<Location> = if (hasPlayServices()) fusedUpdates() else platformUpdates()
+
+    /** Fused or satellite fixes may become boundary points; Wi-Fi/cell-only ("network") never. */
+    fun isPreciseSource(location: Location): Boolean =
+        location.provider == LocationManager.GPS_PROVIDER || location.provider == FUSED
+
+    private fun hasPlayServices(): Boolean = runCatching {
+        GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(appContext) == ConnectionResult.SUCCESS
+    }.getOrDefault(false)
+
+    @SuppressLint("MissingPermission")
+    private fun fusedUpdates(): Flow<Location> = callbackFlow {
+        if (!isLocationEnabled()) {
+            close(IllegalStateException("Location is switched off"))
+            return@callbackFlow
+        }
+        val client = LocationServices.getFusedLocationProviderClient(appContext)
+        val request = LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, 1_000L)
+            .setMinUpdateIntervalMillis(500L)
+            .setWaitForAccurateLocation(false)
+            .build()
+        val callback = object : LocationCallback() {
+            override fun onLocationResult(result: LocationResult) {
+                result.locations.forEach { trySend(it) }
+            }
+
+            override fun onLocationAvailability(availability: LocationAvailability) {
+                // Location switched off while walking: say so instead of waiting forever.
+                if (!availability.isLocationAvailable && !isLocationEnabled()) {
+                    close(IllegalStateException("Location was switched off"))
+                }
+            }
+        }
+        client.requestLocationUpdates(request, callback, Looper.getMainLooper())
+            .addOnFailureListener { close(it) }
+        awaitClose { client.removeLocationUpdates(callback) }
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun platformUpdates(): Flow<Location> = callbackFlow {
+        val manager = appContext.getSystemService<LocationManager>()
+        if (manager == null || !runCatching { manager.isProviderEnabled(LocationManager.GPS_PROVIDER) }.getOrDefault(false)) {
+            close(IllegalStateException("GPS is switched off"))
+            return@callbackFlow
+        }
+        val listener = object : LocationListener {
+            override fun onLocationChanged(location: Location) {
+                trySend(location)
+            }
+
+            @Deprecated("Deprecated in Java")
+            override fun onStatusChanged(provider: String?, status: Int, extras: Bundle?) = Unit
+            override fun onProviderEnabled(provider: String) = Unit
+            override fun onProviderDisabled(provider: String) {
+                if (provider == LocationManager.GPS_PROVIDER) close(IllegalStateException("GPS was switched off"))
+            }
+        }
+        runCatching {
+            manager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1_000L, 0f, listener, Looper.getMainLooper())
+        }.onFailure { close(it) }
+        if (runCatching { manager.isProviderEnabled(LocationManager.NETWORK_PROVIDER) }.getOrDefault(false)) {
+            runCatching {
+                manager.requestLocationUpdates(LocationManager.NETWORK_PROVIDER, 5_000L, 0f, listener, Looper.getMainLooper())
+            }
+        }
+        awaitClose { manager.removeUpdates(listener) }
+    }
+
     @SuppressLint("MissingPermission")
     private suspend fun currentLocation(manager: LocationManager, provider: String): Location? =
         withTimeoutOrNull(CURRENT_LOCATION_TIMEOUT_MS) {
@@ -118,6 +216,7 @@ class LocationHelper(private val appContext: Context) {
         const val FRESH_FIX_TIMEOUT_MS = 8_000L
         const val CURRENT_LOCATION_TIMEOUT_MS = 3_000L
         const val MAX_FIX_AGE_MS = 2 * 60 * 1000L
-        val PREFERRED_PROVIDERS = listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER, "fused")
+        const val FUSED = "fused"
+        val PREFERRED_PROVIDERS = listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER, FUSED)
     }
 }

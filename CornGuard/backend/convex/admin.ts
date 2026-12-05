@@ -6,6 +6,7 @@ import { internal } from "./_generated/api";
 import { DISEASE_LABEL, validationIndex } from "./outbreakAlerts";
 import { OUTBREAK_RULES, WEEK_MS } from "./lib/outbreakRules";
 import { logVerification } from "./lib/verificationLog";
+import { reviewReasons } from "./lib/scanReview";
 import { aggregateWeekly, weekStarts, type WeeklyInput } from "./lib/weeklyReports";
 import { recentDiseaseReports, stageOf } from "./diagnosisRecords";
 import { requireAdmin } from "./lib/access";
@@ -22,6 +23,9 @@ export const setRecordVerification = mutation({
     const id = ctx.db.normalizeId("diagnosisRecords", recordId);
     const record = id ? await ctx.db.get(id) : null;
     if (!id || !record) throw new ConvexError("Record not found.");
+    if (status === "verified" && record.outsideFarm) {
+      throw new ConvexError("This scan was taken away from the farmer's farms. It is kept as their record only and can't go on the map.");
+    }
     if (status === "verified" && (!record.barangay.trim() || !record.municipality.trim())) {
       throw new ConvexError("This scan has no location, so it can't be placed on the map. Reject it instead.");
     }
@@ -253,6 +257,71 @@ export const mapReports = query({
   },
 });
 
+/**
+ * Admin map: every farm a farmer walked with GPS in the app (My Farms → Start/Stop), with its
+ * exact outline and owner. Pin-only farms have no outline and are left out. Wherever the farm is:
+ * farms can be saved outside Bukidnon too, and the outline shows where it was walked. Admin only, like `mapReports`; farmers only ever see
+ * their own farms (users.farmsForUser).
+ */
+export const walkedFarms = query({
+  args: {},
+  handler: async (ctx) => {
+    await requireAdmin(ctx);
+    const farms = await ctx.db.query("farms").take(2000);
+    // Verified disease reports shared from each farm (last 28 days), as on the map.
+    const byFarm = new Map<string, Doc<"diagnosisRecords">[]>();
+    for (const r of await recentDiseaseReports(ctx, undefined)) {
+      if (!r.farmId) continue;
+      const list = byFarm.get(r.farmId) ?? [];
+      list.push(r);
+      byFarm.set(r.farmId, list);
+    }
+    const names = new Map<Id<"users">, string>();
+    const out = [];
+    for (const f of farms) {
+      if (!f.boundary || f.boundary.length < 3) continue;
+      let ownerName = names.get(f.ownerId);
+      if (ownerName === undefined) {
+        ownerName = nameOf(await ctx.db.get(f.ownerId));
+        names.set(f.ownerId, ownerName);
+      }
+      out.push({
+        farmId: f._id,
+        name: f.name,
+        ownerName,
+        barangay: f.barangay,
+        municipality: f.municipality,
+        boundary: f.boundary,
+        areaSqM: f.areaSqM ?? null,
+        recordedAt: f.recordedAt ?? null,
+        reports: farmReports(byFarm.get(f._id) ?? []),
+      });
+    }
+    return out;
+  },
+});
+
+/**
+ * One row per disease shared from a walked farm, shaped like a demo farm area's reports so the
+ * admin map reuses the farm card: report count, highest AI confidence, days since the latest,
+ * and whether an admin verified any. `active` = shared in the last 7 days (counts toward levels).
+ */
+function farmReports(records: Doc<"diagnosisRecords">[]) {
+  const byDisease = new Map<string, Doc<"diagnosisRecords">[]>();
+  for (const r of records) byDisease.set(r.diseaseCode, [...(byDisease.get(r.diseaseCode) ?? []), r]);
+  return [...byDisease.entries()].map(([diseaseCode, rs]) => {
+    const latest = Math.max(...rs.map((r) => r.capturedAt));
+    return {
+      diseaseCode,
+      count: rs.length,
+      confidence: Math.max(...rs.map((r) => r.confidence)),
+      daysAgo: Math.max(0, Math.floor((Date.now() - latest) / (24 * 60 * 60 * 1000))),
+      verifiedBy: rs.some((r) => r.verifiedBy !== undefined) ? ("admin" as const) : ("auto" as const),
+      active: stageOf(latest) === "active",
+    };
+  });
+}
+
 export const stats = query({
   args: {},
   handler: async (ctx) => {
@@ -272,7 +341,9 @@ export const stats = query({
       admins: count(users, (u) => u.role === "admin"),
       suspendedUsers: count(users, (u) => u.accountStatus === "suspended"),
       scans: records.length,
-      scansUnverified: count(records, (r) => r.verificationStatus === "unverified"),
+      // Awaiting review: outside-farm scans are record-only, never reviewed.
+      scansUnverified: count(records, (r) => r.verificationStatus === "unverified" && !r.outsideFarm),
+      scansOutsideFarm: count(records, (r) => !!r.outsideFarm),
       scansVerified: count(records, (r) => r.verificationStatus === "verified"),
       scansRejected: count(records, (r) => r.verificationStatus === "rejected"),
       posts: posts.length,
@@ -306,7 +377,9 @@ export const listRecords = query({
       : status
         ? await ctx.db.query("diagnosisRecords").withIndex("by_status", (q) => q.eq("verificationStatus", status)).order("desc").take(limit ?? 200)
         : await ctx.db.query("diagnosisRecords").order("desc").take(limit ?? 200);
-    return await Promise.all(rows.map(async (r) => {
+    // Outside-farm scans are record-only: nothing to review, so they stay out of the "unverified" queue.
+    const listed = status === "unverified" ? rows.filter((r) => !r.outsideFarm) : rows;
+    return await Promise.all(listed.map(async (r) => {
       const [user, verifier] = await Promise.all([ctx.db.get(r.userId), r.verifiedBy ? ctx.db.get(r.verifiedBy) : null]);
       return {
         recordId: r._id, userId: r.userId, userName: nameOf(user), userSuspended: user?.accountStatus === "suspended",
@@ -316,6 +389,12 @@ export const listRecords = query({
         hasLocation: r.latitude !== undefined && r.longitude !== undefined,
         capturedAt: r.capturedAt, sharedAt: r._creationTime, modelVersion: r.modelVersion,
         verifiedBy: verifier ? nameOf(verifier) : null, verifiedAt: r.verifiedAt ?? null,
+        outsideFarm: r.outsideFarm ?? false,
+        // Why it is waiting (same rule that decided it at share time); empty once reviewed, and for
+        // record-only outside-farm scans, which are never reviewed.
+        reviewReasons: r.verificationStatus === "unverified" && !r.outsideFarm
+          ? reviewReasons({ confidence: r.confidence, hasPhoto: !!r.imageId, capturedAt: r.capturedAt, sharedAt: r._creationTime })
+          : [],
       };
     }));
   },
@@ -467,7 +546,7 @@ export const outbreakReview = query({
       .withIndex("by_area_disease_status_time", (q) => q.eq("barangay", barangay).eq("municipality", municipality)
         .eq("diseaseCode", diseaseCode))
       .collect())
-      .filter((r) => r.capturedAt >= since && !r.localId.startsWith("seedbase-"))
+      .filter((r) => r.capturedAt >= since && !r.localId.startsWith("seedbase-") && !r.outsideFarm)
       .sort((a, b) => b.capturedAt - a.capturedAt);
     const people = new Map<Id<"users">, Doc<"users"> | null>();
     const person = async (uid: Id<"users">) => {
