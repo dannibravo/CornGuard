@@ -10,7 +10,10 @@ import androidx.lifecycle.lifecycleScope
 import com.cornguard.app.R
 import com.cornguard.app.databinding.SheetEditProfileBinding
 import com.cornguard.app.di.ServiceLocator
+import com.cornguard.app.location.BarangayResolver
+import com.cornguard.app.location.Area
 import com.cornguard.app.ui.common.BarangayPickerBottomSheet
+import com.cornguard.app.ui.common.AreaFields
 import com.cornguard.app.ui.common.CornGuardBottomSheet
 import com.cornguard.app.ui.common.runCatchingCancellable
 import kotlinx.coroutines.launch
@@ -23,6 +26,7 @@ class EditProfileBottomSheet : CornGuardBottomSheet() {
 
     private var _binding: SheetEditProfileBinding? = null
     private val binding get() = _binding!!
+    private var areaFields: AreaFields? = null
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         _binding = SheetEditProfileBinding.inflate(inflater, container, false)
@@ -41,15 +45,19 @@ class EditProfileBottomSheet : CornGuardBottomSheet() {
         binding.editProfileName.doAfterTextChanged { text ->
             binding.editProfileAvatar.text = text?.trim()?.firstOrNull()?.uppercase() ?: ""
         }
-        // Barangay + municipality come from the boundary list as a pair. Typing them freely let a
-        // profile end up as e.g. "Patpat, City of Valencia" (Patpat is in Malaybalay), which the
-        // map and outbreak alerts then can't place.
-        binding.editProfileBarangay.setOnClickListener { pickArea() }
-        binding.editProfileMunicipality.setOnClickListener { pickArea() }
+        // The area is typed freely, anywhere. Inside Bukidnon the picker is the safe shortcut: it fills
+        // the official barangay + municipality pair the outbreak map and alerts match on.
+        val area = AreaFields(binding.editProfileBarangay, binding.editProfileMunicipality, binding.editProfileProvince)
+        areaFields = area
+        binding.editProfilePickArea.setOnClickListener { pickArea() }
         childFragmentManager.setFragmentResultListener(BarangayPickerBottomSheet.RESULT, viewLifecycleOwner) { _, result ->
-            binding.editProfileBarangay.setText(result.getString(BarangayPickerBottomSheet.KEY_BARANGAY))
-            binding.editProfileMunicipality.setText(result.getString(BarangayPickerBottomSheet.KEY_MUNICIPALITY))
-            binding.editProfileProvince.setText(PROVINCE)
+            area.fill(
+                Area(
+                    result.getString(BarangayPickerBottomSheet.KEY_BARANGAY).orEmpty(),
+                    result.getString(BarangayPickerBottomSheet.KEY_MUNICIPALITY).orEmpty(),
+                    BarangayResolver.PROVINCE,
+                )
+            )
         }
 
         val user = ServiceLocator.authRepository.getCurrentUser() ?: return dismiss()
@@ -57,10 +65,7 @@ class EditProfileBottomSheet : CornGuardBottomSheet() {
             val profile = runCatchingCancellable { ServiceLocator.userFarmRepository.getUserProfile(user.uid) }.getOrNull()
                 ?: return@launch
             binding.editProfileName.setText(profile.displayName)
-            binding.editProfileBarangay.setText(profile.barangay)
-            binding.editProfileMunicipality.setText(profile.municipality)
-            binding.editProfileProvince.setText(profile.province)
-            binding.editProfileMobile.setText(profile.mobileNumber.orEmpty())
+            area.fill(Area(profile.barangay.orEmpty(), profile.municipality.orEmpty(), profile.province.orEmpty()))
         }
     }
 
@@ -71,12 +76,13 @@ class EditProfileBottomSheet : CornGuardBottomSheet() {
             showError(getString(R.string.auth_error_missing_fields))
             return
         }
+        // Only a place from the list (or no place at all), so one place is never spelled two ways.
+        val area = areaFields?.listedArea() ?: return
         val fields = mapOf(
             "display_name" to name,
-            "barangay" to binding.editProfileBarangay.text.toString().trim(),
-            "municipality" to binding.editProfileMunicipality.text.toString().trim(),
-            "province" to binding.editProfileProvince.text.toString().trim(),
-            "mobile_number" to binding.editProfileMobile.text.toString().trim()
+            "barangay" to area.barangay,
+            "municipality" to area.municipality,
+            "province" to area.province
         )
         binding.editProfileProgress.visibility = View.VISIBLE
         binding.editProfileSave.isEnabled = false
@@ -105,12 +111,11 @@ class EditProfileBottomSheet : CornGuardBottomSheet() {
 
     override fun onDestroyView() {
         super.onDestroyView()
+        areaFields = null
         _binding = null
     }
 
     companion object {
         const val TAG = "EditProfileBottomSheet"
-        /** Every barangay in the picker is in Bukidnon. */
-        private const val PROVINCE = "Bukidnon"
     }
 }

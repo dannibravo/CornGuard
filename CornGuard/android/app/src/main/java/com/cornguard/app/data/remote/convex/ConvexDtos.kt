@@ -13,7 +13,6 @@ data class UserDto(
     val userId: String,
     val email: String? = null,
     val displayName: String? = null,
-    val mobileNumber: String? = null,
     val barangay: String = "",
     val municipality: String = "",
     val province: String = "",
@@ -33,8 +32,17 @@ data class FarmDto(
     val municipality: String,
     val province: String,
     val latitude: Double? = null,
-    val longitude: Double? = null
+    val longitude: Double? = null,
+    /** The GPS-walked edge; null for an older pin-only farm. */
+    val boundary: List<LatLngDto>? = null,
+    val areaSqM: Double? = null,
+    val recordedAt: Double? = null,
+    /** The app's FarmEntity.localId it was uploaded from; null for farms saved before boundaries. */
+    val clientId: String? = null
 )
+
+@Serializable
+data class LatLngDto(val lat: Double, val lng: Double)
 
 @Serializable
 data class DiagnosisRecordDto(

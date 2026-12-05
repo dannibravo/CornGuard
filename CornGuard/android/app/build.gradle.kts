@@ -34,8 +34,8 @@ android {
         // manuscript's API-24-vs-8.0 wording is formally harmonized.
         minSdk = 26
         targetSdk = 34
-        versionCode = 16
-        versionName = "0.2.6.5"
+        versionCode = 20
+        versionName = "0.2.8.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -134,6 +134,11 @@ dependencies {
     implementation(libs.tensorflow.lite)
     // Reads camera photo EXIF orientation so scans are classified upright (ScanImageDecoder).
     implementation(libs.androidx.exifinterface)
+    // In-app scan camera: live preview with the fixed leaf box and live checks (LeafCameraController).
+    implementation(libs.androidx.camera.core)
+    implementation(libs.androidx.camera.camera2)
+    implementation(libs.androidx.camera.lifecycle)
+    implementation(libs.androidx.camera.view)
 
     // Convex: database, auth and file storage. The AAR must be pulled with its transitive
     // dependencies (JNA for the native client core).
@@ -152,6 +157,8 @@ dependencies {
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.messaging.ktx)
     implementation(libs.kotlinx.coroutines.play.services)
+    // Fused location (GPS + Wi-Fi/cell) for walking a farm boundary: faster, steadier fixes than raw GPS.
+    implementation(libs.play.services.location)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
