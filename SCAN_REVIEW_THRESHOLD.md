@@ -65,7 +65,7 @@ passed at 60% were wrong, and v5 scored as high as 97.8%.
 | Scans made in the app on a phone (2026-11-28) | 18 | 2 whose correct label was unclear (both 47%) | 16 | 4 |
 | **Total** | 63 | 7 | **56** | **10** |
 
-The confidence scores and labels come from `CornGuard/ML_V5_PHONE_TEST.md` (section 2.2 and Appendix A). For each
+The confidence scores and labels come from `docs/ML_V5_PHONE_TEST.md` (section 2.2 and Appendix A). For each
 cutoff, we counted the scans at or above it and how many of those were wrong.
 
 ### 3.2 Results

@@ -8,7 +8,7 @@ import kotlin.math.roundToInt
 /**
  * The square "frame the leaf" box, in image pixel coordinates. Only what is inside it is sent to
  * the disease model: v4 and v5 both call full-frame field photos of healthy leaves diseased, but
- * call the same leaves healthy once cropped to the leaf (ML_V5_FIELD_RETRAINING.md §9.4).
+ * call the same leaves healthy once cropped to the leaf (docs/ML_V5_FIELD_RETRAINING.md §9.4).
  *
  * Immutable: every edit returns a new frame that stays square, inside the image, and no smaller
  * than [minSide]. Plain Kotlin (no android.graphics) so it is unit-tested on the JVM.
