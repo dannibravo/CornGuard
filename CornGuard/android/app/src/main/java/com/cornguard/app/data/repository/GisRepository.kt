@@ -70,6 +70,13 @@ interface GisRepository {
     fun observeCommunityFarms(): Flow<List<CommunityFarm>>
 
     /**
+     * D-13 simulated demo farm areas (demoFarmAreas:list) as a JSON array string, passed as-is to
+     * the map page (outbreak-map.html reads the fields). About 1.3 MB; read once, not observed.
+     * Empty array when signed out.
+     */
+    suspend fun getDemoFarmAreasJson(): String
+
+    /**
      * Registers or refreshes this device's FCM token. Uses a deterministic document id
      * (`{userId}-{deviceId}`) so a token refresh updates the existing document instead of
      * creating a duplicate, per fcm-plan.md's device token lifecycle.

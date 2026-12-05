@@ -15,6 +15,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.cornguard.app.BuildConfig
 import com.cornguard.app.R
 import com.cornguard.app.data.model.BarangayStat
 import com.cornguard.app.data.model.CommunityFarm
@@ -59,6 +60,7 @@ class MapFragment : Fragment() {
     private val pageReady get() = MapWebViewHolder.pageReady
     private var signedIn = false
     private var keyboardOpen = false
+    private var demoLoading = false
     private var latestStats: List<BarangayStat>? = null
     /** The signed-in farmer's own farms (My Farms), drawn with the brand colour. */
     private var latestFarms: List<Farm> = emptyList()
@@ -242,7 +244,32 @@ class MapFragment : Fragment() {
         pushFarms(latestFarms)
         pushCommunityFarms(latestCommunityFarms)
         pushReports(latestReports)
+        pushDemoFarmAreas()
         pushSelection()
+    }
+
+    /**
+     * D-13 demo farm areas (demo builds only): read once per app run, sent once per page load. The
+     * page then offers a "Farms" view. Signed out, the backend returns none.
+     */
+    private fun loadDemoFarmAreas() {
+        if (!BuildConfig.DEMO_FARM_AREAS || MapWebViewHolder.demoFarmAreasJson != null || demoLoading) return
+        demoLoading = true
+        viewLifecycleOwner.lifecycleScope.launch {
+            val json = runCatchingCancellable { ServiceLocator.gisRepository.getDemoFarmAreasJson() }.getOrNull()
+            demoLoading = false
+            // Keep an empty answer uncached (e.g. not yet imported): the next visit asks again.
+            if (json == null || json == "[]") return@launch
+            MapWebViewHolder.demoFarmAreasJson = json
+            pushDemoFarmAreas()
+        }
+    }
+
+    private fun pushDemoFarmAreas() {
+        val json = MapWebViewHolder.demoFarmAreasJson ?: return
+        if (!pageReady || _binding == null || MapWebViewHolder.demoAreasInPage) return
+        MapWebViewHolder.demoAreasInPage = true
+        evaluate("window.setDemoFarmAreas($json)")
     }
 
     /** The renderer died: show a fresh map in place, unless it just died too (then go back). */
@@ -301,6 +328,7 @@ class MapFragment : Fragment() {
                             MapWebViewHolder.ownerUid = uid
                         }
                         loadGisData(uid)
+                        loadDemoFarmAreas()
                     } else {
                         latestStats = emptyList()
                         resetMapState()

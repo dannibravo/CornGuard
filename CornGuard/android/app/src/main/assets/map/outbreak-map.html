@@ -22,8 +22,14 @@
           that disease this week (grey = reported 2-4 weeks ago), barangays as outlines only.
           Markers, colours and sizes: KEEP IN SYNC with admin-web/src/pages/MapPage.tsx (markerSvg,
           TIER_COLOR, spreadOffsets) and with values/colors.xml level_*.
-        The farmer's own farm pins, the selection and the search highlight show in both views.
-      * Native bridge: window.updateMapData({ stats?, farms?, otherFarms?, reports? }), setMapChrome, setBottomInset, setTheme,
+        - Farms (D-13, demo builds only: BuildConfig.DEMO_FARM_AREAS): the simulated demo farm areas
+          (backend demoFarmAreas:list), each coloured by its barangay's level of the diseases shared
+          from it; tap one for its card and an impact zone. Barangays as outlines only. The chip shows
+          this third button only once the app has sent the areas (window.setDemoFarmAreas).
+          Logic: KEEP IN SYNC with admin-web/src/farmAreaProximity.ts; look and card: with
+          admin-web/src/components/DemoFarmLayer.tsx.
+        The farmer's own farm pins, the selection and the search highlight show in every view.
+      * Native bridge: window.updateMapData({ stats?, farms?, otherFarms?, reports? }), setDemoFarmAreas, setMapChrome, setBottomInset, setTheme,
         setDiseaseFilter, selectArea, clearSelection (MapFragment -> page); CornGuardMap.onReady and
         CornGuardMap.onAreaSelected, onAreaCleared (page -> MapFragment).
       * Location search (top-left): bundled boundary names only.
@@ -144,6 +150,28 @@
       font: inherit; font-size: 14px; font-weight: 600; padding: 0 14px; min-width: 56px;
     }
     .view-chip button[aria-checked="true"] { background: var(--brand); color: var(--surface); }
+    .view-chip button[hidden] { display: none; }
+    /* The demo farm credit wraps to a second line on a phone: lift the zoom and basemap buttons over it. */
+    body.demo-credit .leaflet-bottom.leaflet-left { padding-bottom: calc(var(--chrome-bottom) + 18px); }
+    /* Three buttons (demo farm areas on): narrower, so the chip stays clear of the title chip. */
+    .view-chip.three button { padding: 0 9px; min-width: 0; font-size: 13px; }
+
+    /* D-13 demo farm card (a popup). KEEP IN SYNC with FarmCard in admin-web DemoFarmLayer.tsx. */
+    .farm-card { max-height: 46vh; overflow-y: auto; min-width: 220px; }
+    .farm-tag { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--text-3); }
+    .farm-disease { margin-top: 6px; }
+    .farm-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .farm-meta { color: var(--text-2); font-size: 12px; margin-top: 2px; }
+    .farm-muted { color: var(--text-3); font-size: 12px; margin: 4px 0 0 0; }
+    .farm-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+    .farm-chips button {
+      min-height: 36px; padding: 0 12px; border-radius: 999px; font: inherit; font-size: 13px; font-weight: 600;
+      border: 1px solid var(--border-strong); background: var(--surface); color: var(--text);
+    }
+    .farm-chips button[aria-pressed="true"] { background: var(--brand); border-color: var(--brand); color: var(--surface); }
+    .farm-list { list-style: none; margin: 4px 0 0 0; padding: 0; }
+    .farm-list li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 3px 0; font-size: 12px; }
+    .farm-list button { background: none; border: none; padding: 6px 0; font: inherit; font-size: 12px; color: var(--brand); text-align: left; text-decoration: underline; }
     .search:not(.collapsed) ~ .view-chip { display: none; }
     .swatch { width: 16px; height: 16px; flex: none; display: block; border-radius: 3px; }
     .cg-marker { background: none; border: none; }
@@ -316,8 +344,11 @@
     // ---- View: heat (default) or dots; remembered on this phone ----
     const VIEW_KEY = 'cg.mapView';
     let currentView = 'heat';
+    // The view saved last time: 'farms' waits until the demo farm areas arrive (setDemoFarmAreas).
+    let savedView = null;
     try {
-      if (localStorage.getItem(VIEW_KEY) === 'dots') currentView = 'dots';
+      savedView = localStorage.getItem(VIEW_KEY);
+      if (savedView === 'dots') currentView = 'dots';
     } catch (e) { /* storage unavailable: stay on Heat */ }
 
     // Level of each barangay + disease this week, from the stats rows.
@@ -592,6 +623,8 @@
     function restyleAll() {
       barangayLayers.forEach((layer) => layer.setStyle(styleFor(layer)));
       if (selectedLayer) selectedLayer.bringToFront();
+      restyleDemoFarms();
+      raiseFarms();
     }
 
     function selectLayer(layer, notify) {
@@ -601,6 +634,7 @@
       if (layer) {
         layer.setStyle(styleFor(layer));
         layer.bringToFront();
+        raiseFarms();
       }
       if (notify && layer && window.CornGuardMap && window.CornGuardMap.onAreaSelected) {
         const p = layer.feature.properties;
@@ -802,22 +836,395 @@
           interactive: true, bubblingMouseEvents: false
         }).bindPopup(() => otherFarmPopupHtml(farm)).addTo(farmLayer);
       });
+      // Farms view (D-13): a tap on your own farm opens its impact zone over the demo farm areas.
+      const farmsView = farmsActive();
+      const onTap = (layer, farm, offset) => {
+        if (!farmsView) { layer.bindPopup(() => farmPopupHtml(farm)); return layer; }
+        return layer.on('click', () => openFarmCard(
+          { kind: 'own_farm_pin', farm: farm, point: { lat: farm.latitude, lng: farm.longitude } },
+          [farm.latitude, farm.longitude], offset));
+      };
       latestFarms.forEach((farm) => {
         if (farm.latitude == null || farm.longitude == null) return;
         // The walked boundary, if the farm has one: outline with a light fill, under the reports.
         if (Array.isArray(farm.boundary) && farm.boundary.length >= 3) {
-          L.polygon(farm.boundary, {
+          onTap(L.polygon(farm.boundary, {
             color: colour, weight: 3, opacity: 0.95, fillColor: colour, fillOpacity: 0.18,
             interactive: true, bubblingMouseEvents: false
-          }).bindPopup(() => farmPopupHtml(farm)).addTo(farmLayer);
+          }), farm, [0, -27]).addTo(farmLayer);
         }
         // Under the report markers (0 and up), so a pin never hides the farmer's own report there.
-        L.marker([farm.latitude, farm.longitude], { icon, zIndexOffset: -500, keyboard: false })
-          .bindPopup(() => farmPopupHtml(farm))
+        onTap(L.marker([farm.latitude, farm.longitude], { icon, zIndexOffset: -500, keyboard: false }), farm, [0, -27])
           .addTo(farmLayer);
       });
       farmLayer.addTo(map);
     }
+
+    // ---- D-13 demo farm areas (Farms view; demo builds only) ----
+    // Made-up polygons labelled "Simulated farm area (demo)": not farms, never linked to a user, and
+    // never counted in outbreak levels or alerts. The impact zone is a distance check, not a prediction.
+    // The functions from IMPACT_RADII_M to farmBarangayLevel are a copy of
+    // admin-web/src/farmAreaProximity.ts: KEEP IN SYNC (the TypeScript copy has the unit tests).
+    const IMPACT_RADII_M = [500, 1000, 2000, 5000];
+    const FARM_LEVEL_RANK = { severe: 4, moderate: 3, review: 2, mild: 1 };
+    const EARTH_RADIUS_M = 6371008.8;
+    function rad(deg) { return (deg * Math.PI) / 180; }
+
+    /** Real shown level per barangay + disease (as the admin map: pending = 'review'; collecting = none). */
+    let realLevels = {};
+    function computeRealLevels() {
+      realLevels = {};
+      latestStats.forEach((s) => {
+        if (!(s.rawReportCount > 0) || s.monitoringStatus === 'collecting') return;
+        realLevels[areaKey(s.barangay, s.municipality) + '||' + s.diseaseCode] =
+          s.validation === 'pending' ? 'review' : s.severityTier;
+      });
+    }
+    /** A farm's diseases: the barangay's real level for each one shared in the last 7 days, else the sample level. */
+    function farmDiseases(area) {
+      const out = area.reports.map((r) => {
+        if (r.sampleLevel === 'past') return Object.assign({}, r, { level: null, levelSource: null });
+        const real = realLevels[areaKey(area.barangay, area.municipality) + '||' + r.diseaseCode];
+        if (real && FARM_LEVEL_RANK[real]) return Object.assign({}, r, { level: real, levelSource: 'barangay' });
+        return Object.assign({}, r, { level: r.sampleLevel, levelSource: 'sample' });
+      });
+      return out.sort((a, b) => (b.level ? FARM_LEVEL_RANK[b.level] : 0) - (a.level ? FARM_LEVEL_RANK[a.level] : 0));
+    }
+    /** The disease pills filter the farm colours too (the admin map's disease filter). */
+    function includeFarmDisease(d) { return !diseaseFilter || d.diseaseCode === diseaseFilter; }
+    function farmLevel(diseases) {
+      let best = null;
+      diseases.forEach((d) => {
+        if (!d.level || !includeFarmDisease(d)) return;
+        if (!best || FARM_LEVEL_RANK[d.level] > FARM_LEVEL_RANK[best]) best = d.level;
+      });
+      return best;
+    }
+    function haversineM(a, b) {
+      const dLat = rad(b.lat - a.lat);
+      const dLng = rad(b.lng - a.lng);
+      const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLng / 2) ** 2;
+      return 2 * EARTH_RADIUS_M * Math.asin(Math.min(1, Math.sqrt(h)));
+    }
+    function inRing(x, y, ring) {
+      let inside = false;
+      for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+        const xi = ring[i][0], yi = ring[i][1], xj = ring[j][0], yj = ring[j][1];
+        if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
+      }
+      return inside;
+    }
+    /** Shortest distance in metres from a point to a polygon ([lng, lat] rings), 0 when inside. */
+    function distanceToPolygonM(p, coordinates) {
+      const outer = coordinates[0];
+      const holes = coordinates.slice(1);
+      if (!outer || outer.length === 0) return Infinity;
+      if (inRing(p.lng, p.lat, outer) && !holes.some((h) => inRing(p.lng, p.lat, h))) return 0;
+      const mx = rad(1) * EARTH_RADIUS_M * Math.cos(rad(p.lat));
+      const my = rad(1) * EARTH_RADIUS_M;
+      let best = Infinity;
+      coordinates.forEach((ring) => {
+        for (let i = 0; i + 1 < ring.length; i++) {
+          const ax = (ring[i][0] - p.lng) * mx, ay = (ring[i][1] - p.lat) * my;
+          const bx = (ring[i + 1][0] - p.lng) * mx, by = (ring[i + 1][1] - p.lat) * my;
+          const dx = bx - ax, dy = by - ay;
+          const len2 = dx * dx + dy * dy;
+          const t = len2 === 0 ? 0 : Math.max(0, Math.min(1, -(ax * dx + ay * dy) / len2));
+          best = Math.min(best, Math.hypot(ax + t * dx, ay + t * dy));
+        }
+      });
+      return best;
+    }
+    /**
+     * Demo farms within radiusM of the origin (a demo area, or the farmer's own farm pin), grouped by
+     * barangay across barangay and municipal lines (contract: ImpactZoneSummary).
+     */
+    function impactZone(origin, radiusM) {
+      const p = origin.point;
+      const padLat = (radiusM + 1000) / 111000;
+      const padLng = padLat / Math.max(0.1, Math.cos(rad(p.lat)));
+      const farms = [];
+      demoAreas.forEach((area) => {
+        if (origin.kind === 'farm_area' && area.areaId === origin.id) return;
+        if (Math.abs(area.centerLat - p.lat) > padLat || Math.abs(area.centerLng - p.lng) > padLng) return;
+        const distanceM = distanceToPolygonM(p, area.coordinates);
+        if (distanceM > radiusM) return;
+        farms.push({ area: area, distanceM: distanceM, level: farmLevel(farmDiseases(area)) });
+      });
+      farms.sort((a, b) => a.distanceM - b.distanceM || a.area.areaId.localeCompare(b.area.areaId));
+      const byBarangay = {};
+      const barangays = [];
+      farms.forEach((f) => {
+        const key = areaKey(f.area.barangay, f.area.municipality);
+        let row = byBarangay[key];
+        if (!row) {
+          row = byBarangay[key] = { barangay: f.area.barangay, municipality: f.area.municipality,
+            farmAreaCount: 0, farmsWithDisease: 0, level: farmBarangayLevel(key) };
+          barangays.push(row);
+        }
+        row.farmAreaCount++;
+        if (f.level) row.farmsWithDisease++;
+      });
+      barangays.sort((a, b) => b.farmsWithDisease - a.farmsWithDisease || b.farmAreaCount - a.farmAreaCount ||
+        a.barangay.localeCompare(b.barangay));
+      const verifiedReportsInZone = latestReports.filter((r) => r.latitude != null && r.longitude != null &&
+        haversineM(p, { lat: r.latitude, lng: r.longitude }) <= radiusM).length;
+      return { origin: origin, radiusM: radiusM, farms: farms, barangays: barangays, verifiedReportsInZone: verifiedReportsInZone };
+    }
+    /** Highest real shown level of any disease in a barangay (key = barangay||municipality). */
+    function farmBarangayLevel(key) {
+      let best = null;
+      const prefix = key + '||';
+      Object.keys(realLevels).forEach((k) => {
+        const t = realLevels[k];
+        if (k.indexOf(prefix) !== 0 || !FARM_LEVEL_RANK[t]) return;
+        if (!best || FARM_LEVEL_RANK[t] > FARM_LEVEL_RANK[best]) best = t;
+      });
+      return best;
+    }
+
+    // Layer and card. KEEP IN SYNC with admin-web/src/components/DemoFarmLayer.tsx.
+    /** Below this zoom a demo area (under 300 m across) is drawn as a dot at its centre. */
+    const FARM_POLYGON_MIN_ZOOM = 13;
+    const FARM_DOT_RADIUS = 5;
+    const NO_LEVEL_FILL = { light: '#f3efe4', dark: '#cfc9b8' };
+    const NO_LEVEL_LINE = '#6b6a5c';
+    // Plain text, no link (the attribution can't be tapped). THIRD_PARTY_NOTICES.md.
+    const DEMO_ATTRIBUTION = 'Farm areas: <strong>simulated (demo)</strong>, placed with ESA WorldCover 2021 (CC BY 4.0)';
+    let demoAreas = [];
+    let demoById = {};
+    let demoPolygons = null;
+    let demoDots = null;
+    let farmLevels = {};
+    let demoCredit = false;
+    // The open card: { origin, radiusM, zone, popup, el }; zoneIds = demo areas inside its circle.
+    let farmCard = null;
+    let zoneIds = {};
+    let zoneCircle = null;
+
+    function farmsActive() { return currentView === 'farms' && demoAreas.length > 0; }
+
+    function farmStyle(id) {
+      const level = farmLevels[id] || null;
+      const satellite = currentBasemap === 'satellite';
+      const fill = level ? LEVEL.light[level][0] : NO_LEVEL_FILL[theme()];
+      const style = level
+        ? { fill: true, fillColor: fill, fillOpacity: 0.85, color: strokeFor(fill), weight: 1, opacity: 1, dashArray: level === 'review' ? '3 2' : null }
+        : { fill: true, fillColor: fill, fillOpacity: 0.55, color: satellite ? '#f6f3ea' : NO_LEVEL_LINE, weight: 1, opacity: 0.9, dashArray: null };
+      const selected = farmCard && farmCard.origin.kind === 'farm_area' && farmCard.origin.id === id;
+      if (selected) return Object.assign(style, { color: highlightColor(), weight: 3, opacity: 1, dashArray: null });
+      if (zoneIds[id]) return Object.assign(style, { color: highlightColor(), weight: 2, opacity: 1, dashArray: null });
+      return style;
+    }
+
+    /** Builds both representations once per data load; syncDemoLayers shows the one for the zoom. */
+    function buildDemoLayers() {
+      if (demoPolygons) map.removeLayer(demoPolygons);
+      if (demoDots) map.removeLayer(demoDots);
+      demoPolygons = demoDots = null;
+      if (!demoAreas.length) return;
+      const open = (area) => () => openFarmCard(
+        { kind: 'farm_area', id: area.areaId, area: area, point: { lat: area.centerLat, lng: area.centerLng } },
+        [area.centerLat, area.centerLng]);
+      demoPolygons = L.geoJSON({
+        type: 'FeatureCollection',
+        features: demoAreas.map((a) => ({ type: 'Feature', properties: { areaId: a.areaId }, geometry: { type: 'Polygon', coordinates: a.coordinates } }))
+      }, {
+        style: (f) => farmStyle(f.properties.areaId),
+        bubblingMouseEvents: false,
+        onEachFeature: (f, layer) => layer.on('click', open(demoById[f.properties.areaId]))
+      });
+      demoDots = L.layerGroup(demoAreas.map((a) => {
+        const dot = L.circleMarker([a.centerLat, a.centerLng],
+          Object.assign({ radius: FARM_DOT_RADIUS, bubblingMouseEvents: false }, farmStyle(a.areaId)));
+        dot.areaId = a.areaId;
+        return dot.on('click', open(a));
+      }));
+    }
+
+    /** Shows the polygons (close in) or dots, only in the Farms view; closes the card when leaving it. */
+    function syncDemoLayers() {
+      const active = farmsActive();
+      const polygons = active && map.getZoom() >= FARM_POLYGON_MIN_ZOOM;
+      [[demoPolygons, active && polygons], [demoDots, active && !polygons]].forEach(([layer, want]) => {
+        if (!layer || want === map.hasLayer(layer)) return;
+        if (want) layer.addTo(map); else map.removeLayer(layer);
+      });
+      if (active !== demoCredit) {
+        demoCredit = active;
+        document.body.classList.toggle('demo-credit', active);
+        if (active) map.attributionControl.addAttribution(DEMO_ATTRIBUTION);
+        else map.attributionControl.removeAttribution(DEMO_ATTRIBUTION);
+      }
+      if (!active && farmCard) map.closePopup(farmCard.popup);
+    }
+    map.on('zoomend', () => { syncDemoLayers(); raiseFarms(); });
+
+    /** Farm colours follow the stats, disease pills, theme, basemap and the card's selection. */
+    function restyleDemoFarms() {
+      if (!farmsActive()) return;
+      farmLevels = {};
+      demoAreas.forEach((a) => { farmLevels[a.areaId] = farmLevel(farmDiseases(a)); });
+      refreshFarmCard();
+      if (demoPolygons) demoPolygons.eachLayer((l) => l.setStyle(farmStyle(l.feature.properties.areaId)));
+      if (demoDots) demoDots.eachLayer((l) => l.setStyle(Object.assign({ radius: FARM_DOT_RADIUS }, farmStyle(l.areaId))));
+    }
+
+    /**
+     * Drawing order on the shared canvas, which is also tap order: barangays, then demo farms (highest
+     * level and the selection on top), then your own and other farmers' walked farms.
+     */
+    function raiseFarms() {
+      if (farmsActive()) {
+        if (demoDots && map.hasLayer(demoDots)) {
+          const sel = farmCard && farmCard.origin.kind === 'farm_area' ? farmCard.origin.id : null;
+          const rank = (id) => id === sel ? 9 : zoneIds[id] ? 8 : FARM_LEVEL_RANK[farmLevels[id]] || 0;
+          const dots = [];
+          demoDots.eachLayer((l) => dots.push(l));
+          dots.sort((a, b) => rank(a.areaId) - rank(b.areaId)).forEach((d) => d.bringToFront());
+        }
+        if (demoPolygons && map.hasLayer(demoPolygons)) demoPolygons.bringToFront();
+      }
+      if (farmLayer) farmLayer.eachLayer((l) => { if (l instanceof L.Path) l.bringToFront(); });
+    }
+
+    function openFarmCard(origin, latlng, offset) {
+      const el = document.createElement('div');
+      el.className = 'farm-card';
+      const popup = L.popup({ minWidth: 230, maxWidth: 290, offset: offset || [0, 7] }).setLatLng(latlng).setContent(el);
+      // Set before opening: closing the previous card must not clear this one.
+      farmCard = { origin: origin, radiusM: null, zone: null, popup: popup, el: el };
+      zoneIds = {};
+      restyleDemoFarms();
+      raiseFarms();
+      popup.openOn(map);
+    }
+    map.on('popupclose', (e) => {
+      if (!farmCard || e.popup !== farmCard.popup) return;
+      farmCard = null;
+      zoneIds = {};
+      drawZoneCircle();
+      restyleDemoFarms();
+      raiseFarms();
+    });
+
+    function drawZoneCircle() {
+      if (zoneCircle) map.removeLayer(zoneCircle);
+      zoneCircle = null;
+      const zone = farmCard && farmCard.zone;
+      if (!zone) return;
+      zoneCircle = L.circle([zone.origin.point.lat, zone.origin.point.lng], {
+        radius: zone.radiusM, color: highlightColor(), weight: 2, dashArray: '6 5', fillOpacity: 0.06, interactive: false
+      }).addTo(map);
+    }
+
+    /** Recomputes the open card's zone (levels may have changed) and redraws the card. */
+    function refreshFarmCard() {
+      if (!farmCard) return;
+      farmCard.zone = farmCard.radiusM ? impactZone(farmCard.origin, farmCard.radiusM) : null;
+      zoneIds = {};
+      if (farmCard.zone) farmCard.zone.farms.forEach((f) => { zoneIds[f.area.areaId] = true; });
+      drawZoneCircle();
+      fillFarmCard();
+      if (map.hasLayer(farmCard.popup)) farmCard.popup.update();
+    }
+
+    function levelBadge(level) {
+      const c = LEVEL[theme()][level] || LEVEL[theme()].mild;
+      return `<span class="level-badge" style="background:${c[0]};color:${c[1]}">${LEVEL_LABEL[level]}</span>`;
+    }
+    function radiusLabel(m) { return m >= 1000 ? m / 1000 + ' km' : m + ' m'; }
+    function distanceLabel(m) {
+      return m === 0 ? 'touching' : m < 1000 ? Math.round(m / 10) * 10 + ' m' : (m / 1000).toFixed(1) + ' km';
+    }
+    function sharedLabel(days) { return days === 0 ? 'today' : days === 1 ? 'yesterday' : days + ' days ago'; }
+    function diseaseName(code) { return (DISEASE[code] || UNKNOWN_DISEASE).name; }
+
+    function fillFarmCard() {
+      const card = farmCard;
+      const o = card.origin;
+      let html;
+      if (o.kind === 'farm_area') {
+        const a = o.area;
+        const diseases = farmDiseases(a);
+        const current = diseases.filter((d) => d.level);
+        const past = diseases.filter((d) => !d.level);
+        html = `<div class="farm-tag">Simulated farm area (demo)</div>
+          <div class="popup-title">${escapeHtml(a.barangay)}</div>
+          <div class="popup-meta">${escapeHtml(a.municipality)} · ${a.areaHa.toFixed(2)} ha</div>
+          <hr class="popup-rule">` +
+          (current.length === 0
+            ? '<p class="farm-muted">No disease shared from this farm in the last 7 days.</p>'
+            : current.map((d) => `<div class="farm-disease">
+                <div class="farm-row"><strong>${escapeHtml(diseaseName(d.diseaseCode))}</strong>${levelBadge(d.level)}</div>
+                <div class="farm-meta">${d.levelSource === 'barangay' ? 'Level of this disease in the barangay' : 'Sample level (no real level in the barangay yet)'}<br>
+                ${d.count} report${d.count === 1 ? '' : 's'} · AI confidence ${Math.round(d.confidence * 100)}% ·
+                ${d.verifiedBy === 'admin' ? 'verified by an admin' : 'auto-verified'} · shared ${sharedLabel(d.daysAgo)}</div>
+              </div>`).join('')) +
+          past.map((d) => `<p class="farm-muted">${escapeHtml(diseaseName(d.diseaseCode))} shared ${sharedLabel(d.daysAgo)} · no longer counted</p>`).join('');
+      } else {
+        html = `<div class="farm-tag">Your farm</div>
+          <div class="popup-title">${escapeHtml(o.farm.name)}</div>
+          <div class="popup-meta">${escapeHtml(o.farm.barangay)}, ${escapeHtml(o.farm.municipality)}</div>`;
+      }
+      html += `<hr class="popup-rule"><strong>Impact zone</strong>
+        <div class="farm-chips" role="group" aria-label="Impact zone radius">` +
+        IMPACT_RADII_M.map((m) => `<button type="button" data-radius="${m}" aria-pressed="${card.radiusM === m}">${radiusLabel(m)}</button>`).join('') +
+        '</div>';
+      const zone = card.zone;
+      if (!zone) {
+        html += `<p class="farm-muted">Pick a radius to list the demo farm areas around ${o.kind === 'farm_area' ? 'this one' : 'your farm'}.</p>`;
+      } else {
+        const sick = zone.farms.filter((f) => f.level).length;
+        html += `<div class="farm-meta"><strong>${zone.farms.length}</strong> ${o.kind === 'farm_area' ? 'other ' : ''}farm area${zone.farms.length === 1 ? '' : 's'}
+          within ${radiusLabel(zone.radiusM)}, ${sick} with a disease shared · ${zone.verifiedReportsInZone} real verified
+          report${zone.verifiedReportsInZone === 1 ? '' : 's'} (28 days) inside the circle</div>`;
+        if (zone.barangays.length) {
+          html += '<ul class="farm-list">' + zone.barangays.slice(0, 6).map((b) => `<li>
+            <span>${escapeHtml(b.barangay)}, ${escapeHtml(b.municipality)}: ${b.farmsWithDisease} of ${b.farmAreaCount} with disease</span>
+            ${b.level ? levelBadge(b.level) : ''}</li>`).join('') +
+            (zone.barangays.length > 6 ? `<li><span>and ${zone.barangays.length - 6} more barangays</span></li>` : '') + '</ul>';
+        }
+        if (zone.farms.length) {
+          html += '<div class="farm-meta" style="margin-top:6px"><strong>Nearest</strong></div><ul class="farm-list">' +
+            zone.farms.slice(0, 5).map((f) => `<li><button type="button" data-area="${escapeHtml(f.area.areaId)}">
+              ${escapeHtml(f.area.barangay)}, ${distanceLabel(f.distanceM)}</button>${f.level ? levelBadge(f.level) : ''}</li>`).join('') + '</ul>';
+        }
+        html += '<p class="farm-muted">A distance check across barangay lines, not a prediction of spread.</p>';
+      }
+      card.el.innerHTML = html;
+      // Each tap redraws the card, which removes the tapped button: Leaflet can then no longer tell
+      // the tap came from the popup and would close it as a map tap. Stop it at the button.
+      card.el.querySelectorAll('button[data-radius]').forEach((b) => b.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const m = Number(b.dataset.radius);
+        card.radiusM = card.radiusM === m ? null : m;
+        restyleDemoFarms();
+        raiseFarms();
+      }));
+      card.el.querySelectorAll('button[data-area]').forEach((b) => b.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const a = demoById[b.dataset.area];
+        if (a) openFarmCard({ kind: 'farm_area', id: a.areaId, area: a, point: { lat: a.centerLat, lng: a.centerLng } }, [a.centerLat, a.centerLng]);
+      }));
+    }
+
+    /** From MapFragment (demo builds): the demoFarmAreas rows, sent once per page load. */
+    window.setDemoFarmAreas = function (areas) {
+      try {
+        demoAreas = Array.isArray(areas) ? areas.filter((a) => a && Array.isArray(a.coordinates) && Array.isArray(a.reports)) : [];
+        demoById = {};
+        demoAreas.forEach((a) => { demoById[a.areaId] = a; });
+        buildDemoLayers();
+        updateViewChip();
+        // On by default (D-13), unless the farmer last picked Heat or Dots.
+        if (demoAreas.length && (savedView === null || savedView === 'farms')) setView('farms', false);
+        else if (!demoAreas.length && currentView === 'farms') setView('heat', false);
+        else { render(); renderFarms(); buildLegend(); }
+      } catch (e) {
+        console.error('Error loading demo farm areas: ' + e);
+      }
+    };
 
     // ---- Legend ----
     const legend = L.control({ position: 'bottomright' });
@@ -829,6 +1236,22 @@
       const otherFarm = OTHER_FARM[theme()];
       const farmRow = `<div class="legend-row"><span class="swatch" style="border-radius:0">${farmSvg(14)}</span>Your farm</div>` +
         `<div class="legend-row"><span class="swatch" style="box-sizing:border-box;border:2px dashed ${otherFarm};background:${otherFarm}1A"></span>Other farmers' farms</div>`;
+      if (farmsActive()) {
+        // KEEP IN SYNC with the "Farm areas" rows of Legend in admin-web MapPage.tsx.
+        const swatch = (fill, line, dashed) =>
+          `<span class="swatch" style="box-sizing:border-box;background:${fill};border:1px ${dashed ? 'dashed' : 'solid'} ${line}"></span>`;
+        legendDiv.innerHTML = `
+        <h4 class="legend-toggle">Legend &#9656;</h4>
+        <div class="legend-body">
+          <h4>Farm areas (demo) · last 7 days</h4>
+          ${['severe', 'moderate', 'mild'].map((t) => `<div class="legend-row">${swatch(LEVEL.light[t][0], strokeFor(LEVEL.light[t][0]))}${LEVEL_LABEL[t]}</div>`).join('')}
+          <div class="legend-row">${swatch(LEVEL.light.review[0], strokeFor(LEVEL.light.review[0]), true)}Under review (being checked)</div>
+          <div class="legend-row">${swatch(NO_LEVEL_FILL[theme()], NO_LEVEL_LINE)}No disease shared</div>
+          ${farmRow}
+          <div class="legend-note">Simulated farm areas for demonstration, not real farms. Each shows its barangay's level of the diseases shared from it. Tap one for its impact zone.</div>
+        </div>`;
+        return;
+      }
       if (currentView === 'heat') {
         const stops = RAMP[theme()].map(([t, c]) => `${c} ${t * 100}%`).join(', ');
         const hatch = HATCH[theme()];
@@ -1060,6 +1483,7 @@
       } else {
         highlightedLayers = entry.layers.slice();
         highlightedLayers.forEach((layer) => { layer.setStyle(styleFor(layer)); layer.bringToFront(); });
+        raiseFarms();
       }
       map.flyToBounds(bounds, {
         paddingTopLeft: [20, chrome.top + 70],
@@ -1223,15 +1647,25 @@
     let viewChip = null;
     function updateViewChip() {
       if (!viewChip) return;
-      viewChip.querySelectorAll('button').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.view === currentView)));
+      const three = demoAreas.length > 0;
+      viewChip.classList.toggle('three', three);
+      viewChip.querySelectorAll('button').forEach((b) => {
+        b.setAttribute('aria-checked', String(b.dataset.view === currentView));
+        if (b.dataset.view === 'farms') b.hidden = !three;
+      });
     }
-    function setView(view) {
+    /** [remember] = false when the page switches by itself (demo areas arrived or went away). */
+    function setView(view, remember) {
       if (view === currentView) return;
       currentView = view;
-      try { localStorage.setItem(VIEW_KEY, view); } catch (e) { /* not remembered; fine */ }
+      if (remember !== false) {
+        savedView = view;
+        try { localStorage.setItem(VIEW_KEY, view); } catch (e) { /* not remembered; fine */ }
+      }
       if (view === 'heat') heatLayer.addTo(map); else map.removeLayer(heatLayer);
       updateViewChip();
       render();
+      renderFarms(); // your own farm opens its impact zone in the Farms view
       buildLegend();
     }
     const viewControl = L.control({ position: 'topleft' });
@@ -1241,7 +1675,8 @@
       viewChip.setAttribute('aria-label', 'Map view');
       viewChip.innerHTML =
         '<button type="button" role="radio" data-view="heat">Heat</button>' +
-        '<button type="button" role="radio" data-view="dots">Dots</button>';
+        '<button type="button" role="radio" data-view="dots">Dots</button>' +
+        '<button type="button" role="radio" data-view="farms" hidden>Farms</button>';
       L.DomEvent.disableClickPropagation(viewChip);
       viewChip.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => setView(b.dataset.view)));
       updateViewChip();
@@ -1253,6 +1688,8 @@
       if (!ensurePolygons()) return;
       computeTiers();
       computeAreaState();
+      computeRealLevels();
+      syncDemoLayers();
       restyleAll();
       renderReports();
       heatLayer.redraw();

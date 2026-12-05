@@ -78,6 +78,14 @@ object MapWebViewHolder {
     var diseaseFilter: String? = null
     var sheet: SheetCache? = null
 
+    /**
+     * D-13 demo farm areas (BuildConfig.DEMO_FARM_AREAS builds only), as the JSON array the page
+     * takes. Not per user, so kept across sign-outs. [demoAreasInPage]: the current page has them
+     * (a new page after a renderer loss needs them again).
+     */
+    var demoFarmAreasJson: String? = null
+    var demoAreasInPage = false
+
     /** Puts the map's WebView into [container], creating it (and loading the page) if needed. */
     fun attach(container: ViewGroup, newListener: Listener): WebView {
         val view = webView ?: create(container.context.applicationContext)
@@ -153,6 +161,7 @@ object MapWebViewHolder {
         webView = view
         contextWrapper = wrapper
         pageReady = false
+        demoAreasInPage = false
         return view
     }
 
@@ -161,6 +170,7 @@ object MapWebViewHolder {
         webView = null
         contextWrapper = null
         pageReady = false
+        demoAreasInPage = false
         (view.parent as? ViewGroup)?.removeView(view)
         view.removeJavascriptInterface(BRIDGE_NAME)
         view.destroy()
