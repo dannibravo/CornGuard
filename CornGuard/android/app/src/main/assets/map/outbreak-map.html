@@ -106,6 +106,7 @@
     .leaflet-popup-content-wrapper { border-radius: 12px; border: 1px solid var(--border); }
     .leaflet-popup-content { font-size: 13px; line-height: 1.4; }
     .popup-title { font-weight: 700; font-size: 15px; color: var(--brand); }
+    .leaflet-tooltip.farm-name { background: rgba(255,255,255,0.9); border: 0; box-shadow: none; color: #1b3d1f; font-weight: 600; }
     .popup-meta { color: var(--text-2); }
     .popup-note { color: var(--text-3); font-size: 12px; margin-top: 8px; }
     .popup-rule { border: 0; border-top: 1px solid var(--border); margin: 8px 0; }
@@ -183,7 +184,11 @@
     body.searching .legend,
     body.searching .leaflet-control-zoom,
     body.searching .basemap-control,
+    body.searching .farm-pin-control,
     body.searching .leaflet-control-attribution { display: none; }
+    .farm-pin-toggle svg { width: 24px; height: 24px; display: block; }
+    .farm-pin-toggle.off { opacity: 0.45; }
+    .leaflet-touch .leaflet-bar a.farm-pin-toggle { border-radius: 10px; display: flex; align-items: center; justify-content: center; }
     .search { width: calc(100vw - 24px); max-width: 320px; font-size: 13px; }
     .search.collapsed { width: auto; }
     .search.collapsed .search-box,
@@ -420,6 +425,7 @@
       .setView([8.15, 125.13], 9);
     window.addEventListener('resize', () => map.invalidateSize({ pan: false, debounceMoveend: true }));
     map.createPane('heatPane').style.zIndex = 350; // under the polygons (overlayPane, 400)
+    map.createPane('communityPane').style.zIndex = 390; // other farmers' farms: under the farmer's own (overlayPane, 400)
     // Zoom bottom-left under the Map/Satellite toggle (added later, so Leaflet stacks it above);
     // the top-left corner is the location search's alone.
     L.control.zoom({ position: 'bottomleft' }).addTo(map);
@@ -825,7 +831,9 @@
     function renderFarms() {
       if (farmLayer) map.removeLayer(farmLayer);
       farmLayer = L.layerGroup();
-      const icon = L.divIcon({ className: '', iconSize: [30, 38], iconAnchor: [15, 37], popupAnchor: [0, -34], html: farmSvg(30) });
+      // A small pin (18 px, fixed on screen, so it does not grow as you zoom in). It marks the farm's middle;
+      // the farm's outline identifies it, and the pins can be hidden altogether.
+      const icon = L.divIcon({ className: '', iconSize: [18, 23], iconAnchor: [9, 22], popupAnchor: [0, -18], html: farmSvg(18) });
       const colour = BRAND[theme()];
       // Other farmers' walked farms first, so your own farm draws on top where they overlap.
       const other = OTHER_FARM[theme()];
@@ -845,7 +853,6 @@
           [farm.latitude, farm.longitude], offset));
       };
       latestFarms.forEach((farm) => {
-        if (farm.latitude == null || farm.longitude == null) return;
         // The walked boundary, if the farm has one: outline with a light fill, under the reports.
         if (Array.isArray(farm.boundary) && farm.boundary.length >= 3) {
           onTap(L.polygon(farm.boundary, {
@@ -853,6 +860,7 @@
             interactive: true, bubblingMouseEvents: false
           }), farm, [0, -27]).addTo(farmLayer);
         }
+        if (!farmPinsShown || farm.latitude == null || farm.longitude == null) return;
         // Under the report markers (0 and up), so a pin never hides the farmer's own report there.
         onTap(L.marker([farm.latitude, farm.longitude], { icon, zIndexOffset: -500, keyboard: false }), farm, [0, -27])
           .addTo(farmLayer);
@@ -1225,6 +1233,98 @@
         console.error('Error loading demo farm areas: ' + e);
       }
     };
+
+    // ---- Focus one farm, picked on My Farms. Uses the farm's own data sent by the app, so it works offline. ----
+    let focusLayer = null;
+    function focusPopupHtml(f) {
+      const hasBoundary = Array.isArray(f.boundary) && f.boundary.length >= 3;
+      const place = f.barangay
+        ? escapeHtml(f.barangay) + ', ' + escapeHtml(f.municipality || '')
+        : 'Outside supported barangay coverage';
+      const note = hasBoundary ? '' :
+        '<div class="popup-note">No boundary has been recorded for this farm. Showing its location.</div>';
+      return `<div style="min-width:180px">
+        <div class="popup-title">Your farm: ${escapeHtml(f.name)}</div>
+        <div class="popup-meta">${place}</div>
+        ${note}
+        <div class="popup-note">Only you can see this farm.</div>
+      </div>`;
+    }
+    /** Highlights one farm (thicker outline, brighter fill) and fits the map to it. False if it can't be shown. */
+    window.focusFarm = function (f) {
+      if (focusLayer) { map.removeLayer(focusLayer); focusLayer = null; }
+      if (!f) return false;
+      const hasBoundary = Array.isArray(f.boundary) && f.boundary.length >= 3;
+      const hasPin = f.latitude != null && f.longitude != null;
+      if (!hasBoundary && !hasPin) return false;
+      focusLayer = L.layerGroup().addTo(map);
+      // The farm's name stays on the outline; if the farm is not among the drawn farms, the highlight carries it.
+      const drawn = latestFarms.some((x) => x.id === f.id);
+      const pad = { paddingTopLeft: [20, chrome.top + 20], paddingBottomRight: [20, chrome.bottom + 20] };
+      // The popup sits ABOVE the farm: its tip touches the farm's top edge (or the pin), lifted clear of the
+      // name label at the centre. Its width follows the screen, and it pans the map if it would be cut off.
+      const popupOptions = (lift) => ({
+        offset: L.point(0, lift),
+        maxWidth: Math.max(200, Math.min(300, window.innerWidth - 60)),
+        autoPanPaddingTopLeft: [20, chrome.top + 20],
+        autoPanPaddingBottomRight: [20, chrome.bottom + 20],
+      });
+      if (hasBoundary) {
+        const poly = L.polygon(f.boundary, { color: '#1b5e20', weight: 6, fillColor: '#a5d6a7', fillOpacity: 0.55 })
+          .addTo(focusLayer);
+        if (!drawn) poly.bindTooltip(escapeHtml(f.name), { permanent: true, direction: 'center', className: 'farm-name' });
+        const b = poly.getBounds();
+        poly.bindPopup(() => focusPopupHtml(f), popupOptions(-24));
+        map.fitBounds(b, Object.assign({ maxZoom: 18, animate: false }, pad));
+        poly.openPopup(L.latLng(b.getNorth(), b.getCenter().lng));
+      } else {
+        // No boundary recorded: centre on the pin, and say so in the popup (above the pin).
+        const pin = L.circleMarker([f.latitude, f.longitude],
+          { radius: 12, color: '#1b5e20', weight: 4, fillColor: '#a5d6a7', fillOpacity: 0.8 }).addTo(focusLayer);
+        map.setView([f.latitude, f.longitude], 17, { animate: false });
+        pin.bindPopup(() => focusPopupHtml(f), popupOptions(-16)).openPopup();
+      }
+      return true;
+    };
+
+    // Farm pins on/off (the outlines and their names stay). Remembered on this phone.
+    const FARM_PINS_KEY = 'cg.farmPins';
+    let farmPinsShown = true;
+    try { farmPinsShown = localStorage.getItem(FARM_PINS_KEY) !== 'hidden'; } catch (e) { /* default: shown */ }
+    let farmPinButton = null;
+    function updateFarmPinButton() {
+      if (!farmPinButton) return;
+      const label = farmPinsShown ? 'Hide farm pins' : 'Show farm pins';
+      farmPinButton.title = label;
+      farmPinButton.setAttribute('aria-label', label);
+      farmPinButton.setAttribute('aria-pressed', String(!farmPinsShown));
+      farmPinButton.classList.toggle('off', !farmPinsShown);
+    }
+    function setFarmPins(show) {
+      farmPinsShown = show;
+      try { localStorage.setItem(FARM_PINS_KEY, show ? 'shown' : 'hidden'); } catch (e) { /* not remembered; fine */ }
+      updateFarmPinButton();
+      renderFarms();
+    }
+    const farmPinControl = L.control({ position: 'bottomleft' });
+    farmPinControl.onAdd = function () {
+      const bar = L.DomUtil.create('div', 'leaflet-bar farm-pin-control');
+      farmPinButton = L.DomUtil.create('a', 'farm-pin-toggle', bar);
+      farmPinButton.href = '#';
+      farmPinButton.setAttribute('role', 'button');
+      // Same house icon as the farm pin; struck through while the pins are hidden.
+      farmPinButton.innerHTML = '<svg viewBox="0 0 36 46" aria-hidden="true">' +
+        '<path d="M18 45C18 45 3 27.5 3 17A15 15 0 0 1 33 17C33 27.5 18 45 18 45Z" fill="currentColor" opacity="0.9"/>' +
+        '<path d="M10.5 18.5L18 12l7.5 6.5V25h-5v-4.5h-5V25h-5z" fill="#1b1f17"/></svg>';
+      L.DomEvent.disableClickPropagation(bar);
+      L.DomEvent.on(farmPinButton, 'click', (e) => {
+        L.DomEvent.preventDefault(e);
+        setFarmPins(!farmPinsShown);
+      });
+      updateFarmPinButton();
+      return bar;
+    };
+    farmPinControl.addTo(map);
 
     // ---- Legend ----
     const legend = L.control({ position: 'bottomright' });

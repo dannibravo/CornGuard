@@ -362,7 +362,35 @@
     <string name="profile_farms_title">My Farms</string>
     <string name="profile_farm_name_hint">Farm name, e.g. North field</string>
     <string name="profile_add_farm_action">Add farm</string>
-    <string name="profile_farms_limit">Up to 5 farms: remove one to add another</string>
+    <string name="profile_farms_limit">You have reached the maximum of %1$d registered farms.</string>
+    <string name="profile_farms_count">%1$d/%2$d farms</string>
+    <string name="farm_focus_unavailable">This farm has no location to show on the map.</string>
+    <string name="farm_overlap_other_title">This boundary overlaps another farm</string>
+    <string name="farm_overlap_other_message">It overlaps part of a farm registered by another farmer. You can still save it. It will be marked Pending Review until an administrator checks it. Saving does not decide who owns the land.</string>
+    <string name="farm_overlap_save_pending">Save as pending review</string>
+    <string name="farm_overlap_own_title">This overlaps another of your farms</string>
+    <string name="farm_overlap_own_message">It overlaps part of another farm you have registered. You can still save it. No review is needed for your own farms.</string>
+    <string name="farm_overlap_save_anyway">Save</string>
+    <string name="farm_overlap_go_back">Go back</string>
+    <string name="farm_pending_review">Pending review</string>
+    <string name="farm_not_accepted_reason">Not accepted: %1$s</string>
+    <string name="farm_focus_missing">This farm can\'t be shown on the map right now.</string>
+    <string name="farm_boundary_mode_map">Draw polygon</string>
+    <string name="select_map_title">Draw polygon</string>
+    <string name="select_map_instruction">Tap the map to draw your farm boundary: mark each corner in order around the edge. The estimated farm size appears below as you draw.</string>
+    <string name="select_map_count">%1$d/%2$d corners</string>
+    <string name="select_map_area">Current estimated farm area: %1$s m² · %2$s ha</string>
+    <string name="select_map_area_min">Add at least 3 corners to calculate farm size.</string>
+    <string name="select_map_area_unavailable">Farm size can’t be calculated until the corners form a valid shape.</string>
+    <string name="select_map_undo">Undo</string>
+    <string name="select_map_remove_corner">Remove corner</string>
+    <string name="select_map_done">Done</string>
+    <string name="select_map_offline">Street map details need an internet connection. You can still mark corners on the barangay outlines.</string>
+    <string name="select_map_location_hint">Your current location isn’t available, so the map starts at your barangay. Allow precise location and turn on GPS to start where you are.</string>
+    <string name="select_map_selected">Corner %1$d selected. Press Remove corner to delete it.</string>
+    <string name="select_map_discard_title">Discard these corners?</string>
+    <string name="select_map_discard_message">The corners you marked will be lost.</string>
+    <string name="select_map_keep_marking">Keep marking</string>
     <string name="profile_farms_empty">No farms added yet.</string>
     <string name="farm_privacy_note">A farm whose edge you walk is shown on the Outbreak Map to other signed-in farmers, with its name and your name. A pin-only farm is shown only with a scan you share from it.</string>
     <string name="farm_area_hectares">%1$s ha</string>
@@ -406,6 +434,11 @@
     <string name="farm_boundary_area_looking_up">Looking up where this farm is…</string>
     <string name="farm_boundary_area_not_found">Couldn\'t find this place online. Type its barangay, municipality and province.</string>
     <string name="farm_boundary_pick_area">Pick from the Bukidnon list</string>
+    <string name="farm_boundary_location_denied">Allow precise location to record your farm\'s boundary.</string>
+    <string name="farm_boundary_location_off">Turn on location (GPS) in your phone\'s settings, then tap Start.</string>
+    <string name="farm_boundary_location_hint">Location is off, so the map shows the barangay area. Allow precise location and turn on GPS to see where you are.</string>
+    <string name="farm_outside_coverage">Outside supported barangay coverage</string>
+    <string name="coords_summary_outside">%1$.2f ha · %2$d m around the edge · Outside supported barangay coverage</string>
     <string name="farm_boundary_save_failed">Couldn\'t save the farm. Please try again.</string>
     <string name="farm_boundary_gap_note">You stopped %1$d m from where you started. The app closes the shape with a straight line. Tap Start over if that cuts off part of your farm.</string>
     <string name="farm_boundary_leave_title">Discard this boundary?</string>
@@ -478,4 +511,25 @@
 
     <!-- History: offline share queue -->
     <string name="history_badge_waiting">Waiting to share</string>
+    <string name="coords_title">Enter farm corners</string>
+    <string name="coords_instructions">Type the latitude and longitude of each corner of your farm, in order around the edge. Use decimal numbers, for example 7.9123 and 125.0871. At least 3 corners are needed. The shape closes back to the first corner.</string>
+    <string name="coords_add_corner">Add a corner</string>
+    <string name="coords_review">Check boundary</string>
+    <string name="coords_corner_label">Corner %1$d</string>
+    <string name="coords_lat_hint">Latitude</string>
+    <string name="coords_lng_hint">Longitude</string>
+    <string name="coords_remove">Remove corner</string>
+    <string name="coords_too_many">You can enter up to %1$d corners.</string>
+    <string name="coords_too_few">Enter at least 3 corners.</string>
+    <string name="coords_invalid">Corner %1$d needs a latitude between -90 and 90, and a longitude between -180 and 180.</string>
+    <string name="coords_repeated">Two corners are the same, or the last corner is the same as the first. Change one of them.</string>
+    <string name="coords_self_crossing">The boundary crosses itself. Enter the corners in order, once around the edge.</string>
+    <string name="coords_summary_pending">%1$.2f ha · %2$d m around the edge</string>
+    <string name="coords_summary">%1$.2f ha · %2$d m around the edge · %3$s, %4$s</string>
+    <string name="coords_leave_message">The corners you typed will be lost.</string>
+    <string name="farm_boundary_choose">How do you want to record your farm?</string>
+    <string name="farm_boundary_mode_gps">Walk with GPS</string>
+    <string name="farm_boundary_mode_coords">Enter coordinates</string>
+    <!-- In-app scan camera (LeafCameraController): live checks and prompts. From origin/develop. -->
+    <string name="scan_camera_ready_unsure">Not sure this is a corn leaf. Fill the box with one corn leaf.</string>
 </resources>

@@ -51,23 +51,6 @@
             android:textColor="@color/cg_text_tertiary"
             android:textSize="17sp" />
 
-        <!-- Guest mode, "record your farm first", or the farms scans are checked against. -->
-        <TextView
-            android:id="@+id/scanArea"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:background="?attr/selectableItemBackground"
-            android:drawablePadding="6dp"
-            android:gravity="center"
-            android:paddingHorizontal="8dp"
-            android:paddingVertical="6dp"
-            android:textColor="@color/cg_accent_green"
-            android:textSize="15sp"
-            app:drawableStartCompat="@drawable/ic_location"
-            app:drawableTint="@color/cg_accent_green"
-            tools:text="Photos must be taken within 100 m of your farms (2 recorded) · My Farms" />
-
         <com.google.android.material.button.MaterialButton
             android:id="@+id/scanCameraButton"
             style="@style/Widget.CornGuard.Button.Primary"

@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- My Farms, Option 3: mark the farm's corners by tapping the map (FarmSelectMapFragment). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/cg_bg"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="12dp"
+        android:paddingVertical="8dp">
+
+        <ImageButton
+            android:id="@+id/selectMapBack"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/action_back"
+            android:src="@drawable/ic_arrow_back"
+            app:tint="@color/cg_text_primary" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1"
+            android:text="@string/select_map_title"
+            android:textColor="@color/cg_text_primary"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/selectMapInstruction"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingHorizontal="16dp"
+        android:text="@string/select_map_instruction"
+        android:textColor="@color/cg_text_primary"
+        android:textSize="16sp" />
+
+    <TextView
+        android:id="@+id/selectMapCount"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingHorizontal="16dp"
+        android:paddingTop="4dp"
+        android:paddingBottom="8dp"
+        android:textColor="@color/cg_accent_green"
+        android:textSize="16sp"
+        android:textStyle="bold"
+        tools:text="3/50 corners" />
+
+    <!-- The estimated area of the corners as they stand (the same calculation the save uses). -->
+    <TextView
+        android:id="@+id/selectMapArea"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingHorizontal="16dp"
+        android:paddingBottom="8dp"
+        android:textColor="@color/cg_text_primary"
+        android:textSize="15sp"
+        tools:text="Current estimated farm area: 4,893 m² · 0.49 ha" />
+
+    <TextView
+        android:id="@+id/selectMapOffline"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/cg_surface"
+        android:paddingHorizontal="16dp"
+        android:paddingVertical="4dp"
+        android:text="@string/select_map_offline"
+        android:textColor="@color/cg_text_secondary"
+        android:textSize="13sp"
+        android:visibility="gone" />
+
+    <!-- Shown when the picker could not use the farmer's location and starts at the barangay instead. -->
+    <TextView
+        android:id="@+id/selectMapLocationNote"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/cg_surface"
+        android:paddingHorizontal="16dp"
+        android:paddingVertical="4dp"
+        android:text="@string/select_map_location_hint"
+        android:textColor="@color/cg_warning"
+        android:textSize="13sp"
+        android:visibility="gone" />
+
+    <WebView
+        android:id="@+id/selectMapWebView"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <TextView
+        android:id="@+id/selectMapMessage"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingHorizontal="16dp"
+        android:paddingTop="8dp"
+        android:textColor="@color/cg_text_secondary"
+        android:textSize="14sp"
+        android:visibility="gone" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/selectMapUndo"
+                style="@style/Widget.CornGuard.Button.Secondary"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="8dp"
+                android:layout_weight="1"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:minHeight="56dp"
+                android:maxLines="1"
+                android:textSize="15sp"
+                android:text="@string/select_map_undo" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/selectMapRemove"
+                style="@style/Widget.CornGuard.Button.Secondary"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:minHeight="56dp"
+                android:maxLines="1"
+                android:paddingHorizontal="6dp"
+                android:textSize="15sp"
+                android:text="@string/select_map_remove_corner" />
+        </LinearLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/selectMapDone"
+            style="@style/Widget.CornGuard.Button.Primary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:enabled="false"
+            android:text="@string/select_map_done" />
+    </LinearLayout>
+</LinearLayout>

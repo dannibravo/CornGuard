@@ -20,6 +20,7 @@ import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.Observer
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
@@ -27,6 +28,7 @@ import androidx.webkit.WebViewAssetLoader
 import androidx.webkit.WebViewClientCompat
 import com.cornguard.app.BuildConfig
 import com.cornguard.app.R
+import com.cornguard.app.data.model.FarmLimit
 import com.cornguard.app.databinding.FragmentFarmBoundaryBinding
 import com.cornguard.app.di.ServiceLocator
 import com.cornguard.app.location.Area
@@ -68,9 +70,12 @@ class FarmBoundaryFragment : Fragment() {
     // explains that before the system prompt and leads to Settings if it was turned off for good.
     private val locationGate = LocationAccessGate(this)
 
-    // Back while walking asks before throwing the walk away.
+    /** The farmer chose "Walk with GPS": the walk instructions, GPS status and Start button are shown. */
+    private var walkChosen = false
+
+    // Back: unsaved walk asks first; a chosen method returns to the three choices; otherwise leaves the screen.
     private val confirmLeaveOnBack = object : OnBackPressedCallback(false) {
-        override fun handleOnBackPressed() = confirmLeave()
+        override fun handleOnBackPressed() = backFromScreen()
     }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
@@ -85,10 +90,27 @@ class FarmBoundaryFragment : Fragment() {
             return
         }
         requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, confirmLeaveOnBack)
-        binding.farmBoundaryBack.setOnClickListener {
-            if (confirmLeaveOnBack.isEnabled) confirmLeave() else findNavController().popBackStack()
-        }
+        binding.farmBoundaryBack.setOnClickListener { backFromScreen() }
         binding.farmBoundaryMain.setOnClickListener { onMainClicked() }
+        // "Walk with GPS" reveals its instructions, GPS status and Start button (no recording starts yet).
+        binding.farmBoundaryModeGps.setOnClickListener {
+            walkChosen = true
+            render(viewModel.state.value)
+        }
+        // Option 2 (typing corners) is a separate screen; this screen is Option 1, the GPS walk.
+        binding.farmBoundaryModeCoordinates.setOnClickListener {
+            findNavController().navigate(
+                R.id.farmCoordinatesFragment, FarmCoordinatesFragment.argsFor(forNewAccount),
+            )
+        }
+        // Option 3: mark the corners on the map (the picker hands them to the Enter coordinates screen).
+        binding.farmBoundaryModeMap.setOnClickListener {
+            findNavController().navigate(R.id.farmSelectMapFragment, FarmSelectMapFragment.argsFor(forNewAccount))
+        }
+        // Coming back from "Enter coordinates" after a farm was saved: finish this screen too.
+        findNavController().currentBackStackEntry?.savedStateHandle
+            ?.getLiveData<Boolean>(RESULT_FARM_RECORDED)
+            ?.observe(viewLifecycleOwner, Observer { recorded -> if (recorded == true) onSaved() })
         binding.farmBoundaryRestart.setOnClickListener {
             viewModel.reset()
             binding.farmBoundaryName.text = null
@@ -165,12 +187,14 @@ class FarmBoundaryFragment : Fragment() {
         if (!area.isComplete) return
         viewModel.chooseArea(area)
         viewLifecycleOwner.lifecycleScope.launch {
-            // Same cap as the backend (users.createFarm MAX_FARMS).
+            // Same limit as the backend (convex/lib/farmLimit.ts).
             val count = ServiceLocator.farmRepository.getFarms(owner).size
-            if (!forNewAccount && count >= MAX_FARMS) {
-                showError(getString(R.string.profile_farms_limit))
+            if (!forNewAccount && FarmLimit.isFull(count)) {
+                showError(getString(R.string.profile_farms_limit, FarmLimit.MAX))
                 return@launch
             }
+            // Stage 4: early warning about overlapping farms (the server decides at save time).
+            if (!FarmOverlapCheck.confirm(requireContext(), viewModel.state.value.points)) return@launch
             viewModel.save(owner, name)
         }
     }
@@ -178,8 +202,14 @@ class FarmBoundaryFragment : Fragment() {
     private fun render(state: BoundaryUiState) {
         val b = _binding ?: return
         val recording = state.phase == BoundaryPhase.RECORDING
-        confirmLeaveOnBack.isEnabled = recording || (state.phase == BoundaryPhase.STOPPED && state.points.isNotEmpty())
+        confirmLeaveOnBack.isEnabled = recording || walkChosen || (state.phase == BoundaryPhase.STOPPED && state.points.isNotEmpty())
         keepScreenOn(recording)
+
+        // Initial screen: the three methods only. The walk panel shows once Walk with GPS is chosen (or a walk is running).
+        val walking = walkChosen || state.phase != BoundaryPhase.READY
+        b.farmBoundaryModeGroup.visibility = if (walking) View.GONE else View.VISIBLE
+        b.farmBoundaryWalkPanel.visibility = if (walking) View.VISIBLE else View.GONE
+        b.farmBoundaryLocationNote.visibility = if (!walking && locationUnavailable()) View.VISIBLE else View.GONE
 
         b.farmBoundaryInstructions.setText(
             when (state.phase) {
@@ -278,6 +308,28 @@ class FarmBoundaryFragment : Fragment() {
         nav.popBackStack()
     }
 
+    /**
+     * Back from this screen. A walk in progress or not yet saved asks first (nothing is lost without a choice).
+     * With a method chosen but nothing walked, Back returns to the three choices. Otherwise it leaves the screen.
+     */
+    private fun backFromScreen() {
+        val state = viewModel.state.value
+        val unsaved = state.phase == BoundaryPhase.RECORDING || (state.phase == BoundaryPhase.STOPPED && state.points.isNotEmpty())
+        when {
+            unsaved -> confirmLeave()
+            walkChosen -> {
+                walkChosen = false
+                hideError()
+                render(state)
+            }
+            else -> findNavController().popBackStack()
+        }
+    }
+
+    /** Location can't give a precise fix: permission not fully granted, or the GPS is switched off. */
+    private fun locationUnavailable(): Boolean =
+        !hasLocationAccess() || !ServiceLocator.locationHelper.isLocationEnabled()
+
     private fun confirmLeave() {
         MaterialAlertDialogBuilder(requireContext())
             .setTitle(R.string.farm_boundary_leave_title)
@@ -365,8 +417,8 @@ class FarmBoundaryFragment : Fragment() {
         /** Set on the previous screen's saved state when a farm was saved (Create Account, Scan). */
         const val RESULT_FARM_RECORDED = "farm_recorded"
         private const val ARG_FOR_NEW_ACCOUNT = "forNewAccount"
-        /** Farms per account; KEEP IN SYNC with backend/convex/users.ts MAX_FARMS. */
-        const val MAX_FARMS = 5
+        /** Farms per account: the shared [FarmLimit] (KEEP IN SYNC with backend/convex/lib/farmLimit.ts). */
+        const val MAX_FARMS = FarmLimit.MAX
         /** Stopping farther than this from the start gets a note that the gap is closed with a straight line. */
         private const val GAP_WARNING_M = 30.0
         private const val BRIDGE_NAME = "CornGuardFarmBoundary"

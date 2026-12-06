@@ -28,8 +28,18 @@ data class Farm(
     /** The server's id once uploaded; null while it waits to be sent. */
     val cloudFarmId: String? = null,
     /** Why the last upload failed, if it did. */
-    val syncError: String? = null
+    val syncError: String? = null,
+    /** Stage 4: "pending_review" (an overlap with another farmer's farm is being checked) or "rejected"; null = normal. */
+    val reviewStatus: String? = null,
+    /** An admin's explanation for a rejected farm. */
+    val reviewNote: String? = null
 ) {
+    val isPendingReview: Boolean get() = reviewStatus == "pending_review"
+    val isRejected: Boolean get() = reviewStatus == "rejected"
+
     val hasBoundary: Boolean get() = (boundary?.size ?: 0) >= 3
     val isUploaded: Boolean get() = cloudFarmId != null
+
+    /** False for a farm outside the supported barangay coverage: its barangay fields are empty, not guessed. */
+    val hasBarangay: Boolean get() = barangay.isNotBlank()
 }

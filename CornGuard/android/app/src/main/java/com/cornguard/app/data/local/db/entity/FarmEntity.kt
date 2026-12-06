@@ -30,7 +30,11 @@ data class FarmEntity(
     val recordedAt: Long,
     /** [SYNC_PENDING], [SYNC_DONE] or [SYNC_DELETE]. */
     val syncState: String,
-    val syncError: String? = null
+    val syncError: String? = null,
+    /** Stage 4: "pending_review" or "rejected" as the server reports it; null = normal. Added in database version 6. */
+    val reviewStatus: String? = null,
+    /** Stage 4: the admin's explanation for a rejected farm (shown to the farmer). Added in database version 6. */
+    val reviewNote: String? = null
 ) {
     companion object {
         /** Waiting to be uploaded. */

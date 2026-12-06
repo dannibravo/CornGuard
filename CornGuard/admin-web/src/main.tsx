@@ -11,6 +11,7 @@ import OutbreaksPage from './pages/OutbreaksPage';
 import OutbreakReviewPage from './pages/OutbreakReviewPage';
 import ModerationPage from './pages/ModerationPage';
 import UsersPage from './pages/UsersPage';
+import { FarmOverlapPage } from './pages/FarmOverlapPage';
 import TreatmentGuidesPage from './pages/TreatmentGuidesPage';
 import TreatmentGuideEditorPage from './pages/TreatmentGuideEditorPage';
 import { PageLoader } from './components/ui';
@@ -34,6 +35,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
               <Route path="/outbreaks/:outbreakId" element={<OutbreakReviewPage />} />
               <Route path="/moderation" element={<ModerationPage />} />
               <Route path="/users" element={<UsersPage />} />
+              <Route path="/farm-overlaps" element={<FarmOverlapPage />} />
               <Route
                 path="/map"
                 element={<Suspense fallback={<PageLoader label="Loading map…" />}><MapPage /></Suspense>}

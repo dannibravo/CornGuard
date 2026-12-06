@@ -111,17 +111,24 @@ export const share = mutation({
     const autoVerify = !outsideFarm && autoVerifies({
       confidence: args.confidence, hasPhoto: !!args.imageId, capturedAt: args.capturedAt, sharedAt: now,
     });
+    // Stage 4: a scan filed at a farm under review (pending or rejected) is held: unverified, so it is not
+    // counted, and its would-be status is kept to restore when the farm is cleared.
+    const held = farm !== null && farm.reviewStatus !== undefined;
+    const wouldBe = autoVerify ? "verified" : "unverified";
     const id = await ctx.db.insert("diagnosisRecords", {
       ...args,
       userId: user._id,
       farmId: farm?._id,
       ...(outsideFarm ? { outsideFarm: true } : {}),
-      verificationStatus: autoVerify ? "verified" : "unverified",
+      verificationStatus: held ? "unverified" : wouldBe,
+      ...(held ? { heldFromStatus: wouldBe } : {}),
       source: "ai_scan",
     });
     await logVerification(ctx, {
       targetType: "diagnosisRecord", targetId: id, fromStatus: null,
-      toStatus: autoVerify ? "verified" : "unverified", reason: autoVerify ? "auto_verified" : "shared", actorId: null,
+      toStatus: held ? "unverified" : wouldBe,
+      reason: held ? "farm_review_held" : autoVerify ? "auto_verified" : "shared",
+      actorId: null,
     });
     // Record-only: nothing on the map changes.
     if (!outsideFarm) await scheduleRecompute(ctx, args);

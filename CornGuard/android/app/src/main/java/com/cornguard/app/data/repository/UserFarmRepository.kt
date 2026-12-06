@@ -63,7 +63,16 @@ interface UserFarmRepository {
     /** Removes one of the signed-in farmer's farms (owner only, enforced by the backend). */
     suspend fun deleteFarm(farmId: String)
 
-    /** The signed-in farmer's own farms. Farms are private: other users' farms are never returned. */
+    /** The signed-in farmer's own farms (with review status). Other farmers' farms come from GisRepository. */
     suspend fun getFarmsForUser(uid: String): List<Farm>
     fun observeFarmsForUser(uid: String): Flow<List<Farm>>
+
+    /**
+     * Stage 4 early warning: how many farms [boundary] overlaps, split into other farmers' and the farmer's own.
+     * Null when the check can't run (offline). The server's check at save time is the one that counts.
+     */
+    suspend fun checkFarmOverlap(boundary: List<GeoPoint>): OverlapSummary? = null
 }
+
+/** The overlap counts only (no names, identities or places of other farms). */
+data class OverlapSummary(val crossOwner: Int, val sameOwner: Int)

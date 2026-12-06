@@ -16,6 +16,8 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
   const { signOut } = useAuthActions();
   const { viewer } = useAdmin();
   const stats = useQuery(api.admin.stats);
+  // Stage 4: farms waiting for an overlap review.
+  const farmReviews = useQuery(api.farmOverlaps.pendingFarmReviewCount);
   const toReview = stats ? stats.scansUnverified + stats.reportsOpen : undefined;
 
   const groups: { label: string; items: NavItem[] }[] = [
@@ -26,6 +28,7 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
     { label: 'Operations', items: [
       { path: '/outbreaks', label: 'Outbreaks', icon: 'alert', count: stats?.outbreaksPending },
       { path: '/moderation', label: 'Review', icon: 'shield', count: toReview },
+      { path: '/farm-overlaps', label: 'Farm reviews', icon: 'map', count: farmReviews },
     ] },
     { label: 'Content', items: [
       { path: '/guides', label: 'Treatment Guides', icon: 'book' },

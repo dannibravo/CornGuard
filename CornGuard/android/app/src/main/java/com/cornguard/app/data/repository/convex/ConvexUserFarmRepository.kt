@@ -10,6 +10,8 @@ import com.cornguard.app.data.remote.convex.convexArgs
 import com.cornguard.app.data.remote.convex.execute
 import com.cornguard.app.data.remote.convex.observe
 import com.cornguard.app.data.remote.convex.queryOnce
+import com.cornguard.app.data.remote.convex.OverlapSummaryDto
+import com.cornguard.app.data.repository.OverlapSummary
 import com.cornguard.app.data.repository.UserFarmRepository
 import com.cornguard.app.location.GeoPoint
 import kotlinx.coroutines.flow.Flow
@@ -97,6 +99,12 @@ class ConvexUserFarmRepository(
         )
     )
 
+    override suspend fun checkFarmOverlap(boundary: List<GeoPoint>): OverlapSummary? =
+        client.queryOnce<OverlapSummaryDto>(
+            "farmOverlaps:checkFarmOverlap",
+            convexArgs("boundary" to boundary.map { mapOf("lat" to it.lat, "lng" to it.lng) }),
+        ).let { OverlapSummary(it.crossOwner.toInt(), it.sameOwner.toInt()) }
+
     override suspend fun deleteFarm(farmId: String) {
         client.execute("users:deleteFarm", convexArgs("farmId" to farmId))
     }
@@ -107,6 +115,7 @@ class ConvexUserFarmRepository(
     override fun observeFarmsForUser(uid: String): Flow<List<Farm>> =
         client.observe<List<FarmDto>>("users:farmsForUser", convexArgs("userId" to uid), fallback = emptyList())
             .map { farms -> farms.map { it.toFarm() } }
+
 
     private fun UserDto.toUserProfile(): UserProfile? = displayName?.let { name ->
         UserProfile(
@@ -137,7 +146,9 @@ class ConvexUserFarmRepository(
         boundary = boundary?.map { GeoPoint(it.lat, it.lng) },
         areaSqM = areaSqM,
         recordedAt = recordedAt?.toLong(),
-        cloudFarmId = farmId
+        cloudFarmId = farmId,
+        reviewStatus = reviewStatus,
+        reviewNote = reviewNote,
     )
 
     private companion object {

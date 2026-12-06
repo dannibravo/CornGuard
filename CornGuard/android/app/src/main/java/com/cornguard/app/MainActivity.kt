@@ -167,6 +167,8 @@ class MainActivity : AppCompatActivity() {
         private const val KEY_ASKED_NOTIFICATIONS = "asked_notifications"
         private val HOME_CHILDREN = setOf(R.id.notificationsFragment, R.id.profileFragment)
         /** Screens shown without the bottom bar. */
-        private val FULL_SCREEN = setOf(R.id.farmBoundaryFragment, R.id.authFragment)
+        private val FULL_SCREEN = setOf(
+            R.id.farmBoundaryFragment, R.id.farmCoordinatesFragment, R.id.farmSelectMapFragment, R.id.authFragment
+        )
     }
 }
