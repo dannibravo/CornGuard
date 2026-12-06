@@ -9,14 +9,18 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
-import androidx.recyclerview.widget.LinearLayoutManager
 import com.cornguard.app.BuildConfig
+import com.cornguard.app.MainActivity
 import com.cornguard.app.R
 import com.cornguard.app.data.model.AuthUser
 import com.cornguard.app.data.model.Farm
+import com.cornguard.app.data.model.FarmLimit
 import com.cornguard.app.databinding.FragmentProfileBinding
 import com.cornguard.app.di.ServiceLocator
 import com.cornguard.app.ui.common.runCatchingCancellable
+import com.cornguard.app.ui.map.FarmFocus
+import com.cornguard.app.ui.map.FarmFocusKind
+import com.cornguard.app.ui.map.focusKindOf
 import com.cornguard.app.ui.onboarding.OnboardingDialogFragment
 import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.Job
@@ -33,7 +37,7 @@ class ProfileFragment : Fragment() {
 
     private var _binding: FragmentProfileBinding? = null
     private val binding get() = _binding!!
-    private val farmAdapter = FarmAdapter(onRemove = ::confirmRemoveFarm)
+    private val farmAdapter = FarmAdapter(onRemove = ::confirmRemoveFarm, onOpen = ::openFarmOnMap)
     private var farmsJob: Job? = null
 
     override fun onCreateView(
@@ -50,9 +54,19 @@ class ProfileFragment : Fragment() {
         binding.profileHeader.headerTitle.setText(R.string.profile_title)
         // Settings is always opened on top of another screen (Home, Scan, a result): back returns there.
         binding.profileHeader.headerBackButton.setOnClickListener { findNavController().navigateUp() }
-        binding.profileFarmsRecyclerView.layoutManager = LinearLayoutManager(requireContext())
-        binding.profileFarmsRecyclerView.adapter = farmAdapter
 
+        // Profile & Settings is one screen. Its back arrow goes straight to Home.
+        binding.profileHeader.headerTitle.apply {
+            setText(R.string.profile_title)
+            // "Profile & Settings" fits on one line next to the back arrow, also on narrow screens.
+            textSize = 24f
+            maxLines = 1
+            ellipsize = android.text.TextUtils.TruncateAt.END
+        }
+        binding.profileHeader.headerBackButton.setOnClickListener {
+            val nav = findNavController()
+            if (!nav.popBackStack(R.id.homeFragment, false)) nav.navigate(R.id.homeFragment)
+        }
         binding.profileSignInButton.setOnClickListener { findNavController().navigate(R.id.authFragment) }
         binding.profileEditButton.setOnClickListener {
             EditProfileBottomSheet().show(childFragmentManager, EditProfileBottomSheet.TAG)
@@ -112,15 +126,35 @@ class ProfileFragment : Fragment() {
         farmsJob = viewLifecycleOwner.lifecycleScope.launch {
             ServiceLocator.farmRepository.observeFarms(uid).collect { farms ->
                 if (_binding == null) return@collect
-                farmAdapter.submitList(farms)
+                // One row per farm, in a plain column (see FarmAdapter for why this is not a RecyclerView).
+                binding.profileFarmsList.removeAllViews()
+                farms.forEach { farm ->
+                    val row = farmAdapter.createRow(binding.profileFarmsList)
+                    farmAdapter.bind(row, farm)
+                    binding.profileFarmsList.addView(row.itemView)
+                }
                 binding.profileFarmsEmpty.visibility = if (farms.isEmpty()) View.VISIBLE else View.GONE
-                // Same cap as the backend (users.createFarm MAX_FARMS).
-                val full = farms.size >= FarmBoundaryFragment.MAX_FARMS
+                // Same limit as the backend (convex/lib/farmLimit.ts).
+                val full = FarmLimit.isFull(farms.size)
+                binding.profileFarmsCount.text = if (full) {
+                    getString(R.string.profile_farms_limit, FarmLimit.MAX)
+                } else {
+                    getString(R.string.profile_farms_count, farms.size, FarmLimit.MAX)
+                }
                 binding.profileAddFarmButton.isEnabled = !full
-                binding.profileAddFarmButton.text =
-                    getString(if (full) R.string.profile_farms_limit else R.string.profile_add_farm_action)
+                binding.profileAddFarmButton.text = getString(R.string.profile_add_farm_action)
             }
         }
+    }
+
+    /** A farm row was tapped: show it on the Map tab. The Map takes the farm from [FarmFocus]. */
+    private fun openFarmOnMap(farm: Farm) {
+        if (focusKindOf(farm) == FarmFocusKind.UNAVAILABLE) {
+            android.widget.Toast.makeText(requireContext(), R.string.farm_focus_unavailable, android.widget.Toast.LENGTH_LONG).show()
+            return
+        }
+        FarmFocus.request(farm)
+        (activity as? MainActivity)?.selectTab(R.id.mapFragment)
     }
 
     private fun confirmRemoveFarm(farm: Farm) {

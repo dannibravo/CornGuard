@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- My Farms: walk the farm boundary with GPS (FarmBoundaryFragment, page assets/map/farm-boundary.html). -->
+<!-- My Farms: record a farm boundary (FarmBoundaryFragment, page assets/map/farm-boundary.html).
+     The map is the main part of the screen. The bottom panel shows the three recording methods; the walk
+     instructions, GPS status and Start button appear only after "Walk with GPS" is chosen (farmBoundaryWalkPanel). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -36,6 +38,7 @@
             android:textStyle="bold" />
     </LinearLayout>
 
+    <!-- The map: the largest part of the screen. Tiles, roads and the blue location marker show here. -->
     <WebView
         android:id="@+id/farmBoundaryWebView"
         android:layout_width="match_parent"
@@ -46,59 +49,166 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="16dp">
+        android:paddingHorizontal="16dp"
+        android:paddingBottom="16dp"
+        android:paddingTop="12dp">
 
+        <!-- Shown only when location is not available (permission denied or GPS off). The map still works. -->
         <TextView
-            android:id="@+id/farmBoundaryInstructions"
+            android:id="@+id/farmBoundaryLocationNote"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/farm_boundary_instructions_ready"
-            android:textColor="@color/cg_text_primary"
-            android:textSize="16sp" />
-
-        <TextView
-            android:id="@+id/farmBoundaryStats"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:textColor="@color/cg_text_primary"
-            android:textSize="15sp"
-            android:textStyle="bold"
+            android:layout_marginBottom="8dp"
+            android:text="@string/farm_boundary_location_hint"
+            android:textColor="@color/cg_warning"
+            android:textSize="14sp"
             android:visibility="gone"
-            tools:text="24 points · 310 m walked · 0.52 ha"
             tools:visibility="visible" />
 
-        <TextView
-            android:id="@+id/farmBoundaryGps"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:drawablePadding="6dp"
-            android:gravity="center_vertical"
-            android:textColor="@color/cg_text_secondary"
-            android:textSize="14sp"
-            app:drawableStartCompat="@drawable/ic_location"
-            app:drawableTint="@color/cg_text_secondary"
-            tools:text="GPS: good (±6 m)" />
-
+        <!-- The three recording methods. Shown until the farmer picks one. -->
         <LinearLayout
-            android:id="@+id/farmBoundarySaveGroup"
+            android:id="@+id/farmBoundaryModeGroup"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="6dp"
+                android:text="@string/farm_boundary_choose"
+                android:textColor="@color/cg_text_secondary"
+                android:textSize="14sp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/farmBoundaryModeMap"
+                style="@style/Widget.CornGuard.Button.Secondary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/farm_boundary_mode_map" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/farmBoundaryModeCoordinates"
+                style="@style/Widget.CornGuard.Button.Secondary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/farm_boundary_mode_coords" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/farmBoundaryModeGps"
+                style="@style/Widget.CornGuard.Button.Primary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/farm_boundary_mode_gps" />
+
+        </LinearLayout>
+
+        <!-- Walk with GPS: its instructions, GPS status and controls. Shown after "Walk with GPS" is chosen. -->
+        <LinearLayout
+            android:id="@+id/farmBoundaryWalkPanel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
             android:orientation="vertical"
             android:visibility="gone"
             tools:visibility="visible">
 
-            <EditText
-                android:id="@+id/farmBoundaryName"
-                style="@style/Widget.CornGuard.Input"
+            <ScrollView
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:hint="@string/profile_farm_name_hint"
-                android:importantForAutofill="no"
-                android:inputType="textCapWords"
-                android:maxLength="40" />
+                android:layout_height="wrap_content">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/farmBoundaryInstructions"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/farm_boundary_instructions_ready"
+                        android:textColor="@color/cg_text_primary"
+                        android:textSize="16sp" />
+
+                    <TextView
+                        android:id="@+id/farmBoundaryStats"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:textColor="@color/cg_text_primary"
+                        android:textSize="15sp"
+                        android:textStyle="bold"
+                        android:visibility="gone"
+                        tools:text="24 points · 310 m walked · 0.52 ha"
+                        tools:visibility="visible" />
+
+                    <TextView
+                        android:id="@+id/farmBoundaryGps"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:drawablePadding="6dp"
+                        android:gravity="center_vertical"
+                        android:textColor="@color/cg_text_secondary"
+                        android:textSize="14sp"
+                        app:drawableStartCompat="@drawable/ic_location"
+                        app:drawableTint="@color/cg_text_secondary"
+                        tools:text="GPS: good (±6 m)" />
+
+                    <LinearLayout
+                        android:id="@+id/farmBoundarySaveGroup"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:orientation="vertical"
+                        android:visibility="gone"
+                        tools:visibility="visible">
+
+                        <EditText
+                            android:id="@+id/farmBoundaryName"
+                            style="@style/Widget.CornGuard.Input"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:hint="@string/profile_farm_name_hint"
+                            android:importantForAutofill="no"
+                            android:inputType="textCapWords"
+                            android:maxLength="40" />
+
+                        <TextView
+                            android:id="@+id/farmBoundaryArea"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:drawablePadding="6dp"
+                            android:gravity="center_vertical"
+                            android:textColor="@color/cg_accent_green"
+                            android:textSize="15sp"
+                            app:drawableStartCompat="@drawable/ic_location"
+                            app:drawableTint="@color/cg_accent_green"
+                            tools:text="Lourdes, City of Valencia" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:text="@string/farm_privacy_note"
+                            android:textColor="@color/cg_text_tertiary"
+                            android:textSize="13sp" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/farmBoundaryError"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:textColor="@color/cg_warning"
+                        android:textSize="14sp"
+                        android:visibility="gone"
+                        tools:text="Too few points were recorded. Walk the whole edge, then tap Stop."
+                        tools:visibility="visible" />
+                </LinearLayout>
+            </ScrollView>
 
             <!-- Where the farm is: filled in after Stop (offline inside Bukidnon, online lookup
                  elsewhere); the farmer can correct it. -->
@@ -170,50 +280,31 @@
                 android:minHeight="48dp"
                 android:text="@string/farm_boundary_pick_area" />
 
-            <TextView
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:text="@string/farm_privacy_note"
-                android:textColor="@color/cg_text_tertiary"
-                android:textSize="13sp" />
-        </LinearLayout>
+                android:layout_marginTop="12dp"
+                android:orientation="horizontal">
 
-        <TextView
-            android:id="@+id/farmBoundaryError"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:textColor="@color/cg_warning"
-            android:textSize="14sp"
-            android:visibility="gone"
-            tools:text="Too few points were recorded. Walk the whole edge, then tap Stop."
-            tools:visibility="visible" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/farmBoundaryRestart"
+                    style="@style/Widget.CornGuard.Button.Secondary"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="10dp"
+                    android:layout_weight="1"
+                    android:text="@string/farm_boundary_restart"
+                    android:visibility="gone"
+                    tools:visibility="visible" />
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:orientation="horizontal">
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/farmBoundaryRestart"
-                style="@style/Widget.CornGuard.Button.Secondary"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="10dp"
-                android:layout_weight="1"
-                android:text="@string/farm_boundary_restart"
-                android:visibility="gone"
-                tools:visibility="visible" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/farmBoundaryMain"
-                style="@style/Widget.CornGuard.Button.Primary"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="@string/farm_boundary_start" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/farmBoundaryMain"
+                    style="@style/Widget.CornGuard.Button.Primary"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/farm_boundary_start" />
+            </LinearLayout>
         </LinearLayout>
     </LinearLayout>
 </LinearLayout>

@@ -23,6 +23,13 @@ data class UserDto(
     val farmIds: List<String> = emptyList()
 )
 
+/**
+ * Overlap counts from farmOverlaps:checkFarmOverlap. Convex sends every number as a decimal ("1.0"), so these are
+ * read as Double and converted (reading them as Int failed on the phone).
+ */
+@Serializable
+data class OverlapSummaryDto(val crossOwner: Double, val sameOwner: Double)
+
 @Serializable
 data class FarmDto(
     val farmId: String,
@@ -38,7 +45,11 @@ data class FarmDto(
     val areaSqM: Double? = null,
     val recordedAt: Double? = null,
     /** The app's FarmEntity.localId it was uploaded from; null for farms saved before boundaries. */
-    val clientId: String? = null
+    val clientId: String? = null,
+    /** Stage 4: "pending_review" or "rejected" when the farm is under review; null when normal. */
+    val reviewStatus: String? = null,
+    /** An admin's explanation, shown only for a rejected farm (the farmer's own farm). */
+    val reviewNote: String? = null
 )
 
 @Serializable

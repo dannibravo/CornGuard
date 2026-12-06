@@ -23,6 +23,9 @@ export const setRecordVerification = mutation({
     const id = ctx.db.normalizeId("diagnosisRecords", recordId);
     const record = id ? await ctx.db.get(id) : null;
     if (!id || !record) throw new ConvexError("Record not found.");
+    if (record.heldFromStatus) {
+      throw new ConvexError("This scan is held while its farm is under review. It is released when the farm is cleared.");
+    }
     if (status === "verified" && record.outsideFarm) {
       throw new ConvexError("This scan was taken away from the farmer's farms. It is kept as their record only and can't go on the map.");
     }

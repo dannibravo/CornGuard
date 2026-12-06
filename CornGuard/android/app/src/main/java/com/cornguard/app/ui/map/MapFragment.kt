@@ -246,6 +246,27 @@ class MapFragment : Fragment() {
         pushReports(latestReports)
         pushDemoFarmAreas()
         pushSelection()
+        applyFarmFocus()
+    }
+
+    /** Shows the farm picked on the Profile, once: its boundary highlighted (or its pin), and its name. */
+    private fun applyFarmFocus() {
+        if (!pageReady || _binding == null) return
+        val farm = FarmFocus.take() ?: return
+        if (focusKindOf(farm) == FarmFocusKind.UNAVAILABLE) {
+            showFocusMessage(R.string.farm_focus_unavailable)
+            return
+        }
+        // The farm travels with the request (name, location, boundary), so this works without the server.
+        val farmJson = farmsJson(listOf(farm)).getJSONObject(0)
+        MapWebViewHolder.evaluate("window.focusFarm($farmJson)") { result ->
+            if (result != "true") showFocusMessage(R.string.farm_focus_missing)
+        }
+    }
+
+    private fun showFocusMessage(messageRes: Int) {
+        if (_binding == null || !isAdded) return
+        android.widget.Toast.makeText(requireContext(), messageRes, android.widget.Toast.LENGTH_LONG).show()
     }
 
     /**
@@ -541,17 +562,18 @@ class MapFragment : Fragment() {
         }
 
         private fun farmsJson(farms: List<Farm>) = JSONArray().apply {
-            farms.forEach { f ->
+            farmMapEntries(farms).forEach { e ->
                 put(JSONObject().apply {
-                    put("name", f.farmNameOrLabel)
-                    put("barangay", f.barangay)
-                    put("municipality", f.municipality)
-                    f.latitude?.let { put("latitude", it) }
-                    f.longitude?.let { put("longitude", it) }
-                    // The walked edge as [[lat, lng], ...], drawn as the farm's outline.
-                    if (f.hasBoundary) {
+                    put("id", e.id)
+                    put("name", e.name)
+                    put("barangay", e.barangay)
+                    put("municipality", e.municipality)
+                    e.latitude?.let { put("latitude", it) }
+                    e.longitude?.let { put("longitude", it) }
+                    // [[lat,lng], …] of the walked edge, drawn as the farm's polygon on the page.
+                    e.boundary?.let { points ->
                         put("boundary", JSONArray().apply {
-                            f.boundary!!.forEach { p -> put(JSONArray().put(p.lat).put(p.lng)) }
+                            points.forEach { p -> put(JSONArray().put(p.lat).put(p.lng)) }
                         })
                     }
                 })

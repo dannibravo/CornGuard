@@ -200,13 +200,23 @@
                         android:layout_height="wrap_content"
                         android:orientation="vertical">
 
-                        <androidx.recyclerview.widget.RecyclerView
-                            android:id="@+id/profileFarmsRecyclerView"
+                        <!-- One row per farm, added in code (ProfileFragment). A plain column: it sits inside the
+                             Profile's own ScrollView, so every farm is laid out and scrolls with the page. -->
+                        <TextView
+                            android:id="@+id/profileFarmsCount"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:nestedScrollingEnabled="false"
-                            tools:itemCount="2"
-                            tools:listitem="@layout/item_farm" />
+                            android:paddingHorizontal="20dp"
+                            android:paddingTop="16dp"
+                            android:textColor="@color/cg_text_secondary"
+                            android:textSize="14sp"
+                            tools:text="6/10 farms" />
+
+                        <LinearLayout
+                            android:id="@+id/profileFarmsList"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical" />
 
                         <TextView
                             android:id="@+id/profileFarmsEmpty"

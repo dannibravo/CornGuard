@@ -20,14 +20,32 @@
 </head>
 <body>
   <div id="map"></div>
+  <div id="tileNotice" role="status" style="display:none; position:absolute; left:8px; right:8px; top:8px; z-index:1000; background:rgba(255,255,255,0.94); color:#334155; border-radius:8px; padding:8px 10px; font:13px/1.35 sans-serif; box-shadow:0 1px 4px rgba(0,0,0,0.25);">Street map couldn't load. Check your internet connection. The farm outline still shows over the barangay lines.</div>
   <script src="leaflet/leaflet.js"></script>
   <script>
     const map = L.map('map', { zoomControl: true }).setView([8.0, 125.1], 9);
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    const tiles = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' +
         ' | Boundaries &copy; NAMRIA, PSA',
-      maxZoom: 20
+      // OpenStreetMap serves tiles up to zoom 19 (it answers 400 for 20). Zoom 20 is still allowed:
+      // the zoom-19 tiles are enlarged instead of requesting tiles that do not exist.
+      maxZoom: 20,
+      maxNativeZoom: 19
     }).addTo(map);
+
+    // Tiles that fail (no internet, or the street map is blocked) say so instead of showing a blank map.
+    // The barangay lines and the farm outline are drawn from local data, so they still show.
+    let tileLoads = 0;
+    let noticeTimer = null;
+    const notice = document.getElementById('tileNotice');
+    tiles.on('tileload', () => { tileLoads++; clearTimeout(noticeTimer); notice.style.display = 'none'; });
+    tiles.on('tileerror', () => {
+      if (tileLoads > 0) return;
+      clearTimeout(noticeTimer);
+      noticeTimer = setTimeout(() => { if (tileLoads === 0) notice.style.display = 'block'; }, 4000);
+    });
+    /** Called by the app when the preview is shown: the map was sized while hidden, so re-measure and reload tiles. */
+    window.refreshMap = function () { map.invalidateSize(); tiles.redraw(); };
 
     let track = null;
     let me = null;
@@ -53,7 +71,8 @@
       if (!me) {
         me = L.circleMarker(at, { radius: 8, color: '#fff', weight: 3, fillColor: '#1565c0', fillOpacity: 1 }).addTo(map);
         meAccuracy = L.circle(at, { radius: accuracy || 0, color: '#1565c0', weight: 1, fillOpacity: 0.1, interactive: false }).addTo(map);
-        map.setView(at, 18);
+        // Zoom 17 shows the nearby roads and the surroundings (18 showed only the immediate area).
+        map.setView(at, 17);
       } else {
         me.setLatLng(at);
         meAccuracy.setLatLng(at).setRadius(accuracy || 0);

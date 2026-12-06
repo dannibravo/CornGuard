@@ -48,8 +48,10 @@ class FarmRepository(
     fun observeUnownedCount(): Flow<Int> = dao.observeUnownedCount()
 
     /**
-     * Saves a walked boundary as a new farm. [ownerUid] null = recorded before the account exists
-     * (Create Account form); [claimUnowned] gives it to the next account that signs in.
+     * Saves a walked or typed boundary as a new farm. [ownerUid] null = recorded before the account
+     * exists (Create Account form); [claimUnowned] gives it to the next account that signs in.
+     * [barangay] null = the middle lies outside the supported barangay coverage: the farm is saved with
+     * empty location fields (see [Farm.hasBarangay]), never with a guessed barangay.
      */
     suspend fun recordFarm(
         ownerUid: String?,
@@ -152,8 +154,9 @@ class FarmRepository(
             }
         }
 
+        // A failed request (network, signed out: the backend throws) returns false here, before anything
+        // is written. A successful answer, even an empty list, is only used to ADD or UPDATE farms below.
         val cloud = runCatchingCancellable { api.getFarmsForUser(uid) }.getOrElse { return false }
-        val cloudIds = cloud.mapNotNull { it.cloudFarmId }.toSet()
         for (farm in cloud) {
             val cloudId = farm.cloudFarmId ?: continue
             val lat = farm.latitude ?: continue
@@ -175,13 +178,14 @@ class FarmRepository(
                     areaSqM = farm.areaSqM ?: local?.areaSqM,
                     recordedAt = farm.recordedAt ?: local?.recordedAt ?: 0L,
                     syncState = FarmEntity.SYNC_DONE,
+                    reviewStatus = farm.reviewStatus,
+                    reviewNote = farm.reviewNote,
                 )
             )
         }
-        // Uploaded before but gone from the server: removed on another phone (or by an admin).
-        dao.getAllForSync(uid)
-            .filter { it.syncState == FarmEntity.SYNC_DONE && it.cloudFarmId != null && it.cloudFarmId !in cloudIds }
-            .forEach { dao.delete(it.localId) }
+        // Deliberately no deletion here: a farm missing from the server answer is never removed from the phone.
+        // Farms removed in the app are removed by the SYNC_DELETE path above, once the server confirms it.
+        // (Farms removed on another phone therefore stay listed here until that is handled explicitly.)
         return allOk
     }
 
@@ -201,6 +205,8 @@ class FarmRepository(
         recordedAt = recordedAt,
         cloudFarmId = cloudFarmId,
         syncError = syncError,
+        reviewStatus = reviewStatus,
+        reviewNote = reviewNote,
     )
 
     companion object {

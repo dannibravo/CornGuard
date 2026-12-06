@@ -108,8 +108,8 @@ object MapWebViewHolder {
         contextWrapper?.let { it.baseContext = it.applicationContext }
     }
 
-    fun evaluate(script: String) {
-        webView?.evaluateJavascript(script, null)
+    fun evaluate(script: String, onResult: ((String?) -> Unit)? = null) {
+        webView?.evaluateJavascript(script, onResult)
     }
 
     fun clearState() {

@@ -151,15 +151,10 @@ class ScanFragment : Fragment() {
         requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, closeFrameStepOnBack)
         requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, closeCameraOnBack)
         binding.scanCameraClose.setOnClickListener { closeLiveCamera() }
-        binding.scanArea.setOnClickListener {
-            val signedIn = ServiceLocator.authRepository.getCurrentUser() != null
-            findNavController().navigate(if (signedIn) R.id.profileFragment else R.id.authFragment)
-        }
     }
 
     override fun onResume() {
         super.onResume()
-        renderArea()
         if (!cameraAutoOpened) {
             cameraAutoOpened = true
             // After the next layout pass, so the camera preview has a size.
@@ -171,36 +166,6 @@ class ScanFragment : Fragment() {
     override fun onPause() {
         super.onPause()
         if (_binding?.scanCameraLayer?.visibility == View.VISIBLE) closeLiveCamera()
-    }
-
-    /** Guest mode, "record your farm first", or the farms photos are checked against. */
-    private fun renderArea() {
-        val user = ServiceLocator.authRepository.getCurrentUser()
-        viewLifecycleOwner.lifecycleScope.launch {
-            val farms = user?.let { scannableFarms(it.uid) }.orEmpty()
-            val b = _binding ?: return@launch
-            val ready = user != null && farms.isNotEmpty()
-            b.scanArea.text = when {
-                user == null -> getText(R.string.scan_area_guest)
-                farms.isEmpty() -> getText(R.string.scan_area_no_farm)
-                else -> HtmlCompat.fromHtml(
-                    resources.getQuantityString(R.plurals.scan_area_farms, farms.size, NEAR_FARM_M.toInt(), farms.size),
-                    HtmlCompat.FROM_HTML_MODE_LEGACY
-                )
-            }
-            b.scanArea.setOnClickListener {
-                findNavController().navigate(
-                    when {
-                        user == null -> R.id.authFragment
-                        farms.isEmpty() -> R.id.farmBoundaryFragment
-                        else -> R.id.profileFragment
-                    }
-                )
-            }
-            val color = ContextCompat.getColor(requireContext(), if (ready || user == null) R.color.cg_accent_green else R.color.cg_warning)
-            b.scanArea.setTextColor(color)
-            TextViewCompat.setCompoundDrawableTintList(b.scanArea, ColorStateList.valueOf(color))
-        }
     }
 
     private suspend fun scannableFarms(uid: String): List<Farm> =

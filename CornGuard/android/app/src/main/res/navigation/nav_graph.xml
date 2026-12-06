@@ -89,4 +89,28 @@
             app:argType="boolean" />
     </fragment>
 
+    <!-- My Farms, Option 1: type the corners as coordinates. Opened from the walk screen's "Enter coordinates" button. -->
+    <fragment
+        android:id="@+id/farmCoordinatesFragment"
+        android:name="com.cornguard.app.ui.profile.FarmCoordinatesFragment"
+        android:label="@string/coords_title"
+        tools:layout="@layout/fragment_farm_coordinates">
+        <argument
+            android:name="forNewAccount"
+            android:defaultValue="false"
+            app:argType="boolean" />
+    </fragment>
+
+    <!-- My Farms, Option 3: mark the corners by tapping the map. Hands the corners to farmCoordinatesFragment. -->
+    <fragment
+        android:id="@+id/farmSelectMapFragment"
+        android:name="com.cornguard.app.ui.profile.FarmSelectMapFragment"
+        android:label="@string/select_map_title"
+        tools:layout="@layout/fragment_farm_select_map">
+        <argument
+            android:name="forNewAccount"
+            android:defaultValue="false"
+            app:argType="boolean" />
+    </fragment>
+
 </navigation>

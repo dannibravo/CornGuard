@@ -84,9 +84,40 @@ export default defineSchema({
     recordedAt: v.optional(v.number()),
     /** The app's own id for the farm, so a retried offline upload never saves it twice. */
     clientId: v.optional(v.string()),
+    /**
+     * Stage 4: a farm whose boundary overlaps another owner's farm is "pending_review" until an admin clears it
+     * (then this field is removed) or rejects it. Missing = normal. Pending and rejected farms are excluded from
+     * verified displays, and their scans are held out of outbreak counts (see verificationEvents, diagnosisRecords).
+     */
+    reviewStatus: v.optional(v.union(v.literal("pending_review"), v.literal("rejected"))),
+    /** Admin's explanation for a rejection (shown to the farmer, who owns the farm). */
+    reviewNote: v.optional(v.string()),
+    reviewedBy: v.optional(v.id("users")),
+    reviewedAt: v.optional(v.number()),
+    /** Bounding box of the boundary (degrees), for the overlap check. Older farms have none. */
+    bbox: v.optional(v.object({ minLat: v.number(), maxLat: v.number(), minLng: v.number(), maxLng: v.number() })),
   })
     .index("by_owner", ["ownerId"])
-    .index("by_owner_and_clientId", ["ownerId", "clientId"]),
+    .index("by_owner_and_clientId", ["ownerId", "clientId"])
+    .index("by_minLat", ["bbox.minLat"]),
+
+  // Stage 4: one row per overlap between a newly registered farm and another owner's farm. Created by the
+  // server when the farm is saved; resolved by an admin. Same-owner overlaps are only a warning and are not stored.
+  farmOverlaps: defineTable({
+    newFarmId: v.id("farms"),
+    existingFarmId: v.id("farms"),
+    newOwnerId: v.id("users"),
+    existingOwnerId: v.id("users"),
+    overlapM2: v.number(),
+    kind: v.union(v.literal("partial"), v.literal("contained"), v.literal("contains"), v.literal("same_area")),
+    status: v.union(v.literal("open"), v.literal("cleared"), v.literal("rejected")),
+    createdAt: v.number(),
+    resolvedBy: v.optional(v.id("users")),
+    resolvedAt: v.optional(v.number()),
+  })
+    .index("by_new", ["newFarmId"])
+    .index("by_existing", ["existingFarmId"])
+    .index("by_status", ["status"]),
 
   // Opt-in cloud copies of on-device scans.
   diagnosisRecords: defineTable({
@@ -113,10 +144,16 @@ export default defineSchema({
      * never linked to a Community post. Its barangay is where the photo was taken (may be empty).
      */
     outsideFarm: v.optional(v.boolean()),
+    /**
+     * Stage 4: set while the farm the scan was filed at is pending review or rejected. The scan is then
+     * "unverified" (so it is not counted) and this keeps the status it would have had, to restore on clearance.
+     */
+    heldFromStatus: v.optional(verificationStatus),
   })
     .index("by_user", ["userId"])
     .index("by_user_local", ["userId", "localId"])
     .index("by_status", ["verificationStatus"])
+    .index("by_farm", ["farmId"])
     .index("by_area_disease_status_time", [
       "barangay",
       "municipality",
@@ -303,6 +340,8 @@ export default defineSchema({
     // "admin_review" = an admin verified or rejected it.
     reason: v.union(
       v.literal("shared"), v.literal("posted"), v.literal("auto_verified"), v.literal("admin_review"),
+      // Stage 4: the scan's farm went into review (held) or was cleared (restored).
+      v.literal("farm_review_held"), v.literal("farm_review_cleared"),
     ),
     // Missing = automatic (no person acted).
     actorId: v.optional(v.id("users")),

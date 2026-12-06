@@ -3,10 +3,11 @@ import { Doc, Id } from "./_generated/dataModel";
 import { mutation, query, QueryCtx } from "./_generated/server";
 import { currentUserId, requireActiveUser, requireUser } from "./lib/access";
 import { publicReporterName } from "./lib/mapPrivacy";
-
-/** Most farms one farmer can save (My Farms). */
-// Per account. Farms are outbreak units (lib/outbreakRules.farmUnit), so keep it to a realistic number.
-const MAX_FARMS = 5;
+import { farmLimitReached, MAX_FARMS_PER_ACCOUNT } from "./lib/farmLimit";
+import { bboxOf } from "./lib/farmOverlap";
+import { ownProfile, profileForViewer } from "./lib/profileVisibility";
+import { findOverlaps, recordPendingOverlaps } from "./farmOverlaps";
+import { isKnownBarangay } from "./outbreakAlerts";
 
 /** Shape returned to the app for `AuthUser` / `UserProfile`. */
 async function toProfile(ctx: QueryCtx, user: Doc<"users">) {
@@ -14,18 +15,7 @@ async function toProfile(ctx: QueryCtx, user: Doc<"users">) {
     .query("farms")
     .withIndex("by_owner", (q) => q.eq("ownerId", user._id))
     .collect();
-  return {
-    userId: user._id,
-    email: user.email ?? null,
-    displayName: user.name ?? null,
-    barangay: user.barangay ?? "",
-    municipality: user.municipality ?? "",
-    province: user.province ?? "",
-    role: user.role ?? "farmer",
-    accountStatus: user.accountStatus ?? "active",
-    onboardingStatus: user.onboardingStatus ?? "done",
-    farmIds: farms.map((f) => f._id as string),
-  };
+  return ownProfile(user, farms.map((f) => f._id as string));
 }
 
 /** The signed-in user, or null. Also used by the app to learn its own user id after sign-in. */
@@ -39,15 +29,21 @@ export const viewer = query({
   },
 });
 
+/**
+ * A profile. The owner gets their full profile (email, mobile number, role, farm ids). Any other signed-in
+ * farmer gets only the public part (display name and area), see lib/profileVisibility.ts. Signed out: null.
+ */
 export const get = query({
   args: { userId: v.string() },
   handler: async (ctx, { userId }) => {
-    if (!(await currentUserId(ctx))) return null;
+    const viewerId = await currentUserId(ctx);
+    if (!viewerId) return null;
     const id = ctx.db.normalizeId("users", userId);
     const user = id ? await ctx.db.get(id) : null;
     // A signed-up user without a display name has no profile yet (same as a missing Firestore doc).
     if (!user || user.name === undefined) return null;
-    return await toProfile(ctx, user);
+    if (user._id === viewerId) return await toProfile(ctx, user);
+    return profileForViewer(String(viewerId), userId, user, []);
   },
 });
 
@@ -140,9 +136,31 @@ export const createFarm = mutation({
       throw new ConvexError("The farm's location is not valid.");
     }
     if (args.boundary !== undefined) validateBoundary(args.boundary, args.areaSqM);
-    const existing = await ctx.db.query("farms").withIndex("by_owner", (q) => q.eq("ownerId", user._id)).take(MAX_FARMS);
-    if (existing.length >= MAX_FARMS) throw new ConvexError(`You can save up to ${MAX_FARMS} farms.`);
-    return await ctx.db.insert("farms", { ownerId: user._id, ...args, name, barangay, municipality, province });
+    // Counted on the server as well as in the app, so a direct call cannot go past the limit.
+    const existing = await ctx.db.query("farms").withIndex("by_owner", (q) => q.eq("ownerId", user._id)).take(MAX_FARMS_PER_ACCOUNT);
+    if (farmLimitReached(existing.length)) {
+      throw new ConvexError(`You have reached the maximum of ${MAX_FARMS_PER_ACCOUNT} registered farms.`);
+    }
+    // Stage 4: the server checks the boundary against every other farm. An overlap with ANOTHER owner's farm
+    // saves this farm as pending review. An overlap with the same owner's own farm is only a warning (the phone
+    // shows it), so the farm is saved normally.
+    const hasBoundary = args.boundary !== undefined && args.boundary.length >= 3;
+    const overlaps = hasBoundary ? await findOverlaps(ctx, args.boundary!) : [];
+    const crossOwner = overlaps.filter((c) => c.farm.ownerId !== user._id);
+    const farmId = await ctx.db.insert("farms", {
+      ownerId: user._id,
+      ...args,
+      name,
+      barangay,
+      municipality,
+      province,
+      ...(hasBoundary ? { bbox: bboxOf(args.boundary!) } : {}),
+      ...(crossOwner.length > 0 ? { reviewStatus: "pending_review" as const } : {}),
+    });
+    if (crossOwner.length > 0) {
+      await recordPendingOverlaps(ctx, { _id: farmId, ownerId: user._id, name }, crossOwner);
+    }
+    return farmId;
   },
 });
 
@@ -194,6 +212,8 @@ export const communityFarms = query({
     const out = [];
     for (const f of farms) {
       if (f.ownerId === me || !f.boundary || f.boundary.length < 3) continue;
+      // Pending or rejected farms (Stage 4 review) are not shown on the map.
+      if (f.reviewStatus !== undefined) continue;
       if (!owners.has(f.ownerId)) owners.set(f.ownerId, await ctx.db.get(f.ownerId));
       const owner = owners.get(f.ownerId);
       if (!owner || owner.accountStatus === "suspended") continue;
@@ -213,21 +233,20 @@ export const communityFarms = query({
 });
 
 /**
- * The caller's own farms (with the fields only the owner needs: clientId, area, etc.). Other
- * farmers' walked farms reach the map through `communityFarms`; this returns [] for another user.
- * Not signed in is an error, not []: the app treats a farm missing from this list as removed on
- * another phone and deletes it, so a call made before the sign-in token is attached (app start)
- * must fail and be retried instead of wiping the phone's farms.
+ * The caller's own farms, with their review status. Other farmers' farms reach the map through
+ * `communityFarms`. Throws (never returns []) when the caller is not signed in or asks for another
+ * user's farms, so the app can tell an authentication failure from a signed-in account that has no farms.
+ * The phone only treats an answer as "no farms" when this query succeeds.
  */
 export const farmsForUser = query({
   args: { userId: v.string() },
   handler: async (ctx, { userId }) => {
     const me = await currentUserId(ctx);
     if (!me) throw new ConvexError("You must be signed in.");
-    if (me !== userId) return [];
+    if (String(me) !== userId) throw new ConvexError("You can only list your own farms.");
     const farms = await ctx.db
       .query("farms")
-      .withIndex("by_owner", (q) => q.eq("ownerId", me as Id<"users">))
+      .withIndex("by_owner", (q) => q.eq("ownerId", me))
       .collect();
     return farms.map((f) => ({
       farmId: f._id,
@@ -242,6 +261,8 @@ export const farmsForUser = query({
       areaSqM: f.areaSqM ?? null,
       recordedAt: f.recordedAt ?? null,
       clientId: f.clientId ?? null,
+      reviewStatus: f.reviewStatus ?? null,
+      reviewNote: f.reviewStatus === "rejected" ? (f.reviewNote ?? null) : null,
     }));
   },
 });

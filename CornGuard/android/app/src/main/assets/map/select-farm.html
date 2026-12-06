@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>Select farm corners</title>
+  <link rel="icon" href="data:," />
+  <!--
+    Select on Map (FarmSelectMapFragment). The app keeps the corners and tells this page what to draw
+    with window.setCorners(points, selected). A tap sends CornGuardSelect.onTap(lat, lng); tapping a numbered
+    corner sends CornGuardSelect.onSelect(index). The barangay outlines are bundled, so corners can be marked
+    offline; the street map needs internet and reports CornGuardSelect.onTilesUnavailable() when it cannot load.
+  -->
+  <link rel="stylesheet" href="leaflet/leaflet.css" />
+  <style>
+    html, body, #map { height: 100%; margin: 0; padding: 0; }
+    .leaflet-container { background: #f4f1ea; }
+    .leaflet-touch .leaflet-bar a { width: 48px; height: 48px; line-height: 48px; font-size: 22px; }
+    .corner-marker {
+      width: 36px; height: 36px; box-sizing: border-box; border-radius: 50%;
+      background: #2e7d32; color: #ffffff; border: 3px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+      font: 700 16px/30px sans-serif; text-align: center;
+    }
+    .corner-marker.selected { background: #f9a825; color: #1b1b1b; }
+  </style>
+</head>
+<body>
+  <div id="map"></div>
+  <script src="leaflet/leaflet.js"></script>
+  <script>
+    const map = L.map('map', { zoomControl: true, maxZoom: 19 }).setView([8.0, 125.1], 9);
+
+    // Street map (needs internet). When a tile cannot load, the app is told once, and the outlines still work.
+    let tilesReported = false;
+    const street = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+      maxZoom: 19
+    });
+    street.on('tileerror', () => {
+      if (!tilesReported) {
+        tilesReported = true;
+        if (window.CornGuardSelect) CornGuardSelect.onTilesUnavailable();
+      }
+    });
+    street.addTo(map);
+
+    // Bundled Bukidnon barangay outlines: always available, offline included.
+    let barangayLayer = null;
+    fetch('../geo/bukidnon-barangays.json')
+      .then((r) => r.json())
+      .then((geo) => {
+        barangayLayer = L.geoJSON(geo, { style: { color: '#334155', weight: 1, fillOpacity: 0, interactive: false } }).addTo(map);
+        const bounds = barangayLayer.getBounds();
+        if (bounds.isValid()) map.fitBounds(bounds, { padding: [8, 8] });
+      })
+      .catch((e) => console.error('Boundaries failed to load: ' + e))
+      .finally(() => { if (window.CornGuardSelect) CornGuardSelect.onReady(); });
+
+    /**
+     * Starting view only (called once, when the page is ready). It never adds or changes corners.
+     * Tries, in order: the farmer's location (only if it is inside the bundled area), their barangay,
+     * one of their farms, and finally the whole province. Returns which one was used.
+     */
+    // Blue dot for the farmer's current location: orientation only. It is not a corner, is not clickable,
+    // and never changes the marked corners or the saved boundary.
+    let meMarker = null;
+    window.setStart = function (lat, lng, barangay, municipality, farmLat, farmLng) {
+      // Re-measure first: the picker can be laid out after the page loads, and a view set on a stale size is lost.
+      map.invalidateSize({ animate: false });
+      const area = barangayLayer ? barangayLayer.getBounds() : null;
+      if (lat != null && lng != null && area && area.isValid() && area.pad(0.25).contains([lat, lng])) {
+        map.setView([lat, lng], 18, { animate: false });
+        if (meMarker) map.removeLayer(meMarker);
+        meMarker = L.circleMarker([lat, lng], { radius: 8, color: '#ffffff', weight: 3, fillColor: '#1565c0', fillOpacity: 1, interactive: false }).addTo(map);
+        return 'location';
+      }
+      if (barangay && barangayLayer) {
+        const want = String(barangay).toLowerCase();
+        const wantMun = municipality ? String(municipality).toLowerCase() : null;
+        const hits = [];
+        barangayLayer.eachLayer((l) => {
+          const p = (l.feature && l.feature.properties) || {};
+          if (String(p.barangay || '').toLowerCase() === want &&
+              (!wantMun || String(p.municipality || '').toLowerCase() === wantMun)) {
+            hits.push(l);
+          }
+        });
+        if (hits.length) {
+          // Centred on the barangay at a town-level zoom: the farmer sees their barangay, not the whole district.
+          map.setView(L.featureGroup(hits).getBounds().getCenter(), 14, { animate: false });
+          return 'barangay';
+        }
+      }
+      if (farmLat != null && farmLng != null) {
+        map.setView([farmLat, farmLng], 16, { animate: false });
+        return 'farm';
+      }
+      return 'province';
+    };
+
+    // Taps: a short pause between taps stops an accidental double tap from adding a corner twice.
+    let lastTap = 0;
+    // A tap within about 22 px of a numbered corner picks that corner (Remove corner then deletes it); it
+    // never adds a new one. Any other tap adds a corner at the tapped point.
+    const PICK_RADIUS_PX = 22;
+    let cornerLatLngs = [];
+    map.on('click', (e) => {
+      const now = Date.now();
+      if (now - lastTap < 350) return;
+      lastTap = now;
+      const tapped = map.latLngToContainerPoint(e.latlng);
+      let near = -1;
+      let best = PICK_RADIUS_PX;
+      cornerLatLngs.forEach((ll, i) => {
+        const q = map.latLngToContainerPoint(ll);
+        const d = Math.hypot(q.x - tapped.x, q.y - tapped.y);
+        if (d < best) { best = d; near = i; }
+      });
+      if (!window.CornGuardSelect) return;
+      if (near >= 0) CornGuardSelect.onSelect(near);
+      else CornGuardSelect.onTap(e.latlng.lat, e.latlng.lng);
+    });
+
+    const cornerLayer = L.layerGroup().addTo(map);
+
+    /** points: [[lat, lng], ...] in tap order; selected: index of the picked corner, or null. */
+    window.setCorners = function (points, selected) {
+      cornerLayer.clearLayers();
+      const ll = (points || []).map((p) => [p[0], p[1]]);
+      cornerLatLngs = ll;
+      if (ll.length >= 3) {
+        L.polygon(ll, { color: '#2e7d32', weight: 4, fillColor: '#66bb6a', fillOpacity: 0.3, interactive: false })
+          .addTo(cornerLayer);
+      } else if (ll.length === 2) {
+        L.polyline(ll, { color: '#2e7d32', weight: 4, interactive: false }).addTo(cornerLayer);
+      }
+      ll.forEach((p, i) => {
+        const icon = L.divIcon({
+          className: '',
+          html: '<div class="corner-marker' + (i === selected ? ' selected' : '') + '">' + (i + 1) + '</div>',
+          iconSize: [36, 36],
+          iconAnchor: [18, 18]
+        });
+        // Taps on a corner are handled by the map click above (they pick the corner), so the marker itself
+        // takes no click of its own: one tap, one action.
+        L.marker(p, { icon: icon, keyboard: false, interactive: false }).addTo(cornerLayer);
+      });
+    };
+  </script>
+</body>
+</html>
