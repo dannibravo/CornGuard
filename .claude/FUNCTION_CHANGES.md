@@ -26,6 +26,57 @@ Newest entry first.
 
 ---
 
+## [2026-12-07] - Any farmer can post in the Community; tips are not disease reports (D-14)
+
+Backend, admin web, Android, docs. No schema change; no field renamed. `admin:listPosts` rows gain
+`general: boolean`; `posts:nearbyReports` no longer returns posts without a disease tag.
+
+**Why:** Requested by Fabio: let a farmer post freely (for example tips), not only disease reports,
+without being a Verified Farmer. Decided with Cristian as D-14
+(`CornGuard/claude/03_SOURCE_ALIGNMENT_AND_DECISION_GATES.md`), from
+`docs/COMMUNITY_OPEN_POSTING.md`, moved from the root handoff (parts A and B; no badge).
+
+### 1. File: `CornGuard/backend/convex/lib/farmerVerification.ts`
+* `FARMER_VERIFICATION_RULES.communityRequiresVerification` (new, `false`): one switch for whether
+  posting and commenting need a Verified Farmer.
+* `canPostInCommunity` (new): true unless the switch is on and the account doesn't act as verified.
+* `isGeneralPost` (new): a post with a blank disease tag is a general post.
+* Header comment updated.
+
+### 2. File: `CornGuard/backend/convex/posts.ts`
+* `requireVerifiedFarmer` renamed `requireCommunityAccess`, now uses `canPostInCommunity`; used by
+  `create` and `addComment`.
+* `create`: a general post logs no "posted" verification event.
+* `nearbyReports`: leaves out general posts.
+
+### 3. File: `CornGuard/backend/convex/admin.ts`
+* `setPostVerification`: refuses general posts.
+* `stats.postsUnverified`: counts disease-tagged posts only.
+* `listPosts`: returns `general`.
+
+### 4. File: `CornGuard/backend/scripts/farmer-verification.test.mts`
+* Tests for `canPostInCommunity` (open and strict rules) and `isGeneralPost`.
+
+### 5. File: `CornGuard/admin-web/src/pages/ModerationPage.tsx`
+* Posts tab: a general post shows "General post" / "general" badges and only Hide, Remove or
+  Restore (no Verify, Reject or verification history). Intro note explains general posts.
+
+### 6. Files: `CornGuard/android/.../ui/verification/VerificationStatusFragment.kt`, `res/values/strings.xml`
+* Pending: "Post and comment in the community" is now "Available", not "After verification".
+* Verified: removed the "Post and comment in the community" unlocked row (`status_unlocked_community`
+  deleted).
+* `status_unverified_intro` and `status_rejected_note` no longer say posting needs verification.
+
+### 7. Docs
+* D-14 recorded; handoff moved to `docs/COMMUNITY_OPEN_POSTING.md` with its answers; `.claude/API_CONTRACT.md` and `.claude/PROJECT_CONTEXT.md` updated.
+
+**Unchanged:** outbreak counting (posts never count, D-08); disease-tagged posts are reviewed as
+before; suspended accounts still cannot post or comment; map privacy; the app's Create Post sheet.
+**Deploy:** the server enforces posting, so a developer must push `posts.ts`/`admin.ts` to the shared
+Convex deployment with `npx convex dev` (after pulling) for this to take effect.
+
+---
+
 ## [2026-12-07] - `.claude/` context folder for Claude and the team
 
 Docs only; no application code, schema, API or model change.

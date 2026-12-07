@@ -124,7 +124,8 @@ class VerificationStatusFragment : Fragment() {
         addRow(binding.secondList, getString(R.string.status_wait_scan), pill = R.string.status_pill_available, pillTone = Tone.GOOD)
         addRow(binding.secondList, getString(R.string.status_wait_map), pill = R.string.status_pill_available, pillTone = Tone.GOOD)
         addRow(binding.secondList, getString(R.string.status_wait_share), sub = getString(R.string.status_wait_share_sub), pill = R.string.status_pill_held, pillTone = Tone.WARN)
-        addRow(binding.secondList, getString(R.string.status_wait_community), pill = R.string.status_pill_after, pillTone = Tone.NEUTRAL)
+        // Any active farmer can post and comment (D-14).
+        addRow(binding.secondList, getString(R.string.status_wait_community), pill = R.string.status_pill_available, pillTone = Tone.GOOD)
 
         binding.statusPrimaryButton.setText(R.string.status_scan_action)
         binding.statusPrimaryButton.setOnClickListener { (activity as? MainActivity)?.selectTab(R.id.scanFragment) }
@@ -176,7 +177,6 @@ class VerificationStatusFragment : Fragment() {
             ?: getString(R.string.status_verified_intro)
         title(binding.firstListTitle, R.string.status_unlocked_title)
         addRow(binding.firstList, getString(R.string.status_unlocked_counts), icon = R.drawable.ic_check_circle, tint = R.color.cg_success)
-        addRow(binding.firstList, getString(R.string.status_unlocked_community), icon = R.drawable.ic_check_circle, tint = R.color.cg_success)
         addRow(binding.firstList, getString(R.string.status_unlocked_badge), icon = R.drawable.ic_check_circle, tint = R.color.cg_success)
         title(binding.secondListTitle, null)
         binding.statusNote.visibleIf(true)

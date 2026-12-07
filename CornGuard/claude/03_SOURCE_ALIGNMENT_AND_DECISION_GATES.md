@@ -351,6 +351,47 @@ must never feed outbreak counting, baselines or notifications.
 
 ---
 
+## D-14 — Open Community Posting; a Post with No Disease Tag Is Not a Report
+
+### Status
+**Approved (2026-12-07)** by Fabio Joseph Tugonon and Cristian A. Aton. The Verified Farmer rules in
+`backend/convex/lib/farmerVerification.ts` are still development values pending the adviser's
+approval, so the adviser may turn the switch below back on.
+
+### Source gap
+The Verified Farmer feature (`cfe2986`) allowed only Verified Farmers to post and comment in the
+Community. No source document requires that rule. Fabio asked that any farmer can post freely,
+for example to give tips, and that such a post is not handled as a disease report. Before this
+decision every post, tagged or not, was listed on the Outbreak Map's Nearby Reports as an
+"Unverified" report and waited for an admin to verify or reject it.
+
+### Decision (Decision Log Template)
+- **Decision ID:** D-14
+- **Date:** 2026-12-07
+- **Decision:**
+  1. Any active, signed-in farmer can post and comment in the Community, verified or not.
+     Suspended accounts stay blocked (`requireActiveUser`). The rule is one switch,
+     `FARMER_VERIFICATION_RULES.communityRequiresVerification` (now `false`).
+  2. A post with **no disease tag** is a **general post** (a tip or a question), not a disease
+     report: it is left out of the map's Nearby Reports (`posts:nearbyReports`), it starts no
+     verification trail, and the admin cannot verify or reject it (`admin:setPostVerification`).
+     It still appears in the admin Review page's Posts tab, marked "General post", for moderation
+     only (hide, remove, restore), and it is not counted as an unverified post.
+  3. A post with a disease tag is handled as before.
+  4. No "Verified Farmer" badge on posts or comments for now.
+- **Approved by:** Fabio Joseph Tugonon and Cristian A. Aton (developers), 2026-12-07. Adviser
+  approval pending.
+- **Reason:** Lets farmers share tips and questions without verification, while disease reports
+  keep their review. Outbreak counting is unaffected: posts never count (D-08).
+- **Files/contracts affected:** `backend/convex/lib/farmerVerification.ts`, `posts.ts`,
+  `admin.ts`; `admin-web/src/pages/ModerationPage.tsx`; the app's Account verification screen
+  (`VerificationStatusFragment.kt`, `strings.xml`); `.claude/API_CONTRACT.md`,
+  `.claude/PROJECT_CONTEXT.md`; `docs/COMMUNITY_OPEN_POSTING.md`.
+- **Migration or refactor required:** none. No schema change: "general" is derived from an empty
+  `diseaseTag`. Older untagged posts leave the map's Nearby Reports as well, which is intended.
+
+---
+
 ## Decision Log Template
 
 Record every resolved item using:

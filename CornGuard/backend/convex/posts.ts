@@ -7,11 +7,14 @@ import { areaKey } from "./outbreakAlerts";
 import { logVerification } from "./lib/verificationLog";
 import { reportedTargetIds } from "./reports";
 import { areaField } from "./schema";
-import { actsAsVerified } from "./lib/farmerVerification";
+import { canPostInCommunity, isGeneralPost } from "./lib/farmerVerification";
 
-/** Only a Verified Farmer (or an account from before verification, while the rule allows it) posts or comments. */
-function requireVerifiedFarmer(user: Doc<"users">) {
-  if (!actsAsVerified(user)) {
+/**
+ * Who may post or comment: any active farmer (D-14). While `communityRequiresVerification` is on, only a
+ * Verified Farmer (or an account from before verification, while the rule allows it).
+ */
+function requireCommunityAccess(user: Doc<"users">) {
+  if (!canPostInCommunity(user)) {
     throw new ConvexError(
       user.farmerVerification === "pending"
         ? "You can post in the community once an admin has verified your account."
@@ -126,7 +129,7 @@ export const create = mutation({
   },
   handler: async (ctx, args) => {
     const user = await requireActiveUser(ctx);
-    requireVerifiedFarmer(user);
+    requireCommunityAccess(user);
     // A scan taken away from the farmer's farms is their record only: it can't back a Community post.
     if (args.linkedDiagnosisRecordId) {
       const recordId = ctx.db.normalizeId("diagnosisRecords", args.linkedDiagnosisRecordId);
@@ -143,9 +146,12 @@ export const create = mutation({
       moderationStatus: "visible",
       upvoteCount: 0,
     });
-    await logVerification(ctx, {
-      targetType: "communityPost", targetId: id, fromStatus: null, toStatus: "unverified", reason: "posted", actorId: null,
-    });
+    // A general post (no disease tag) is not a disease report, so it starts no verification trail (D-14).
+    if (!isGeneralPost(args)) {
+      await logVerification(ctx, {
+        targetType: "communityPost", targetId: id, fromStatus: null, toStatus: "unverified", reason: "posted", actorId: null,
+      });
+    }
     return id;
   },
 });
@@ -241,7 +247,7 @@ export const addComment = mutation({
   args: { postId: v.string(), body: v.string() },
   handler: async (ctx, { postId, body }) => {
     const user = await requireActiveUser(ctx);
-    requireVerifiedFarmer(user);
+    requireCommunityAccess(user);
     const post = await loadPost(ctx, postId);
     if (!post || post.moderationStatus !== "visible") throw new ConvexError("Post not found.");
     const commentId = await ctx.db.insert("comments", {
@@ -315,7 +321,9 @@ export const nearbyReports = query({
     let q = visiblePosts(ctx, { field: areaField, value: areaValue });
     if (diseaseTag) q = q.filter((f) => f.eq(f.field("diseaseTag"), diseaseTag));
     const wanted = areaField === "barangay" && municipality ? areaKey(areaValue, municipality) : null;
+    // General posts (tips, questions: no disease tag) are not disease reports, so they stay off the map (D-14).
     const posts = (await q.order("desc").take(500))
+      .filter((p) => !isGeneralPost(p))
       .filter((p) => !wanted || areaKey(p.barangay, p.municipality) === wanted)
       .slice(0, limit ?? 50);
     return posts.map((p) => ({

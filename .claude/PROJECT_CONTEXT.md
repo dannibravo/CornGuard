@@ -42,10 +42,10 @@ diseases, or any class it was not trained on.
 1. **Farmer** (`farmer`): uses the Android app.
    - Scans leaves (offline), reads the result and the treatment guide, keeps local history.
    - Registers farms (a map pin inside Bukidnon, optionally a GPS-walked boundary); up to 10 per account.
-   - Shares a scan from a farm, posts and comments in the Feed, upvotes, reports posts.
+   - Shares a scan from a farm, posts and comments in the Feed (no verification needed, D-14), upvotes, reports posts.
    - Sees the Outbreak Map and receives outbreak alerts for their barangay and the bordering ones.
 2. **Administrator** (`admin`): uses the admin website.
-   - Verifies or rejects shared scans and posts; hides, removes or restores posts and comments.
+   - Verifies or rejects shared scans and disease-tagged posts; hides, removes or restores posts and comments.
    - Reviews outbreaks, false alarms, data-poor clusters and farm overlaps.
    - Edits treatment guides (published to farmers' apps, which keep an offline copy).
    - Suspends or reactivates accounts. Admin is granted only from the CLI
@@ -84,8 +84,10 @@ post or share, gets no alerts, and its scans stop counting.
   the maps and pushed, once, to farmers in that barangay and the bordering ones. A pending review
   whose level drops back to Mild expires. Rules: `backend/convex/lib/outbreakValidation.ts`;
   path: `docs/OUTBREAK_ALERT_TRIGGER.md`.
-- **Community.** Posts with a disease tag, optional photo and linked scan; comments, upvotes,
-  reports; moderation and verification status shown separately from AI confidence.
+- **Community.** Posts with an optional disease tag, optional photo and linked scan; comments, upvotes,
+  reports; moderation and verification status shown separately from AI confidence. Any active farmer
+  can post; a post with no disease tag is a general post (tip or question), moderated only and not
+  shown on the map (D-14).
 - **Outbreak Map.** Barangay heat colours, and a Farms view with demo farm areas (D-13, simulated,
   on by default) and impact circles of 500 m to 5 km.
 - **Farms and map privacy.** One owner per farm, many farms per farmer (D-03). Since December 2026

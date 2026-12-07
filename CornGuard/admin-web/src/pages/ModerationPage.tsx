@@ -31,6 +31,8 @@ type Post = {
   postId: string; userName: string; userSuspended: boolean; title: string; body: string; diseaseTag: string;
   imageUrl: string | null; barangay: string; municipality: string; createdAt: number;
   verificationStatus: string; moderationStatus: string; upvotes: number; comments: number;
+  /** No disease tag: a tip or question, moderated only, never verified (D-14). */
+  general: boolean;
   linkedScan: { recordId: string; diseaseCode: string; confidence: number; status: string; imageUrl: string | null; sameAuthor: boolean } | null;
   authorHistory: { scansShared: number; scansVerified: number; scansRejected: number; posts: number; postsRemoved: number };
 };
@@ -197,7 +199,9 @@ function PostsTab() {
         <Note>
           Signs of an authentic post: a photo, a linked scan that matches the disease tag, an author whose scans are
           usually verified, and agreement from other farmers. <strong>Verify</strong> gives the post a verified badge;
-          <strong> Hide/Remove</strong> takes it out of the feed (the author still sees it).
+          <strong> Hide/Remove</strong> takes it out of the feed (the author still sees it). A <strong>general</strong> post
+          (a tip or question with no disease tag) is not a disease report: it is not verified and not shown on the map,
+          only moderated.
         </Note>
       </div>
       {banner}
@@ -217,7 +221,9 @@ function PostsTab() {
               <strong>{r.title}</strong>
               <span className="clamp-2 cell-body">{r.body}</span>
               <div className="cell-meta">
-                <span className="badge badge-blue">{diseaseLabel(r.diseaseTag)}</span>
+                {r.general
+                  ? <span className="badge badge-gray">General post</span>
+                  : <span className="badge badge-blue">{diseaseLabel(r.diseaseTag)}</span>}
                 <span className="cell-sub">{r.barangay}, {r.municipality} · {date(r.createdAt)}</span>
               </div>
             </div>) },
@@ -232,7 +238,9 @@ function PostsTab() {
             <div className="cell-stack cell-sub"><span>▲ {r.upvotes} upvotes</span><span>{r.comments} comments</span></div>) },
           { key: 'verificationStatus', header: 'Status', width: '120px', render: (r) => (
             <div className="badge-col">
-              <span className={`badge ${statusBadge(r.verificationStatus)}`}>{r.verificationStatus}</span>
+              {r.general
+                ? <span className="badge badge-gray" title="No disease tag: moderated only">general</span>
+                : <span className={`badge ${statusBadge(r.verificationStatus)}`}>{r.verificationStatus}</span>}
               <span className={`badge ${statusBadge(r.moderationStatus)}`}>{r.moderationStatus}</span>
             </div>) },
           { key: 'actions', header: '', width: '240px', align: 'right', render: (r) => {
@@ -240,10 +248,10 @@ function PostsTab() {
             const locked = rowBusy(r.postId);
             return (
               <ActionGroup align="end">
-                <Button size="sm" variant="ghost" icon="clock" aria-label={`Verification history of “${r.title}”`} title="Verification history"
-                  onClick={() => setHistory(r)} />
-                {r.verificationStatus !== 'verified' && <Button size="sm" variant="primary" disabled={locked} busy={isBusy(k('verify'))} onClick={wrap(k('verify'), () => setVerification({ postId: r.postId, status: 'verified' }))}>Verify</Button>}
-                {r.verificationStatus !== 'rejected' && <Button size="sm" variant="secondary" disabled={locked} busy={isBusy(k('reject'))} onClick={wrap(k('reject'), () => setVerification({ postId: r.postId, status: 'rejected' }))}>Reject</Button>}
+                {!r.general && <Button size="sm" variant="ghost" icon="clock" aria-label={`Verification history of “${r.title}”`} title="Verification history"
+                  onClick={() => setHistory(r)} />}
+                {!r.general && r.verificationStatus !== 'verified' && <Button size="sm" variant="primary" disabled={locked} busy={isBusy(k('verify'))} onClick={wrap(k('verify'), () => setVerification({ postId: r.postId, status: 'verified' }))}>Verify</Button>}
+                {!r.general && r.verificationStatus !== 'rejected' && <Button size="sm" variant="secondary" disabled={locked} busy={isBusy(k('reject'))} onClick={wrap(k('reject'), () => setVerification({ postId: r.postId, status: 'rejected' }))}>Reject</Button>}
                 {r.moderationStatus === 'visible'
                   ? <><Button size="sm" variant="secondary" disabled={locked} busy={isBusy(k('hide'))} onClick={wrap(k('hide'), () => setModeration({ postId: r.postId, status: 'hidden' }))}>Hide</Button>
                       <Button size="sm" variant="danger" disabled={locked} busy={isBusy(k('remove'))} onClick={wrap(k('remove'), () => setModeration({ postId: r.postId, status: 'removed' }))}>Remove</Button></>

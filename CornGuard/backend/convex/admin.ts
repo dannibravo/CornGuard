@@ -11,7 +11,7 @@ import { aggregateWeekly, weekStarts, type WeeklyInput } from "./lib/weeklyRepor
 import { recentDiseaseReports, stageOf } from "./diagnosisRecords";
 import { requireAdmin } from "./lib/access";
 import { isDataPoorCluster } from "./lib/outbreakRules";
-import { countsTowardOutbreaks } from "./lib/farmerVerification";
+import { countsTowardOutbreaks, isGeneralPost } from "./lib/farmerVerification";
 import { resolveOpenReports } from "./reports";
 import { moderationStatus, outbreakStatus, reportTargetType, verificationStatus } from "./schema";
 
@@ -50,6 +50,8 @@ export const setPostVerification = mutation({
     const id = ctx.db.normalizeId("communityPosts", postId);
     const post = id ? await ctx.db.get(id) : null;
     if (!id || !post) throw new ConvexError("Post not found.");
+    // A general post (no disease tag) is not a disease report: it is moderated, never verified (D-14).
+    if (isGeneralPost(post)) throw new ConvexError("This is a general post with no disease tag, so there is nothing to verify.");
     if (post.verificationStatus === status) return;
     await ctx.db.patch(id, { verificationStatus: status, verifiedBy: admin._id, verifiedAt: Date.now() });
     await logVerification(ctx, {
@@ -352,7 +354,8 @@ export const stats = query({
       scansVerified: count(records, (r) => r.verificationStatus === "verified"),
       scansRejected: count(records, (r) => r.verificationStatus === "rejected"),
       posts: posts.length,
-      postsUnverified: count(posts, (p) => p.verificationStatus === "unverified" && p.moderationStatus === "visible"),
+      // Disease reports awaiting review; general posts (no disease tag) are moderated only (D-14).
+      postsUnverified: count(posts, (p) => p.verificationStatus === "unverified" && p.moderationStatus === "visible" && !isGeneralPost(p)),
       // Potential outbreaks waiting for an admin to confirm or reject them (nothing is sent until then).
       outbreaksPending: count(outbreaks, (o) => o.status === "pending" && o.source === "automatic"),
       // Confirmed (and announced) in the last 14 days.
@@ -437,6 +440,7 @@ export const listPosts = query({
         imageUrl: p.imageId ? await ctx.storage.getUrl(p.imageId) : null,
         barangay: p.barangay, municipality: p.municipality, createdAt: p._creationTime,
         verificationStatus: p.verificationStatus, moderationStatus: p.moderationStatus,
+        general: isGeneralPost(p),
         upvotes: p.upvoteCount, comments: comments.length,
         linkedScan: linked ? {
           recordId: linked._id, diseaseCode: linked.diseaseCode, confidence: linked.confidence,
