@@ -199,6 +199,19 @@
                 tools:text="Severe"
                 tools:textColor="@color/level_severe_text"
                 tools:visibility="visible" />
+
+            <!-- Map credits (OpenStreetMap, NAMRIA/PSA, Leaflet, Esri; demo areas): not drawn on the map. -->
+            <ImageButton
+                android:id="@+id/mapCreditsButton"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_marginStart="4dp"
+                android:layout_marginEnd="-12dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/map_credits_title"
+                android:padding="12dp"
+                android:src="@drawable/ic_info"
+                app:tint="@color/cg_text_secondary" />
         </LinearLayout>
 
         <androidx.core.widget.NestedScrollView

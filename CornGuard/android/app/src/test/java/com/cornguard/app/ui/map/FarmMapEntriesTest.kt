@@ -1,7 +1,9 @@
 package com.cornguard.app.ui.map
 
+import com.cornguard.app.data.local.db.entity.DiagnosisRecordEntity
 import com.cornguard.app.data.model.Farm
 import com.cornguard.app.location.GeoPoint
+import com.cornguard.app.model.DiseaseCode
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -56,5 +58,75 @@ class FarmMapEntriesTest {
         assertEquals(walked, entries[0].boundary)
         assertEquals(second, entries[1].boundary)
         assertEquals("South", entries[1].name)
+    }
+
+    // ---- farmScanStatus ----
+
+    private val now = 1_800_000_000_000L
+    private val day = 24L * 60 * 60 * 1000
+
+    private fun scan(farmId: String?, code: String, daysAgo: Long = 1) = DiagnosisRecordEntity(
+        userId = "u1",
+        farmId = farmId,
+        diseaseCode = code,
+        displayLabel = code,
+        confidence = 0.9f,
+        imageUriOrLocalPath = "x.jpg",
+        capturedAt = now - daysAgo * day,
+        latitude = null,
+        longitude = null,
+        barangay = null,
+        municipality = null,
+        province = null,
+        modelVersion = "test",
+    )
+
+    @Test
+    fun aFarmWithNoScansHasNoStatus() {
+        assertEquals(FarmScanStatus.NONE, farmScanStatus(farm(walked), emptyList(), now))
+    }
+
+    @Test
+    fun onlyHealthyScansMakeItClear() {
+        val records = listOf(scan("f1", DiseaseCode.HEALTHY), scan("f1", DiseaseCode.HEALTHY, 3))
+        assertEquals(FarmScanStatus.CLEAR, farmScanStatus(farm(walked), records, now))
+    }
+
+    @Test
+    fun anyDiseaseScanMakesItDisease() {
+        val records = listOf(scan("f1", DiseaseCode.HEALTHY), scan("f1", DiseaseCode.COMMON_RUST, 5))
+        assertEquals(FarmScanStatus.DISEASE, farmScanStatus(farm(walked), records, now))
+    }
+
+    @Test
+    fun scansOlderThan28DaysDoNotCount() {
+        val records = listOf(scan("f1", DiseaseCode.GRAY_LEAF_SPOT, 29), scan("f1", DiseaseCode.HEALTHY, 28))
+        assertEquals(FarmScanStatus.CLEAR, farmScanStatus(farm(walked), records, now))
+    }
+
+    @Test
+    fun scansFromOtherFarmsOrNoFarmDoNotCount() {
+        val records = listOf(scan("f2", DiseaseCode.COMMON_RUST), scan(null, DiseaseCode.COMMON_RUST))
+        assertEquals(FarmScanStatus.NONE, farmScanStatus(farm(walked), records, now))
+    }
+
+    @Test
+    fun anOlderScanMatchesTheFarmsServerId() {
+        val synced = farm(walked).copy(cloudFarmId = "cloud-1")
+        val records = listOf(scan("cloud-1", DiseaseCode.NORTHERN_LEAF_BLIGHT))
+        assertEquals(FarmScanStatus.DISEASE, farmScanStatus(synced, records, now))
+    }
+
+    @Test
+    fun unknownCodesDoNotCount() {
+        val records = listOf(scan("f1", "not_corn"))
+        assertEquals(FarmScanStatus.NONE, farmScanStatus(farm(walked), records, now))
+    }
+
+    @Test
+    fun entriesCarryTheirStatus() {
+        val entries = farmMapEntries(listOf(farm(walked)), listOf(scan("f1", DiseaseCode.HEALTHY)), now)
+        assertEquals(FarmScanStatus.CLEAR, entries.single().status)
+        assertEquals("clear", entries.single().status.json)
     }
 }

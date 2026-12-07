@@ -17,6 +17,7 @@ import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.cornguard.app.BuildConfig
 import com.cornguard.app.R
+import com.cornguard.app.data.local.db.entity.DiagnosisRecordEntity
 import com.cornguard.app.data.model.BarangayStat
 import com.cornguard.app.data.model.CommunityFarm
 import com.cornguard.app.data.model.Farm
@@ -28,8 +29,10 @@ import com.cornguard.app.ui.common.DiseaseGlyphDrawable
 import com.cornguard.app.ui.common.runCatchingCancellable
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.button.MaterialButton
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
@@ -64,6 +67,8 @@ class MapFragment : Fragment() {
     private var latestStats: List<BarangayStat>? = null
     /** The signed-in farmer's own farms (My Farms), drawn with the brand colour. */
     private var latestFarms: List<Farm> = emptyList()
+    /** The farmer's scans on this phone, for each farm's status on the map (farmScanStatus). */
+    private var latestFarmRecords: List<DiagnosisRecordEntity> = emptyList()
     /** Other farmers' walked farms (users.communityFarms), outline + owner's profile name. */
     private var latestCommunityFarms: List<CommunityFarm> = emptyList()
     /**
@@ -101,10 +106,22 @@ class MapFragment : Fragment() {
         setUpSheet()
         setUpPills()
         refreshSheet()
+        binding.mapCreditsButton.setOnClickListener { showMapCredits() }
 
         attachWebView()
         watchKeyboard()
         observeAuthState()
+    }
+
+    /** The map's credits, kept off the map itself (OpenStreetMap's licence requires them somewhere visible). */
+    private fun showMapCredits() {
+        var text = getString(R.string.map_credits_body)
+        if (BuildConfig.DEMO_FARM_AREAS) text += "\n" + getString(R.string.map_credits_demo)
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.map_credits_title)
+            .setMessage(text)
+            .setPositiveButton(android.R.string.ok, null)
+            .show()
     }
 
     /**
@@ -372,16 +389,23 @@ class MapFragment : Fragment() {
         }
         // My Farms: the signed-in farmer's own farms, pin + walked outline. From the phone
         // (FarmRepository), so a farm shows right after it is recorded, offline or not yet uploaded.
+        // Each farm's status (Farms view, "Disease colours") comes from the farmer's own scans on
+        // this phone, so a new scan recolours the farm straight away.
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 ServiceLocator.authRepository.observeAuthState()
                     .flatMapLatest { user ->
-                        if (user == null) flowOf(emptyList())
-                        else ServiceLocator.farmRepository.observeFarms(user.uid)
+                        if (user == null) flowOf(emptyList<Farm>() to emptyList())
+                        else combine(
+                            ServiceLocator.farmRepository.observeFarms(user.uid),
+                            ServiceLocator.diagnosisHistoryRepository.observeHistory(user.uid)
+                                .catch { emit(emptyList()) },
+                        ) { farms, records -> farms to records }
                     }
-                    .catch { emit(emptyList()) }
-                    .collect { farms ->
+                    .catch { emit(emptyList<Farm>() to emptyList()) }
+                    .collect { (farms, records) ->
                         latestFarms = farms
+                        latestFarmRecords = records
                         pushFarms(farms)
                     }
             }
@@ -448,7 +472,7 @@ class MapFragment : Fragment() {
 
     private fun pushFarms(farms: List<Farm>) {
         if (!pageReady || _binding == null) return
-        evaluate("window.updateMapData(${JSONObject().put("farms", farmsJson(farms))})")
+        evaluate("window.updateMapData(${JSONObject().put("farms", farmsJson(farms, latestFarmRecords))})")
     }
 
     private fun pushCommunityFarms(farms: List<CommunityFarm>) {
@@ -561,11 +585,12 @@ class MapFragment : Fragment() {
             }
         }
 
-        private fun farmsJson(farms: List<Farm>) = JSONArray().apply {
-            farmMapEntries(farms).forEach { e ->
+        private fun farmsJson(farms: List<Farm>, records: List<DiagnosisRecordEntity> = emptyList()) = JSONArray().apply {
+            farmMapEntries(farms, records, System.currentTimeMillis()).forEach { e ->
                 put(JSONObject().apply {
                     put("id", e.id)
                     put("name", e.name)
+                    put("status", e.status.json)
                     put("barangay", e.barangay)
                     put("municipality", e.municipality)
                     e.latitude?.let { put("latitude", it) }

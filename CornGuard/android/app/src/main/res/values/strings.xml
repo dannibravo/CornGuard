@@ -532,4 +532,8 @@
     <string name="farm_boundary_mode_coords">Enter coordinates</string>
     <!-- In-app scan camera (LeafCameraController): live checks and prompts. From origin/develop. -->
     <string name="scan_camera_ready_unsure">Not sure this is a corn leaf. Fill the box with one corn leaf.</string>
+    <!-- Map credits (the (i) button in the map's bottom sheet). THIRD_PARTY_NOTICES.md. -->
+    <string name="map_credits_title">Map credits</string>
+    <string name="map_credits_body">• Street map © OpenStreetMap contributors\n• Barangay boundaries © NAMRIA, PSA\n• Map display: Leaflet\n• Satellite photos © Esri, Maxar, Earthstar Geographics and the GIS User Community</string>
+    <string name="map_credits_demo">• Some farm areas are simulated for the demo (ESA WorldCover 2021, CC BY 4.0)</string>
 </resources>
