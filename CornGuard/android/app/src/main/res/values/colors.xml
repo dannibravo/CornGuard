@@ -39,6 +39,12 @@
     <color name="cg_primary_disabled">#A9B9A6</color>
     <color name="cg_on_primary">#FFFFFF</color>
     <color name="cg_danger">#9E2F1F</color>
+    <!-- Verified Farmer flow: soft fills behind error, success and "under review" states. -->
+    <color name="cg_danger_soft">#FBF0EE</color>
+    <color name="cg_success">#2F6B35</color>
+    <color name="cg_success_soft">#E4EFDC</color>
+    <color name="cg_review">#5C7A99</color>
+    <color name="cg_review_soft">#E3ECF2</color>
     <color name="cg_on_danger">#FFFFFF</color>
     <color name="cg_warning">#8A5A0B</color>
     <color name="cg_like">#F43F5E</color>

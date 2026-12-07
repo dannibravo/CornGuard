@@ -7,6 +7,18 @@ import { areaKey } from "./outbreakAlerts";
 import { logVerification } from "./lib/verificationLog";
 import { reportedTargetIds } from "./reports";
 import { areaField } from "./schema";
+import { actsAsVerified } from "./lib/farmerVerification";
+
+/** Only a Verified Farmer (or an account from before verification, while the rule allows it) posts or comments. */
+function requireVerifiedFarmer(user: Doc<"users">) {
+  if (!actsAsVerified(user)) {
+    throw new ConvexError(
+      user.farmerVerification === "pending"
+        ? "You can post in the community once an admin has verified your account."
+        : "Only Verified Farmers can post in the community. Verify your account in Profile & Settings.",
+    );
+  }
+}
 
 async function authorName(ctx: QueryCtx, userId: Id<"users">) {
   return (await ctx.db.get(userId))?.name ?? "Farmer";
@@ -114,6 +126,7 @@ export const create = mutation({
   },
   handler: async (ctx, args) => {
     const user = await requireActiveUser(ctx);
+    requireVerifiedFarmer(user);
     // A scan taken away from the farmer's farms is their record only: it can't back a Community post.
     if (args.linkedDiagnosisRecordId) {
       const recordId = ctx.db.normalizeId("diagnosisRecords", args.linkedDiagnosisRecordId);
@@ -228,6 +241,7 @@ export const addComment = mutation({
   args: { postId: v.string(), body: v.string() },
   handler: async (ctx, { postId, body }) => {
     const user = await requireActiveUser(ctx);
+    requireVerifiedFarmer(user);
     const post = await loadPost(ctx, postId);
     if (!post || post.moderationStatus !== "visible") throw new ConvexError("Post not found.");
     const commentId = await ctx.db.insert("comments", {

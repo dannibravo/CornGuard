@@ -15,6 +15,8 @@ import com.cornguard.app.R
 import com.cornguard.app.data.model.AuthUser
 import com.cornguard.app.data.model.Farm
 import com.cornguard.app.data.model.FarmLimit
+import com.cornguard.app.data.model.FarmerStatus
+import com.cornguard.app.data.model.VerificationState
 import com.cornguard.app.databinding.FragmentProfileBinding
 import com.cornguard.app.di.ServiceLocator
 import com.cornguard.app.ui.common.runCatchingCancellable
@@ -39,6 +41,8 @@ class ProfileFragment : Fragment() {
     private val binding get() = _binding!!
     private val farmAdapter = FarmAdapter(onRemove = ::confirmRemoveFarm, onOpen = ::openFarmOnMap)
     private var farmsJob: Job? = null
+    private var verificationJob: Job? = null
+    private var verification: VerificationState? = null
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -69,8 +73,15 @@ class ProfileFragment : Fragment() {
         }
         binding.profileSignInButton.setOnClickListener { findNavController().navigate(R.id.authFragment) }
         binding.profileEditButton.setOnClickListener {
-            EditProfileBottomSheet().show(childFragmentManager, EditProfileBottomSheet.TAG)
+            // Accounts that went through the Verified Farmer flow change their name and address there (step 2),
+            // so a name change sends the account back for verification. Older accounts keep the quick sheet.
+            if (verification?.detailsComplete == true) {
+                findNavController().navigate(R.id.farmerDetailsFragment)
+            } else {
+                EditProfileBottomSheet().show(childFragmentManager, EditProfileBottomSheet.TAG)
+            }
         }
+        binding.profileVerificationCard.setOnClickListener { findNavController().navigate(R.id.verificationStatusFragment) }
         binding.profileAddFarmButton.setOnClickListener { findNavController().navigate(R.id.farmBoundaryFragment) }
         binding.profileAboutRow.setOnClickListener { showAbout() }
         // Replays the onboarding guide; finishing it here changes nothing on the account.
@@ -99,8 +110,10 @@ class ProfileFragment : Fragment() {
                     if (user != null) {
                         loadProfile(user)
                         observeFarms(user.uid)
+                        observeVerification()
                     } else {
                         farmsJob?.cancel()
+                        verificationJob?.cancel()
                     }
                 }
             }
@@ -143,6 +156,41 @@ class ProfileFragment : Fragment() {
                 }
                 binding.profileAddFarmButton.isEnabled = !full
                 binding.profileAddFarmButton.text = getString(R.string.profile_add_farm_action)
+            }
+        }
+    }
+
+    /** Verified Farmer badge and the Account verification row, live. */
+    private fun observeVerification() {
+        verificationJob?.cancel()
+        verificationJob = viewLifecycleOwner.lifecycleScope.launch {
+            ServiceLocator.verificationRepository.observeMine().collect { state ->
+                val b = _binding ?: return@collect
+                verification = state
+                val status = state?.status
+                b.profileVerifiedBadge.visibility = if (status == FarmerStatus.VERIFIED) View.VISIBLE else View.GONE
+                b.profileVerificationStatus.setText(
+                    when (status) {
+                        FarmerStatus.VERIFIED -> R.string.status_verified
+                        FarmerStatus.PENDING -> R.string.status_pending
+                        FarmerStatus.REJECTED -> R.string.profile_verification_rejected
+                        FarmerStatus.UNVERIFIED -> R.string.profile_verification_start
+                        null -> R.string.profile_verification_unknown
+                    }
+                )
+                b.profileVerificationIcon.setColorFilter(
+                    androidx.core.content.ContextCompat.getColor(
+                        requireContext(),
+                        when (status) {
+                            FarmerStatus.VERIFIED -> R.color.cg_primary
+                            FarmerStatus.PENDING -> R.color.cg_review
+                            FarmerStatus.REJECTED -> R.color.cg_danger
+                            else -> R.color.cg_text_secondary
+                        }
+                    )
+                )
+                // The name and area may have changed in step 2.
+                if (state?.details != null) ServiceLocator.authRepository.getCurrentUser()?.let { loadProfile(it) }
             }
         }
     }

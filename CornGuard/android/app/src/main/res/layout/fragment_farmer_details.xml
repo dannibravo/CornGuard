@@ -1,0 +1,356 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Verified Farmer flow, step 2 of 3: personal and farm information (FarmerDetailsFragment). -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/cg_surface"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="24dp"
+        android:paddingTop="16dp"
+        android:paddingBottom="32dp">
+
+        <include
+            android:id="@+id/steps"
+            layout="@layout/view_verify_steps" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:lineSpacingMultiplier="1.2"
+            android:text="@string/details_intro"
+            android:textColor="@color/cg_text_secondary"
+            android:textSize="14sp" />
+
+        <!-- Shown while an application is being checked: details can't change then. -->
+        <TextView
+            android:id="@+id/detailsLockedNote"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/bg_verify_box"
+            android:padding="14dp"
+            android:text="@string/details_locked_pending"
+            android:textColor="@color/cg_text_primary"
+            android:textSize="14sp"
+            android:visibility="gone" />
+
+        <!-- Personal information -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:accessibilityHeading="true"
+            android:text="@string/details_section_personal"
+            android:textAppearance="@style/TextAppearance.CornGuard.FormSection" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:labelFor="@id/firstNameInput"
+            android:text="@string/details_first_name"
+            android:textAppearance="@style/TextAppearance.CornGuard.FieldLabel" />
+
+        <EditText
+            android:id="@+id/firstNameInput"
+            style="@style/Widget.CornGuard.Input"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:autofillHints="personGivenName"
+            android:inputType="textPersonName|textCapWords"
+            android:maxLength="60" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:labelFor="@id/middleNameInput"
+            android:text="@string/details_middle_name"
+            android:textAppearance="@style/TextAppearance.CornGuard.FieldLabel" />
+
+        <EditText
+            android:id="@+id/middleNameInput"
+            style="@style/Widget.CornGuard.Input"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:autofillHints="personMiddleName"
+            android:inputType="textPersonName|textCapWords"
+            android:maxLength="60" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:labelFor="@id/lastNameInput"
+            android:text="@string/details_last_name"
+            android:textAppearance="@style/TextAppearance.CornGuard.FieldLabel" />
+
+        <EditText
+            android:id="@+id/lastNameInput"
+            style="@style/Widget.CornGuard.Input"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:autofillHints="personFamilyName"
+            android:inputType="textPersonName|textCapWords"
+            android:maxLength="60" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:labelFor="@id/extensionInput"
+            android:text="@string/details_name_extension"
+            android:textAppearance="@style/TextAppearance.CornGuard.FieldLabel" />
+
+        <AutoCompleteTextView
+            android:id="@+id/extensionInput"
+            style="@style/Widget.CornGuard.Input.Dropdown"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:dropDownHeight="wrap_content"
+            android:importantForAutofill="no" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="@string/details_name_extension_hint"
+            android:textColor="@color/cg_text_secondary"
+            android:textSize="13sp" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginTop="28dp"
+            android:background="@color/cg_divider" />
+
+        <!-- Home address: each list filters by the one above it. -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:accessibilityHeading="true"
+            android:text="@string/details_section_address"
+            android:textAppearance="@style/TextAppearance.CornGuard.FormSection" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:labelFor="@id/provinceInput"
+            android:text="@string/details_province"
+            android:textAppearance="@style/TextAppearance.CornGuard.FieldLabel" />
+
+        <AutoCompleteTextView
+            android:id="@+id/provinceInput"
+            style="@style/Widget.CornGuard.Input.Dropdown"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:dropDownHeight="wrap_content"
+            android:importantForAutofill="no" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:labelFor="@id/municipalityInput"
+            android:text="@string/details_municipality"
+            android:textAppearance="@style/TextAppearance.CornGuard.FieldLabel" />
+
+        <AutoCompleteTextView
+            android:id="@+id/municipalityInput"
+            style="@style/Widget.CornGuard.Input.Dropdown"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:dropDownHeight="300dp"
+            android:importantForAutofill="no" />
+
+        <TextView
+            android:id="@+id/municipalityHint"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:textColor="@color/cg_text_secondary"
+            android:textSize="13sp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:labelFor="@id/barangayInput"
+            android:text="@string/details_barangay"
+            android:textAppearance="@style/TextAppearance.CornGuard.FieldLabel" />
+
+        <AutoCompleteTextView
+            android:id="@+id/barangayInput"
+            style="@style/Widget.CornGuard.Input.Dropdown"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:dropDownHeight="300dp"
+            android:importantForAutofill="no" />
+
+        <TextView
+            android:id="@+id/barangayHint"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:textColor="@color/cg_text_secondary"
+            android:textSize="13sp" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginTop="28dp"
+            android:background="@color/cg_divider" />
+
+        <!-- Farm information -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:accessibilityHeading="true"
+            android:text="@string/details_section_farm"
+            android:textAppearance="@style/TextAppearance.CornGuard.FormSection" />
+
+        <TextView
+            android:id="@+id/tenureLabel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="@string/details_tenure"
+            android:textAppearance="@style/TextAppearance.CornGuard.FieldLabel" />
+
+        <RadioGroup
+            android:id="@+id/tenureGroup"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="vertical">
+
+            <RadioButton
+                android:id="@+id/tenureOwner"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="52dp"
+                android:text="@string/tenure_owner"
+                android:textColor="@color/cg_text_primary"
+                android:textSize="16sp"
+                app:buttonTint="@color/cg_primary" />
+
+            <RadioButton
+                android:id="@+id/tenureTenant"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="52dp"
+                android:text="@string/tenure_tenant"
+                android:textColor="@color/cg_text_primary"
+                android:textSize="16sp"
+                app:buttonTint="@color/cg_primary" />
+
+            <RadioButton
+                android:id="@+id/tenureLessee"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="52dp"
+                android:text="@string/tenure_lessee"
+                android:textColor="@color/cg_text_primary"
+                android:textSize="16sp"
+                app:buttonTint="@color/cg_primary" />
+        </RadioGroup>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="@string/details_tenure_hint"
+            android:textColor="@color/cg_text_secondary"
+            android:textSize="13sp" />
+
+        <!-- Farm boundary: optional now, needed before the first scan. -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:background="@drawable/bg_verify_box"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/details_boundary_title"
+                android:textColor="@color/cg_text_primary"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/boundaryStatus"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:lineSpacingMultiplier="1.2"
+                android:text="@string/details_boundary_body"
+                android:textColor="@color/cg_text_secondary"
+                android:textSize="14sp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/recordBoundaryButton"
+                style="@style/Widget.CornGuard.Button.Secondary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="@string/auth_record_farm_action"
+                app:icon="@drawable/ic_location" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/detailsError"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:accessibilityLiveRegion="polite"
+            android:textColor="@color/cg_danger"
+            android:textSize="15sp"
+            android:visibility="gone" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/detailsContinueButton"
+            style="@style/Widget.CornGuard.Button.Primary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:minHeight="60dp"
+            android:text="@string/verify_continue" />
+
+        <com.google.android.material.progressindicator.LinearProgressIndicator
+            android:id="@+id/detailsProgress"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:indeterminate="true"
+            android:visibility="gone"
+            app:indicatorColor="@color/cg_primary" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/detailsLaterButton"
+            style="@style/Widget.CornGuard.Button.Text"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/verify_finish_later" />
+    </LinearLayout>
+</ScrollView>

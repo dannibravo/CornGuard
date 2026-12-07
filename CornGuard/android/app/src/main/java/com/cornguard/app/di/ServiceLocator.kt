@@ -16,6 +16,9 @@ import com.cornguard.app.data.repository.TreatmentGuideSync
 import com.cornguard.app.data.repository.GisRepository
 import com.cornguard.app.data.repository.NotificationRepository
 import com.cornguard.app.data.repository.UserFarmRepository
+import com.cornguard.app.data.repository.VerificationRepository
+import com.cornguard.app.data.repository.convex.ConvexVerificationRepository
+import com.cornguard.app.util.PhotoShrinker
 import com.cornguard.app.BuildConfig
 import com.cornguard.app.data.remote.convex.ConvexBackend
 import com.cornguard.app.data.repository.convex.ConvexAdminRepository
@@ -175,6 +178,17 @@ object ServiceLocator {
     }
 
     val adminRepository: AdminRepository by lazy { ConvexAdminRepository(convexBackend.client) }
+
+    /** Verified Farmer flow: details, ID and farming document, and the admin's decision. */
+    val verificationRepository: VerificationRepository by lazy {
+        ConvexVerificationRepository(
+            client = convexBackend.client,
+            uploader = convexBackend.uploader,
+            shrinker = PhotoShrinker(appContext),
+            areaStore = profileAreaStore,
+            currentUid = { authRepository.getCurrentUser()?.uid },
+        )
+    }
 
     val notificationRepository: NotificationRepository by lazy {
         ConvexNotificationRepository(convexBackend.client)

@@ -77,6 +77,26 @@
         android:label="@string/profile_title"
         tools:layout="@layout/fragment_profile" />
 
+    <!-- Verified Farmer flow. Step 1 is Create Account (authFragment); step 2 personal and farm
+         information; step 3 valid ID and farming document; Account verification shows steps 4, 6 and 7. -->
+    <fragment
+        android:id="@+id/farmerDetailsFragment"
+        android:name="com.cornguard.app.ui.verification.FarmerDetailsFragment"
+        android:label="@string/details_title"
+        tools:layout="@layout/fragment_farmer_details" />
+
+    <fragment
+        android:id="@+id/verificationDocumentsFragment"
+        android:name="com.cornguard.app.ui.verification.VerificationDocumentsFragment"
+        android:label="@string/docs_title"
+        tools:layout="@layout/fragment_verification_documents" />
+
+    <fragment
+        android:id="@+id/verificationStatusFragment"
+        android:name="com.cornguard.app.ui.verification.VerificationStatusFragment"
+        android:label="@string/status_title"
+        tools:layout="@layout/fragment_verification_status" />
+
     <!-- My Farms: walk a farm's boundary with GPS. Opened from Settings, Scan and Create Account. -->
     <fragment
         android:id="@+id/farmBoundaryFragment"

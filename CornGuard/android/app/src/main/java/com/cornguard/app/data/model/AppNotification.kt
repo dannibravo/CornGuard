@@ -16,5 +16,8 @@ data class AppNotification(
         /** Moderate level reached nearby (awareness notice). */
         const val TYPE_DISEASE_AWARENESS = "disease_awareness"
         const val TYPE_COMMUNITY_REPLY = "community_reply"
+        /** Verified Farmer flow: the admin's decision (backend verification.decide). */
+        const val TYPE_FARMER_VERIFIED = "farmer_verified"
+        const val TYPE_FARMER_REJECTED = "farmer_rejected"
     }
 }

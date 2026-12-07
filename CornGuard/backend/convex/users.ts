@@ -83,6 +83,11 @@ export const update = mutation({
   },
   handler: async (ctx, args) => {
     const user = await requireActiveUser(ctx);
+    // An account that went through the Verified Farmer flow changes its name there (verification.saveDetails),
+    // so a verified farmer's new name is checked again. Older app builds still send it here.
+    if (args.displayName !== undefined && user.firstName !== undefined && args.displayName !== user.name) {
+      throw new ConvexError("Change your name in Account verification (Profile & Settings).");
+    }
     const patch: Partial<Doc<"users">> = {};
     if (args.displayName !== undefined) patch.name = args.displayName;
     if (args.barangay !== undefined) patch.barangay = args.barangay;

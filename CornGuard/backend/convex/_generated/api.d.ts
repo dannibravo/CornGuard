@@ -26,6 +26,7 @@ import type * as lib_access from "../lib/access.js";
 import type * as lib_barangayCentroids from "../lib/barangayCentroids.js";
 import type * as lib_farmLimit from "../lib/farmLimit.js";
 import type * as lib_farmOverlap from "../lib/farmOverlap.js";
+import type * as lib_farmerVerification from "../lib/farmerVerification.js";
 import type * as lib_mapPrivacy from "../lib/mapPrivacy.js";
 import type * as lib_outbreakRules from "../lib/outbreakRules.js";
 import type * as lib_outbreakValidation from "../lib/outbreakValidation.js";
@@ -42,6 +43,7 @@ import type * as reports from "../reports.js";
 import type * as sendEmail from "../sendEmail.js";
 import type * as storage from "../storage.js";
 import type * as users from "../users.js";
+import type * as verification from "../verification.js";
 
 import type {
   ApiFromModules,
@@ -68,6 +70,7 @@ declare const fullApi: ApiFromModules<{
   "lib/barangayCentroids": typeof lib_barangayCentroids;
   "lib/farmLimit": typeof lib_farmLimit;
   "lib/farmOverlap": typeof lib_farmOverlap;
+  "lib/farmerVerification": typeof lib_farmerVerification;
   "lib/mapPrivacy": typeof lib_mapPrivacy;
   "lib/outbreakRules": typeof lib_outbreakRules;
   "lib/outbreakValidation": typeof lib_outbreakValidation;
@@ -84,6 +87,7 @@ declare const fullApi: ApiFromModules<{
   sendEmail: typeof sendEmail;
   storage: typeof storage;
   users: typeof users;
+  verification: typeof verification;
 }>;
 
 /**

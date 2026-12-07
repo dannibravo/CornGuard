@@ -23,6 +23,48 @@ data class UserDto(
     val farmIds: List<String> = emptyList()
 )
 
+/** verification:mine (Verified Farmer flow). */
+@Serializable
+data class VerificationStateDto(
+    val status: String = "unverified",
+    val legacy: Boolean = false,
+    val verifiedAt: Double? = null,
+    val accountCreatedAt: Double = 0.0,
+    val details: FarmerDetailsDto = FarmerDetailsDto(),
+    val detailsComplete: Boolean = false,
+    val application: VerificationApplicationDto? = null
+)
+
+@Serializable
+data class FarmerDetailsDto(
+    val firstName: String? = null,
+    val middleName: String? = null,
+    val lastName: String? = null,
+    val nameExtension: String? = null,
+    val barangay: String? = null,
+    val municipality: String? = null,
+    val province: String? = null,
+    val tenurialStatus: String? = null
+)
+
+@Serializable
+data class VerificationApplicationDto(
+    val applicationId: String,
+    val status: String,
+    val attempt: Double = 1.0,
+    val submittedAt: Double,
+    val decidedAt: Double? = null,
+    val idType: String = "",
+    val idTypeLabel: String = "",
+    val documentType: String = "",
+    val documentTypeLabel: String = "",
+    val documentPages: Double = 0.0,
+    val hasIdBack: Boolean = false,
+    val rejectReasonLabel: String? = null,
+    val rejectMessage: String? = null,
+    val fixItems: List<String> = emptyList()
+)
+
 /**
  * Overlap counts from farmOverlaps:checkFarmOverlap. Convex sends every number as a decimal ("1.0"), so these are
  * read as Double and converted (reading them as Int failed on the phone).

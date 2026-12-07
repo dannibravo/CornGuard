@@ -19,11 +19,24 @@ export type ProfileSource = {
   role?: string;
   accountStatus?: string;
   onboardingStatus?: string;
+  firstName?: string;
+  middleName?: string;
+  lastName?: string;
+  nameExtension?: string;
+  tenurialStatus?: string;
+  farmerVerification?: string;
 };
 
 /** The owner's full profile, for the owner only. */
 export function ownProfile(user: ProfileSource, farmIds: string[]) {
   return {
+    // Verified Farmer flow (verification.ts). A legacy account without the field reads as "unverified".
+    firstName: user.firstName ?? null,
+    middleName: user.middleName ?? null,
+    lastName: user.lastName ?? null,
+    nameExtension: user.nameExtension ?? null,
+    tenurialStatus: user.tenurialStatus ?? null,
+    farmerVerification: user.farmerVerification ?? "unverified",
     userId: user._id,
     email: user.email ?? null,
     displayName: user.name ?? null,

@@ -28,15 +28,12 @@ data class AuthUiState(
     /** Seconds until "Send a new code" is allowed again (0 = allowed). */
     val resendSeconds: Int = 0,
     /** True right after a new code was sent, for a confirmation line. */
-    val codeResent: Boolean = false
-)
-
-/** Profile typed on the Create Account form, saved once the emailed code is confirmed. */
-private data class PendingProfile(
-    val displayName: String,
-    val barangay: String,
-    val municipality: String,
-    val province: String
+    val codeResent: Boolean = false,
+    /**
+     * Set with [completed] when a brand-new account was just confirmed: the Fragment continues to step 2 of the
+     * Verified Farmer flow (personal and farm information) instead of closing.
+     */
+    val newAccount: Boolean = false
 )
 
 /**
@@ -44,8 +41,10 @@ private data class PendingProfile(
  * taking it as a constructor parameter, consistent with the rest of this module (Sprint 0).
  *
  * Email verification: a new account (and any account whose email isn't confirmed yet) gets a
- * 6-digit code by email instead of a session. The screen then asks for the code ([verifyCode]);
- * a new account's profile is saved only after that.
+ * 6-digit code by email instead of a session. The screen then asks for the code ([verifyCode]).
+ *
+ * Create Account is step 1 of the Verified Farmer flow: only email and password. The profile (name,
+ * address, tenurial status) is step 2, FarmerDetailsFragment, opened once the code is confirmed.
  */
 class AuthViewModel : ViewModel() {
 
@@ -54,7 +53,8 @@ class AuthViewModel : ViewModel() {
 
     private var pendingEmail = ""
     private var pendingPassword = ""
-    private var pendingProfile: PendingProfile? = null
+    /** True while the code being waited for belongs to an account created on this screen. */
+    private var pendingNewAccount = false
     private var cooldownJob: Job? = null
 
     fun setMode(mode: AuthMode) {
@@ -74,37 +74,32 @@ class AuthViewModel : ViewModel() {
                 _uiState.value = _uiState.value.copy(isLoading = false, completed = true)
             } catch (e: EmailVerificationRequiredException) {
                 // The account exists but its email was never confirmed: a code was sent.
-                awaitCode(e.email, password, profile = null)
+                awaitCode(e.email, password, newAccount = false)
             } catch (t: Throwable) {
                 _uiState.value = _uiState.value.copy(isLoading = false, errorMessage = t.message ?: GENERIC_ERROR)
             }
         }
     }
 
-    fun register(
-        displayName: String,
-        email: String,
-        password: String,
-        barangay: String,
-        municipality: String,
-        province: String
-    ) {
-        if (displayName.isBlank() || email.isBlank() || password.isBlank() ||
-            barangay.isBlank() || municipality.isBlank() || province.isBlank()
-        ) {
+    /** Step 1 of the Verified Farmer flow: email + password (typed twice). */
+    fun register(email: String, password: String, confirmPassword: String) {
+        if (email.isBlank() || password.isBlank() || confirmPassword.isBlank()) {
             _uiState.value = _uiState.value.copy(errorMessage = MISSING_FIELDS)
             return
         }
+        if (password != confirmPassword) {
+            _uiState.value = _uiState.value.copy(errorMessage = PASSWORD_MISMATCH)
+            return
+        }
         _uiState.value = _uiState.value.copy(isLoading = true, errorMessage = null)
-        val profile = PendingProfile(displayName, barangay, municipality, province)
         viewModelScope.launch {
             try {
                 ServiceLocator.authRepository.registerWithEmail(email, password)
                 // Only reached if the backend ever stops asking for a code.
-                finishRegistration(profile)
+                finishRegistration()
             } catch (e: EmailVerificationRequiredException) {
                 // Normal path: the account was created and a code emailed.
-                awaitCode(e.email, password, profile)
+                awaitCode(e.email, password, newAccount = true)
             } catch (t: Throwable) {
                 _uiState.value = _uiState.value.copy(isLoading = false, errorMessage = t.message ?: GENERIC_ERROR)
             }
@@ -121,7 +116,7 @@ class AuthViewModel : ViewModel() {
         viewModelScope.launch {
             try {
                 ServiceLocator.authRepository.sendPasswordReset(email)
-                awaitCode(email.trim().lowercase(), password = "", profile = null)
+                awaitCode(email.trim().lowercase(), password = "", newAccount = false)
             } catch (t: Throwable) {
                 _uiState.value = _uiState.value.copy(isLoading = false, errorMessage = t.message ?: GENERIC_ERROR)
             }
@@ -152,7 +147,7 @@ class AuthViewModel : ViewModel() {
         }
     }
 
-    /** Confirms the emailed code; a new account then gets its profile saved. */
+    /** Confirms the emailed code; a new account then continues to step 2 (personal and farm information). */
     fun verifyCode(code: String) {
         val email = _uiState.value.codeSentTo ?: return
         val trimmed = code.trim()
@@ -163,10 +158,10 @@ class AuthViewModel : ViewModel() {
         _uiState.value = _uiState.value.copy(isLoading = true, errorMessage = null, codeResent = false)
         viewModelScope.launch {
             try {
-                val profile = pendingProfile
-                val result = ServiceLocator.authRepository.verifyEmailCode(email, trimmed, isNewUser = profile != null)
-                if (profile != null) {
-                    finishRegistration(profile)
+                val isNew = pendingNewAccount
+                val result = ServiceLocator.authRepository.verifyEmailCode(email, trimmed, isNewUser = isNew)
+                if (isNew) {
+                    finishRegistration()
                 } else {
                     registerFcmTokenBestEffort(result.user.uid)
                     _uiState.value = _uiState.value.copy(isLoading = false, completed = true)
@@ -189,7 +184,7 @@ class AuthViewModel : ViewModel() {
             viewModelScope.launch {
                 try {
                     ServiceLocator.authRepository.sendPasswordReset(pendingEmail)
-                    awaitCode(pendingEmail, password = "", profile = null, resent = true)
+                    awaitCode(pendingEmail, password = "", newAccount = false, resent = true)
                 } catch (t: Throwable) {
                     _uiState.value = _uiState.value.copy(isLoading = false, errorMessage = t.message ?: GENERIC_ERROR)
                 }
@@ -200,11 +195,10 @@ class AuthViewModel : ViewModel() {
             try {
                 ServiceLocator.authRepository.signInWithEmail(pendingEmail, pendingPassword)
                 // Confirmed in the meantime (e.g. on another phone): now signed in.
-                val profile = pendingProfile
-                if (profile != null) finishRegistration(profile)
+                if (pendingNewAccount) finishRegistration()
                 else _uiState.value = _uiState.value.copy(isLoading = false, completed = true)
             } catch (e: EmailVerificationRequiredException) {
-                awaitCode(e.email, pendingPassword, pendingProfile, resent = true)
+                awaitCode(e.email, pendingPassword, pendingNewAccount, resent = true)
             } catch (t: Throwable) {
                 _uiState.value = _uiState.value.copy(isLoading = false, errorMessage = t.message ?: GENERIC_ERROR)
             }
@@ -215,16 +209,16 @@ class AuthViewModel : ViewModel() {
     fun cancelCode() {
         cooldownJob?.cancel()
         pendingPassword = ""
-        pendingProfile = null
+        pendingNewAccount = false
         _uiState.value = _uiState.value.copy(
             codeSentTo = null, resendSeconds = 0, codeResent = false, errorMessage = null, isLoading = false
         )
     }
 
-    private fun awaitCode(email: String, password: String, profile: PendingProfile?, resent: Boolean = false) {
+    private fun awaitCode(email: String, password: String, newAccount: Boolean, resent: Boolean = false) {
         pendingEmail = email
         pendingPassword = password
-        pendingProfile = profile
+        pendingNewAccount = newAccount
         _uiState.value = _uiState.value.copy(
             isLoading = false, errorMessage = null, codeSentTo = email, codeResent = resent,
             resendSeconds = RESEND_SECONDS
@@ -239,22 +233,14 @@ class AuthViewModel : ViewModel() {
     }
 
     /**
-     * Two-step by design — see auth-repository-interface.md and user-farm-repository-interface.md:
-     * Auth only establishes identity, the profile document (with role fixed to "farmer"
-     * server-side) is a separate write.
+     * Auth only establishes identity. The profile (with role fixed to "farmer" server-side) is written by
+     * step 2 of the Verified Farmer flow (verification:saveDetails), which the Fragment opens next.
      */
-    private suspend fun finishRegistration(profile: PendingProfile) {
+    private suspend fun finishRegistration() {
         val uid = ServiceLocator.authRepository.getCurrentUser()?.uid ?: error(GENERIC_ERROR)
-        ServiceLocator.userFarmRepository.createUserProfile(
-            uid = uid,
-            displayName = profile.displayName,
-            barangay = profile.barangay,
-            municipality = profile.municipality,
-            province = profile.province
-        )
-        pendingProfile = null
+        pendingNewAccount = false
         registerFcmTokenBestEffort(uid)
-        _uiState.value = _uiState.value.copy(isLoading = false, completed = true)
+        _uiState.value = _uiState.value.copy(isLoading = false, completed = true, newAccount = true)
     }
 
     /**
@@ -272,6 +258,7 @@ class AuthViewModel : ViewModel() {
     companion object {
         const val MISSING_FIELDS = "__missing_fields__" // Fragment maps this to the localized string
         const val BAD_CODE = "__bad_code__" // Fragment maps this to the localized string
+        const val PASSWORD_MISMATCH = "__password_mismatch__" // Fragment maps this to the localized string
         private const val GENERIC_ERROR = "Something went wrong. Please try again."
         private const val RESEND_SECONDS = 60
         private val CODE_PATTERN = Regex("^\\d{6}$")

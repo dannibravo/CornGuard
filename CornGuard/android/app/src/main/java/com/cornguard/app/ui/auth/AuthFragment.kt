@@ -11,31 +11,24 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.navigation.NavOptions
 import androidx.navigation.fragment.findNavController
 import com.cornguard.app.R
 import com.cornguard.app.databinding.FragmentAuthBinding
-import com.cornguard.app.di.ServiceLocator
-import com.cornguard.app.location.BarangayResolver
-import com.cornguard.app.location.Area
-import com.cornguard.app.permissions.LocationAccessGate
-import com.cornguard.app.ui.common.BarangayPickerBottomSheet
-import com.cornguard.app.ui.common.AreaFields
-import com.cornguard.app.ui.profile.FarmBoundaryFragment
 import kotlinx.coroutines.launch
 
 /**
  * Sign-in/registration, reached only from an online-only screen's "sign in required" prompt
- * (e.g. Community) — never from app launch. See [AuthViewModel] and
- * firebase/repositories/auth-repository-interface.md /
- * user-farm-repository-interface.md for the two-step registration this drives.
+ * (e.g. Community) — never from app launch. See [AuthViewModel].
+ *
+ * Create Account is step 1 of the Verified Farmer flow (email + password). Once the emailed code is
+ * confirmed, a new account continues to step 2, [com.cornguard.app.ui.verification.FarmerDetailsFragment].
  */
 class AuthFragment : Fragment() {
 
     private var _binding: FragmentAuthBinding? = null
     private val binding get() = _binding!!
-    private var areaFields: AreaFields? = null
     private val viewModel: AuthViewModel by viewModels()
-    private val locationGate = LocationAccessGate(this)
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -79,32 +72,6 @@ class AuthFragment : Fragment() {
 
         binding.passwordToggle.setOnClickListener { setPasswordVisible(!passwordVisible) }
 
-        // Optional here (required later, before the first saved scan): walk the farm boundary now. It
-        // is saved on the phone without an owner and goes to this account once it signs in.
-        // Location is asked for here, with an explanation, before the walk screen opens.
-        binding.authRecordFarmButton.setOnClickListener {
-            locationGate.request {
-                if (_binding != null) {
-                    findNavController().navigate(R.id.farmBoundaryFragment, FarmBoundaryFragment.argsForNewAccount())
-                }
-            }
-        }
-
-        // The area is typed freely (any place). Inside Bukidnon the picker (same as Edit Profile) is the
-        // shortcut that fills the official barangay + municipality pair the outbreak map matches on.
-        val area = AreaFields(binding.barangayInput, binding.municipalityInput, binding.provinceInput)
-        areaFields = area
-        binding.authPickAreaButton.setOnClickListener { pickArea() }
-        childFragmentManager.setFragmentResultListener(BarangayPickerBottomSheet.RESULT, viewLifecycleOwner) { _, result ->
-            area.fill(
-                Area(
-                    result.getString(BarangayPickerBottomSheet.KEY_BARANGAY).orEmpty(),
-                    result.getString(BarangayPickerBottomSheet.KEY_MUNICIPALITY).orEmpty(),
-                    BarangayResolver.PROVINCE,
-                )
-            )
-        }
-
         binding.authSkipButton.setOnClickListener {
             if (viewModel.uiState.value.codeSentTo != null) {
                 binding.codeInput.text = null
@@ -129,47 +96,15 @@ class AuthFragment : Fragment() {
                     binding.emailInput.text.toString().trim(),
                     binding.passwordInput.text.toString()
                 )
-                AuthMode.REGISTER -> {
-                    // Only a place from the list, so one place is never spelled two ways. (All blank
-                    // goes through: the ViewModel then asks for the missing fields.)
-                    val listed = areaFields?.listedArea() ?: return@setOnClickListener
-                    viewModel.register(
-                        displayName = binding.displayNameInput.text.toString().trim(),
-                        email = binding.emailInput.text.toString().trim(),
-                        password = binding.passwordInput.text.toString(),
-                        barangay = listed.barangay,
-                        municipality = listed.municipality,
-                        province = listed.province
-                    )
-                }
+                AuthMode.REGISTER -> viewModel.register(
+                    email = binding.emailInput.text.toString().trim(),
+                    password = binding.passwordInput.text.toString(),
+                    confirmPassword = binding.confirmPasswordInput.text.toString()
+                )
             }
         }
 
         observeUiState()
-        observeRecordedFarms()
-    }
-
-    /** "Farm boundary recorded" once one is waiting for the new account. */
-    private fun observeRecordedFarms() {
-        viewLifecycleOwner.lifecycleScope.launch {
-            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                ServiceLocator.farmRepository.observeUnownedCount().collect { count ->
-                    val b = _binding ?: return@collect
-                    b.authFarmStatus.text = if (count > 0) {
-                        resources.getQuantityString(R.plurals.auth_farm_recorded, count, count)
-                    } else {
-                        getString(R.string.auth_farm_optional)
-                    }
-                    b.authRecordFarmButton.setText(if (count > 0) R.string.auth_record_another_farm_action else R.string.auth_record_farm_action)
-                }
-            }
-        }
-    }
-
-    private fun pickArea() {
-        if (childFragmentManager.findFragmentByTag(BarangayPickerBottomSheet.TAG) == null) {
-            BarangayPickerBottomSheet().show(childFragmentManager, BarangayPickerBottomSheet.TAG)
-        }
     }
 
     private var passwordVisible = false
@@ -177,11 +112,12 @@ class AuthFragment : Fragment() {
     /** Shows or hides the typed password (eye button), keeping the cursor where it was. */
     private fun setPasswordVisible(visible: Boolean) {
         passwordVisible = visible
-        val input = binding.passwordInput
-        val cursor = input.selectionEnd
         // Toggle only the dot masking (not the input type) so the font stays the same.
-        input.transformationMethod = if (visible) null else PasswordTransformationMethod.getInstance()
-        input.setSelection(cursor.coerceIn(0, input.length()))
+        for (input in listOf(binding.passwordInput, binding.confirmPasswordInput)) {
+            val cursor = input.selectionEnd
+            input.transformationMethod = if (visible) null else PasswordTransformationMethod.getInstance()
+            input.setSelection(cursor.coerceIn(0, input.length()))
+        }
         binding.passwordToggle.setImageResource(if (visible) R.drawable.ic_visibility_off else R.drawable.ic_visibility)
         binding.passwordToggle.contentDescription =
             getString(if (visible) R.string.auth_hide_password else R.string.auth_show_password)
@@ -219,6 +155,7 @@ class AuthFragment : Fragment() {
             binding.authError.text = when (state.errorMessage) {
                 AuthViewModel.MISSING_FIELDS -> getString(R.string.auth_error_missing_fields)
                 AuthViewModel.BAD_CODE -> getString(R.string.auth_error_bad_code)
+                AuthViewModel.PASSWORD_MISMATCH -> getString(R.string.auth_error_password_mismatch)
                 else -> state.errorMessage
             }
         } else {
@@ -226,7 +163,17 @@ class AuthFragment : Fragment() {
         }
 
         if (state.completed) {
-            findNavController().popBackStack()
+            val nav = findNavController()
+            if (state.newAccount) {
+                // Step 1 done: continue to step 2 (personal and farm information). Back from there goes Home.
+                nav.navigate(
+                    R.id.farmerDetailsFragment,
+                    null,
+                    NavOptions.Builder().setPopUpTo(R.id.authFragment, true).build()
+                )
+            } else {
+                nav.popBackStack()
+            }
         }
     }
 
@@ -245,8 +192,8 @@ class AuthFragment : Fragment() {
         }
         binding.authToggleModeButton.isEnabled = state.resendSeconds == 0 && !state.isLoading
         binding.authSkipButton.setText(R.string.auth_use_other_email)
-        listOf(binding.displayNameInput, binding.barangayInput, binding.municipalityInput, binding.provinceInput, binding.authPickAreaButton, binding.authFarmGroup)
-            .forEach { it.visibility = View.GONE }
+        binding.confirmPasswordInput.visibility = View.GONE
+        binding.authStepsCard.visibility = View.GONE
     }
 
     private fun renderForm(state: AuthUiState) {
@@ -257,30 +204,24 @@ class AuthFragment : Fragment() {
             binding.authSubtitle.setText(R.string.auth_reset_subtitle)
             binding.authSubmitButton.setText(R.string.auth_reset_send_action)
             binding.authToggleModeButton.setText(R.string.auth_back_to_signin)
-            listOf(binding.displayNameInput, binding.barangayInput, binding.municipalityInput, binding.provinceInput, binding.authPickAreaButton, binding.authFarmGroup)
-                .forEach { it.visibility = View.GONE }
+            binding.confirmPasswordInput.visibility = View.GONE
+            binding.authStepsCard.visibility = View.GONE
             return
         }
         binding.authSubtitle.setText(R.string.auth_subtitle)
         val isRegister = state.mode == AuthMode.REGISTER
         binding.authTitle.setText(if (isRegister) R.string.auth_title_register else R.string.auth_title_signin)
-        binding.authSubmitButton.setText(if (isRegister) R.string.auth_register_action else R.string.auth_signin_action)
+        binding.authSubmitButton.setText(if (isRegister) R.string.auth_register_continue_action else R.string.auth_signin_action)
         binding.authToggleModeButton.setText(
             if (isRegister) R.string.auth_toggle_to_signin else R.string.auth_toggle_to_register
         )
-
-        val registerFieldsVisibility = if (isRegister) View.VISIBLE else View.GONE
-        binding.displayNameInput.visibility = registerFieldsVisibility
-        binding.barangayInput.visibility = registerFieldsVisibility
-        binding.municipalityInput.visibility = registerFieldsVisibility
-        binding.provinceInput.visibility = registerFieldsVisibility
-        binding.authPickAreaButton.visibility = registerFieldsVisibility
-        binding.authFarmGroup.visibility = registerFieldsVisibility
+        val registerOnly = if (isRegister) View.VISIBLE else View.GONE
+        binding.confirmPasswordInput.visibility = registerOnly
+        binding.authStepsCard.visibility = registerOnly
     }
 
     override fun onDestroyView() {
         super.onDestroyView()
-        areaFields = null
         _binding = null
     }
 
