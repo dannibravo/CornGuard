@@ -37,6 +37,21 @@ export const verificationStatus = v.union(
   v.literal("verified"),
   v.literal("rejected"),
 );
+// Verified Farmer flow; KEEP IN SYNC with lib/farmerVerification.ts.
+export const tenurialStatus = v.union(v.literal("owner"), v.literal("tenant"), v.literal("lessee"));
+export const farmerVerification = v.union(
+  v.literal("unverified"),
+  v.literal("pending"),
+  v.literal("verified"),
+  v.literal("rejected"),
+);
+export const rejectReason = v.union(
+  v.literal("id_unclear"),
+  v.literal("name_mismatch"),
+  v.literal("id_expired"),
+  v.literal("document_mismatch"),
+  v.literal("other"),
+);
 export const areaField = v.union(
   v.literal("barangay"),
   v.literal("municipality"),
@@ -65,9 +80,51 @@ export default defineSchema({
     // "fresh" from registration until the app's first-sign-in tutorial is finished or skipped.
     // Missing = an account from before the tutorial existed: treated as "done".
     onboardingStatus: v.optional(v.union(v.literal("fresh"), v.literal("done"))),
+    // Verified Farmer flow (verification.ts, lib/farmerVerification.ts). `name` stays the display name,
+    // composed from these parts once they are given.
+    firstName: v.optional(v.string()),
+    middleName: v.optional(v.string()),
+    lastName: v.optional(v.string()),
+    nameExtension: v.optional(v.string()),
+    tenurialStatus: v.optional(tenurialStatus),
+    // Missing = an account from before verification existed (lib/farmerVerification.actsAsVerified).
+    farmerVerification: v.optional(farmerVerification),
+    farmerVerifiedAt: v.optional(v.number()),
   })
     .index("email", ["email"])
     .index("phone", ["phone"]),
+
+  // One row per Verified Farmer application (each resubmission is a new row). The admin approves or
+  // rejects it on the admin website; the decision is final for that row. Photos are deleted
+  // FARMER_VERIFICATION_RULES.fileRetentionDays after the decision; the row itself is kept.
+  farmerApplications: defineTable({
+    userId: v.id("users"),
+    status: v.union(v.literal("pending"), v.literal("approved"), v.literal("rejected")),
+    /** 1 for the first application, 2 for the first resubmission, ... */
+    attempt: v.number(),
+    // What the farmer submitted, as it was then (the profile may change later).
+    firstName: v.string(),
+    middleName: v.optional(v.string()),
+    lastName: v.string(),
+    nameExtension: v.optional(v.string()),
+    barangay: v.string(),
+    municipality: v.string(),
+    province: v.string(),
+    tenurialStatus,
+    idType: v.string(),
+    idFrontId: v.optional(v.id("_storage")),
+    idBackId: v.optional(v.id("_storage")),
+    documentType: v.string(),
+    documentPageIds: v.array(v.id("_storage")),
+    consentAt: v.number(),
+    decidedBy: v.optional(v.id("users")),
+    decidedAt: v.optional(v.number()),
+    rejectReason: v.optional(rejectReason),
+    rejectMessage: v.optional(v.string()),
+    filesDeletedAt: v.optional(v.number()),
+  })
+    .index("by_status", ["status"])
+    .index("by_user", ["userId"]),
 
   farms: defineTable({
     ownerId: v.id("users"),

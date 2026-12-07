@@ -130,6 +130,30 @@
         <item name="android:textColorHint">@color/cg_text_tertiary</item>
     </style>
 
+    <!-- Verified Farmer flow: the label above a field, and its section headings. -->
+    <style name="TextAppearance.CornGuard.FieldLabel" parent="">
+        <item name="android:textSize">14sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:fontFamily">@font/inter</item>
+        <item name="android:textColor">@color/cg_text_primary</item>
+    </style>
+
+    <style name="TextAppearance.CornGuard.FormSection" parent="">
+        <item name="android:textSize">18sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:fontFamily">@font/inter</item>
+        <item name="android:textColor">@color/cg_text_primary</item>
+    </style>
+
+    <!-- A pick-from-list field: looks like an input, opens its list when tapped (no typing). -->
+    <style name="Widget.CornGuard.Input.Dropdown">
+        <item name="android:focusable">false</item>
+        <item name="android:cursorVisible">false</item>
+        <item name="android:inputType">none</item>
+        <item name="android:drawableEnd">@drawable/ic_expand_more</item>
+        <item name="android:drawablePadding">8dp</item>
+    </style>
+
     <!-- Cards -->
     <style name="Widget.CornGuard.Card" parent="Widget.Material3.CardView.Elevated">
         <item name="cardBackgroundColor">@color/cg_surface</item>

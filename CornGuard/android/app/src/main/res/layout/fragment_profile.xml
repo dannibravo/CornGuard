@@ -161,6 +161,27 @@
                                 android:textColor="@color/cg_accent_green"
                                 android:textSize="15sp"
                                 tools:text="renren@example.com" />
+
+                            <!-- Verified Farmer badge (shown once an admin approved the account). -->
+                            <TextView
+                                android:id="@+id/profileVerifiedBadge"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="8dp"
+                                android:background="@drawable/bg_status_chip"
+                                android:backgroundTint="@color/cg_primary"
+                                android:drawablePadding="6dp"
+                                android:gravity="center_vertical"
+                                android:paddingHorizontal="10dp"
+                                android:paddingVertical="4dp"
+                                android:text="@string/status_verified"
+                                android:textColor="@color/cg_on_primary"
+                                android:textSize="13sp"
+                                android:textStyle="bold"
+                                android:visibility="gone"
+                                app:drawableStartCompat="@drawable/ic_verified"
+                                app:drawableTint="@color/cg_on_primary"
+                                tools:visibility="visible" />
                         </LinearLayout>
 
                         <ImageButton
@@ -174,6 +195,68 @@
                             android:scaleType="fitCenter"
                             android:src="@drawable/ic_pencil"
                             app:tint="@color/cg_accent_green" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- Account verification (Verified Farmer flow): status, opens VerificationStatusFragment. -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/profileVerificationCard"
+                    style="@style/Widget.CornGuard.Card"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    app:cardCornerRadius="20dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:minHeight="64dp"
+                        android:orientation="horizontal"
+                        android:paddingHorizontal="20dp"
+                        android:paddingVertical="14dp">
+
+                        <ImageView
+                            android:id="@+id/profileVerificationIcon"
+                            android:layout_width="26dp"
+                            android:layout_height="26dp"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_verified"
+                            app:tint="@color/cg_text_secondary" />
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="14dp"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/status_title"
+                                android:textColor="@color/cg_text_primary"
+                                android:textSize="16sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:id="@+id/profileVerificationStatus"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:textColor="@color/cg_text_secondary"
+                                android:textSize="14sp"
+                                tools:text="Pending verification" />
+                        </LinearLayout>
+
+                        <ImageView
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_chevron_right"
+                            app:tint="@color/cg_text_secondary" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 

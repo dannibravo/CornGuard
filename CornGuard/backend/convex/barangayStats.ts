@@ -3,6 +3,7 @@ import { internal } from "./_generated/api";
 import { MutationCtx, QueryCtx, internalMutation, query } from "./_generated/server";
 import { Doc, Id } from "./_generated/dataModel";
 import { currentUserId } from "./lib/access";
+import { countsTowardOutbreaks } from "./lib/farmerVerification";
 import {
   BaselineSource, OUTBREAK_RULES, WEEK_MS, classifyOutbreak, farmUnit, heatIntensity, mayBorrowBaseline, monitoringStatus,
   neighbourhoodWeeks,
@@ -123,11 +124,12 @@ export const recompute = internalMutation({
     const now = Date.now();
     const windowStart = now - WINDOW_MS;
 
-    // Reports from suspended accounts don't count (admin.setAccountStatus triggers a recompute).
-    const suspended = new Map<Id<"users">, boolean>();
+    // Reports from suspended accounts, and from farmers who aren't verified yet, don't count
+    // (admin.setAccountStatus and verification.decide trigger a recompute).
+    const excluded = new Map<Id<"users">, boolean>();
     const isSuspended = async (userId: Id<"users">) => {
-      if (!suspended.has(userId)) suspended.set(userId, (await ctx.db.get(userId))?.accountStatus === "suspended");
-      return suspended.get(userId)!;
+      if (!excluded.has(userId)) excluded.set(userId, !countsTowardOutbreaks(await ctx.db.get(userId)));
+      return excluded.get(userId)!;
     };
     const history = (b: string, m: string) => areaHistory(ctx, { barangay: b, municipality: m, diseaseCode, windowStart, isSuspended });
 

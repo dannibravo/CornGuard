@@ -1954,3 +1954,28 @@ a:hover { text-decoration: underline; text-underline-offset: 2px; }
   text-decoration: underline;
   cursor: pointer;
 }
+
+/* ---------- Farmer Verification (pages/FarmerVerification*.tsx) ---------- */
+.farmer-verification .review-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); align-items: start; }
+@media (max-width: 1100px) { .farmer-verification .review-grid { grid-template-columns: 1fr; } }
+.verify-facts { display: grid; grid-template-columns: minmax(0, 150px) minmax(0, 1fr); gap: 10px 14px; margin: 0; font-size: 14px; }
+.verify-facts dt { color: var(--text-3); }
+.verify-facts dd { margin: 0; font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
+.verify-map { height: 260px; border-top: 1px solid var(--border); }
+.verify-checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; font-size: 14px; }
+.verify-check { display: flex; gap: 10px; align-items: flex-start; }
+.verify-check svg { flex: none; margin-top: 1px; }
+.verify-check.ok svg { color: var(--success-fg); }
+.verify-check.warn svg { color: var(--warning-fg); }
+.verify-check.bad svg { color: var(--danger-fg); }
+.verify-photos { display: flex; flex-wrap: wrap; gap: 16px; }
+.verify-photo { flex: 1 1 220px; max-width: 360px; margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.verify-photo img { display: block; width: 100%; height: 200px; object-fit: contain; background: var(--surface-sunken); border: 1px solid var(--border); border-radius: 12px; }
+.verify-photo-missing { height: 200px; border: 1.5px dashed var(--border-strong); border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; color: var(--text-3); font-size: 13px; }
+.verify-photo figcaption { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--text-3); }
+.verify-photo figcaption a { font-weight: 600; color: var(--brand-text); }
+.verify-checklist { border: 0; margin: 0 0 4px; padding: 0; display: grid; gap: 10px; }
+.verify-checklist label { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; cursor: pointer; }
+.verify-checklist input { width: 18px; height: 18px; margin: 1px 0 0; flex: none; accent-color: var(--brand); }
+.verify-reject { display: grid; gap: 8px; padding: 16px; border-radius: 12px; background: var(--surface-sunken); }
+.verify-history { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; font-size: 14px; }

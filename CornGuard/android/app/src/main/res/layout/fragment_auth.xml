@@ -41,16 +41,43 @@
             android:textAppearance="@style/TextAppearance.CornGuard.Secondary"
             android:textSize="16sp" />
 
-        <EditText
-            android:id="@+id/displayNameInput"
-            style="@style/Widget.CornGuard.Input"
+        <!-- Create Account only: the path to becoming a Verified Farmer (this screen is step 1). -->
+        <LinearLayout
+            android:id="@+id/authStepsCard"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="28dp"
-            android:hint="@string/auth_display_name_hint"
-            android:importantForAutofill="no"
-            android:inputType="textPersonName|textCapWords"
-            android:visibility="gone" />
+            android:layout_marginTop="20dp"
+            android:background="@drawable/bg_verify_box"
+            android:orientation="vertical"
+            android:padding="16dp"
+            android:visibility="gone">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/verify_how_title"
+                android:textColor="@color/cg_text_primary"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:lineSpacingMultiplier="1.35"
+                android:text="@string/verify_how_steps"
+                android:textColor="@color/cg_text_secondary"
+                android:textSize="14sp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="@string/verify_step1_label"
+                android:textColor="@color/cg_text_primary"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+        </LinearLayout>
 
         <EditText
             android:id="@+id/emailInput"
@@ -117,6 +144,18 @@
                 app:tint="@color/cg_text_secondary" />
         </FrameLayout>
 
+        <!-- Create Account only: type the password again (must match). -->
+        <EditText
+            android:id="@+id/confirmPasswordInput"
+            style="@style/Widget.CornGuard.Input"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:autofillHints="password"
+            android:hint="@string/auth_confirm_password_hint"
+            android:inputType="textPassword"
+            android:visibility="gone" />
+
         <!-- Sign In only: starts the reset flow (email → emailed code + new password). -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/authForgotPasswordButton"
@@ -125,85 +164,6 @@
             android:layout_height="wrap_content"
             android:layout_gravity="end"
             android:text="@string/auth_forgot_password_action" />
-
-        <AutoCompleteTextView
-            android:id="@+id/barangayInput"
-            android:completionThreshold="2"
-            android:dropDownHeight="wrap_content"
-            style="@style/Widget.CornGuard.Input"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            android:hint="@string/auth_barangay_hint"
-            android:importantForAutofill="no"
-            android:inputType="textCapWords"
-            android:maxLength="80"
-            android:visibility="gone" />
-
-        <AutoCompleteTextView
-            android:id="@+id/municipalityInput"
-            android:completionThreshold="2"
-            android:dropDownHeight="wrap_content"
-            style="@style/Widget.CornGuard.Input"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            android:hint="@string/auth_municipality_hint"
-            android:importantForAutofill="no"
-            android:inputType="textCapWords"
-            android:maxLength="80"
-            android:visibility="gone" />
-
-        <AutoCompleteTextView
-            android:id="@+id/provinceInput"
-            android:completionThreshold="2"
-            android:dropDownHeight="wrap_content"
-            style="@style/Widget.CornGuard.Input"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            android:hint="@string/auth_province_hint"
-            android:importantForAutofill="no"
-            android:inputType="textCapWords"
-            android:maxLength="80"
-            android:visibility="gone" />
-
-        <!-- Create Account only: fills the three fields with an official Bukidnon barangay. -->
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/authPickAreaButton"
-            style="@style/Widget.CornGuard.Button.Text"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:minHeight="48dp"
-            android:text="@string/edit_profile_pick_area"
-            android:visibility="gone" />
-
-        <!-- Optional on Create Account: walk the farm boundary now (offline OK), or later before scanning. -->
-        <LinearLayout
-            android:id="@+id/authFarmGroup"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="18dp"
-            android:orientation="vertical"
-            android:visibility="gone">
-
-            <TextView
-                android:id="@+id/authFarmStatus"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/auth_farm_optional"
-                android:textColor="@color/cg_text_secondary"
-                android:textSize="14sp" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/authRecordFarmButton"
-                style="@style/Widget.CornGuard.Button.Secondary"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:text="@string/auth_record_farm_action"
-                app:icon="@drawable/ic_location" />
-        </LinearLayout>
 
         <TextView
             android:id="@+id/authError"

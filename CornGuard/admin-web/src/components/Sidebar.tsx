@@ -18,6 +18,8 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
   const stats = useQuery(api.admin.stats);
   // Stage 4: farms waiting for an overlap review.
   const farmReviews = useQuery(api.farmOverlaps.pendingFarmReviewCount);
+  // Verified Farmer applications waiting for a decision.
+  const verifications = useQuery(api.verification.pendingCount);
   const toReview = stats ? stats.scansUnverified + stats.reportsOpen : undefined;
 
   const groups: { label: string; items: NavItem[] }[] = [
@@ -29,6 +31,7 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
       { path: '/outbreaks', label: 'Outbreaks', icon: 'alert', count: stats?.outbreaksPending },
       { path: '/moderation', label: 'Review', icon: 'shield', count: toReview },
       { path: '/farm-overlaps', label: 'Farm reviews', icon: 'map', count: farmReviews },
+      { path: '/verification', label: 'Farmer Verification', icon: 'checkCircle', count: verifications },
     ] },
     { label: 'Content', items: [
       { path: '/guides', label: 'Treatment Guides', icon: 'book' },

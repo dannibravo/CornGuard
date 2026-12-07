@@ -47,6 +47,10 @@ async function deleteUser(ctx: MutationCtx, userId: Id<"users">) {
   for (const f of await ctx.db.query("farms").withIndex("by_owner", (q) => q.eq("ownerId", userId)).collect()) await ctx.db.delete(f._id);
   for (const t of await ctx.db.query("deviceTokens").withIndex("by_user", (q) => q.eq("userId", userId)).collect()) await ctx.db.delete(t._id);
   for (const n of await ctx.db.query("notifications").withIndex("by_recipient", (q) => q.eq("recipientUserId", userId)).collect()) await ctx.db.delete(n._id);
+  for (const a of await ctx.db.query("farmerApplications").withIndex("by_user", (q) => q.eq("userId", userId)).collect()) {
+    for (const id of [a.idFrontId, a.idBackId, ...a.documentPageIds]) await removeFile(id);
+    await ctx.db.delete(a._id);
+  }
   // Convex Auth rows
   for (const s of await ctx.db.query("authSessions").withIndex("userId", (q) => q.eq("userId", userId)).collect()) {
     for (const t of await ctx.db.query("authRefreshTokens").withIndex("sessionId", (q) => q.eq("sessionId", s._id)).collect()) await ctx.db.delete(t._id);

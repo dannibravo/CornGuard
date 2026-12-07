@@ -33,6 +33,11 @@
     <color name="cg_primary_disabled">#3E4C36</color>
     <color name="cg_on_primary">#10210C</color>
     <color name="cg_danger">#F08C74</color>
+    <color name="cg_danger_soft">#3A211C</color>
+    <color name="cg_success">#9CCB82</color>
+    <color name="cg_success_soft">#22301D</color>
+    <color name="cg_review">#8FA9C4</color>
+    <color name="cg_review_soft">#1E2833</color>
     <color name="cg_on_danger">#2A0E06</color>
     <color name="cg_warning">#E9B54A</color>
 

@@ -3,4 +3,7 @@
     <!-- Camera capture writes a temp JPEG here before ScanFragment decodes and discards it (the
          decoded Bitmap, not this file, is what gets classified and permanently saved). -->
     <cache-path name="scan_capture" path="scan_capture/" />
+    <!-- Verified Farmer flow: camera photos of the valid ID and farming document, before they are shrunk
+         and uploaded (PhotoShrinker). Deleted when the application is sent or the screen is left. -->
+    <cache-path name="verification_capture" path="verification_capture/" />
 </paths>

@@ -11,6 +11,7 @@ import { aggregateWeekly, weekStarts, type WeeklyInput } from "./lib/weeklyRepor
 import { recentDiseaseReports, stageOf } from "./diagnosisRecords";
 import { requireAdmin } from "./lib/access";
 import { isDataPoorCluster } from "./lib/outbreakRules";
+import { countsTowardOutbreaks } from "./lib/farmerVerification";
 import { resolveOpenReports } from "./reports";
 import { moderationStatus, outbreakStatus, reportTargetType, verificationStatus } from "./schema";
 
@@ -110,7 +111,8 @@ export const weeklyReports = query({
       .order("desc")) {
       if (r._creationTime < from - SKEW_MS || ++scanned > WEEKLY_MAX_SCAN) break;
       if (r.diseaseCode === HEALTHY || r.capturedAt < from) continue;
-      if (!suspended.has(r.userId)) suspended.set(r.userId, (await ctx.db.get(r.userId))?.accountStatus === "suspended");
+      // Same set the outbreak engine counts: not suspended, and a Verified Farmer (lib/farmerVerification.ts).
+      if (!suspended.has(r.userId)) suspended.set(r.userId, !countsTowardOutbreaks(await ctx.db.get(r.userId)));
       if (suspended.get(r.userId)) continue;
       records.push({
         userId: r.userId, farmId: r.farmId ?? null, diseaseCode: r.diseaseCode, barangay: r.barangay, municipality: r.municipality, capturedAt: r.capturedAt,

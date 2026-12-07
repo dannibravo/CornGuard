@@ -8,6 +8,7 @@ import { areaField } from "./schema";
 import { publicLocation, publicReporterName } from "./lib/mapPrivacy";
 import { logVerification } from "./lib/verificationLog";
 import { autoVerifies } from "./lib/scanReview";
+import { countsTowardOutbreaks } from "./lib/farmerVerification";
 
 /** Cap for server-side aggregation — capstone scale, same bound the Firestore version used. */
 const MAX_SCAN = 1000;
@@ -174,22 +175,22 @@ export const isBaselineSeed = (r: Pick<Doc<"diagnosisRecords">, "localId">) => r
 
 /**
  * Verified disease reports from the last RECENT_MS (28 days) — what the map and "Reports near you"
- * show. Never Healthy scans, never scans from suspended accounts (they don't count toward severity
- * either), never seeded baseline history.
+ * show. Never Healthy scans, never scans from suspended accounts or from farmers who aren't verified yet
+ * (they don't count toward severity either, lib/farmerVerification.ts), never seeded baseline history.
  */
 export async function recentDiseaseReports(ctx: QueryCtx, diseaseCode: string | undefined) {
   const since = Date.now() - RECENT_MS;
   const records = (await verifiedRecords(ctx, diseaseCode))
     .filter((r) => r.capturedAt >= since && r.diseaseCode !== HEALTHY && !isBaselineSeed(r));
-  const suspended = new Map<string, boolean>();
+  const counted = new Map<string, boolean>();
   const out: Doc<"diagnosisRecords">[] = [];
   for (const r of records) {
-    let isSuspended = suspended.get(r.userId);
-    if (isSuspended === undefined) {
-      isSuspended = (await ctx.db.get(r.userId))?.accountStatus === "suspended";
-      suspended.set(r.userId, isSuspended);
+    let counts = counted.get(r.userId);
+    if (counts === undefined) {
+      counts = countsTowardOutbreaks(await ctx.db.get(r.userId));
+      counted.set(r.userId, counts);
     }
-    if (!isSuspended) out.push(r);
+    if (counts) out.push(r);
   }
   return out;
 }

@@ -16,15 +16,20 @@ const PAGE_META: Record<string, { title: string; subtitle: string }> = {
   '/users': { title: 'User Management', subtitle: 'Farmer and admin accounts' },
   '/map': { title: 'Outbreak Map', subtitle: 'Verified reports and outbreak levels across Bukidnon' },
   '/guides': { title: 'Treatment Guides', subtitle: 'The guidance farmers see after a scan' },
+  '/verification': { title: 'Farmer Verification', subtitle: 'Check IDs and farming documents before approving farmers' },
 };
 const GUIDE_EDITOR_META = { title: 'Edit Treatment Guide', subtitle: "Changes reach farmers' apps as soon as you save" };
+const VERIFICATION_REVIEW_META = { title: 'Review Application', subtitle: 'Approve or reject a Verified Farmer application' };
 
 export function Layout() {
   const { pathname } = useLocation();
   const [navOpen, setNavOpen] = useState(false);
   // Same subscription as the Sidebar's badge; Convex shares it.
   const stats = useQuery(api.admin.stats);
-  const meta = PAGE_META[pathname] ?? (pathname.startsWith('/guides/') ? GUIDE_EDITOR_META : { title: 'Admin', subtitle: '' });
+  const meta = PAGE_META[pathname]
+    ?? (pathname.startsWith('/guides/') ? GUIDE_EDITOR_META
+      : pathname.startsWith('/verification/') ? VERIFICATION_REVIEW_META
+      : { title: 'Admin', subtitle: '' });
   const toReview = stats ? (stats.scansUnverified ?? 0) + (stats.reportsOpen ?? 0) : 0;
 
   useEffect(() => { setNavOpen(false); }, [pathname]);

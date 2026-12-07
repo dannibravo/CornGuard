@@ -95,6 +95,9 @@ class NotificationsFragment : Fragment() {
         when {
             item.type == AppNotification.TYPE_OUTBREAK_ALERT ||
                 item.type == AppNotification.TYPE_DISEASE_AWARENESS -> nav.navigate(R.id.mapFragment)
+            // The admin approved or rejected the Verified Farmer application.
+            item.type == AppNotification.TYPE_FARMER_VERIFIED ||
+                item.type == AppNotification.TYPE_FARMER_REJECTED -> nav.navigate(R.id.verificationStatusFragment)
             item.relatedPostId != null ->
                 nav.navigate(R.id.communityFragment, bundleOf(CommunityFragment.ARG_OPEN_POST_ID to item.relatedPostId))
         }
