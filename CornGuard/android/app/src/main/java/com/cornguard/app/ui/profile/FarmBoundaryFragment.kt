@@ -70,6 +70,9 @@ class FarmBoundaryFragment : Fragment() {
     // explains that before the system prompt and leads to Settings if it was turned off for good.
     private val locationGate = LocationAccessGate(this)
 
+    /** Location was already asked for when this screen first opened; kept while the screen is on the back stack. */
+    private var askedLocationOnOpen = false
+
     /** The farmer chose "Walk with GPS": the walk instructions, GPS status and Start button are shown. */
     private var walkChosen = false
 
@@ -137,10 +140,15 @@ class FarmBoundaryFragment : Fragment() {
         }
         setUpWebView()
 
+        // A farm was just saved on "Enter coordinates" (or "Draw polygon"): this screen is closing, ask nothing.
+        val farmJustRecorded = findNavController().currentBackStackEntry?.savedStateHandle
+            ?.get<Boolean>(RESULT_FARM_RECORDED) == true
         if (hasLocationAccess()) {
             viewModel.preview()
-        } else if (savedInstanceState == null) {
-            // Opened from Profile without location yet: ask right away, not only at Start.
+        } else if (savedInstanceState == null && !askedLocationOnOpen && !farmJustRecorded) {
+            // Opened from Profile without location yet: ask right away, not only at Start. Only on the first
+            // open: coming back from "Enter coordinates" rebuilds this view, also with no saved state.
+            askedLocationOnOpen = true
             locationGate.request { viewModel.preview() }
         }
         viewLifecycleOwner.lifecycleScope.launch {
