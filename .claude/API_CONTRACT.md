@@ -71,15 +71,15 @@ the tables are in `backend/convex/schema.ts`.
 
 | Function | Kind | Access | Purpose |
 |---|---|---|---|
-| `posts:create` | mutation | active user | New post (disease tag, optional photo, optional linked scan) |
+| `posts:create` | mutation | active user (any farmer, D-14) | New post (optional disease tag, optional photo, optional linked scan). No tag = a general post (tip or question) |
 | `posts:feed` | query | signed in | Feed |
 | `posts:get` | query | signed in | One post |
 | `posts:updateContent` | mutation | active user | Edit own post |
 | `posts:remove` | mutation | owner or admin | Delete a post |
-| `posts:addComment` | mutation | active user | Comment; notifies the post's author |
+| `posts:addComment` | mutation | active user (any farmer, D-14) | Comment; notifies the post's author |
 | `posts:comments` | query | signed in | A post's comments |
 | `posts:toggleUpvote` | mutation | active user | One upvote per user per post |
-| `posts:nearbyReports` | query | signed in | Reports near the user |
+| `posts:nearbyReports` | query | signed in | Reports near the user: posts with a disease tag only (general posts are left out, D-14) |
 | `reports:create` | mutation | active user | Flag a post or comment for admin review (hides it only for the reporter) |
 | `storage:generateUploadUrl` | mutation | active user | Upload URL for a photo |
 

@@ -650,7 +650,7 @@
     <!-- Account verification (steps 4, 6, 7) -->
     <string name="status_title">Account verification</string>
     <string name="status_unverified">Not verified yet</string>
-    <string name="status_unverified_intro">Verify your account to share scans that count toward outbreak levels and to post in the community. Scanning and treatment guides work without it.</string>
+    <string name="status_unverified_intro">Verify your account so the scans you share count toward outbreak levels. Scanning, treatment guides and the community work without it.</string>
     <string name="status_unverified_intro_legacy">Your account was made before verification started, so it keeps working as before for now. Verify it so it stays counted when verification becomes required.</string>
     <string name="status_how_details">Enter your personal and farm information</string>
     <string name="status_how_documents">Add a photo of a valid ID and a farming document</string>
@@ -687,14 +687,13 @@
     <string name="status_fix_document">Farming document</string>
     <string name="status_fix_needed">Needs fixing</string>
     <string name="status_fix_ok">OK</string>
-    <string name="status_rejected_note">Your account still works for scanning, treatment guides and the outbreak map while you fix this.</string>
+    <string name="status_rejected_note">Your account still works for scanning, treatment guides, the community and the outbreak map while you fix this.</string>
     <string name="status_fix_action">Fix and send again</string>
     <string name="status_home_action">Go to Home</string>
     <string name="status_verified_intro_dated">Your account is verified. A CornGuard admin checked your ID and farming document on %1$s.</string>
     <string name="status_verified_intro">Your account is verified. A CornGuard admin checked your ID and farming document.</string>
     <string name="status_unlocked_title">What you can do now</string>
     <string name="status_unlocked_counts">Your shared scans count toward outbreak levels in your area, including the ones you shared while waiting.</string>
-    <string name="status_unlocked_community">Post and comment in the community.</string>
     <string name="status_unlocked_badge">Your profile shows the Verified Farmer badge.</string>
     <string name="status_verified_note">Changing your name or tenurial status sends your account back to an admin to check again.</string>
     <string name="status_sent_name">Name: %1$s</string>

@@ -4,11 +4,13 @@ import { test } from "node:test";
 import {
   DOCUMENTS_BY_TENURE,
   actsAsVerified,
+  canPostInCommunity,
   composeDisplayName,
   countsTowardOutbreaks,
   documentFitsTenure,
   effectiveVerification,
   fixItemsFor,
+  isGeneralPost,
   nameKey,
   nameProblem,
 } from "../convex/lib/farmerVerification.ts";
@@ -60,4 +62,21 @@ test("rejection reasons say what to fix", () => {
   assert.deepEqual(fixItemsFor("document_mismatch"), ["document"]);
   assert.deepEqual(fixItemsFor("other"), []);
   assert.deepEqual(fixItemsFor(undefined), []);
+});
+
+test("any active farmer can post in the community while verification is not required (D-14)", () => {
+  for (const s of ["unverified", "pending", "rejected", "verified"] as const) {
+    assert.equal(canPostInCommunity({ farmerVerification: s }), true, s);
+  }
+  assert.equal(canPostInCommunity({}), true);
+  const strict = { legacyAccountsCount: true, communityRequiresVerification: true };
+  for (const s of ["unverified", "pending", "rejected"] as const) assert.equal(canPostInCommunity({ farmerVerification: s }, strict), false, s);
+  assert.equal(canPostInCommunity({ farmerVerification: "verified" }, strict), true);
+  assert.equal(canPostInCommunity({ role: "admin", farmerVerification: "unverified" }, strict), true);
+});
+
+test("a post with no disease tag is a general post, not a disease report", () => {
+  assert.equal(isGeneralPost({ diseaseTag: "" }), true);
+  assert.equal(isGeneralPost({ diseaseTag: "  " }), true);
+  assert.equal(isGeneralPost({ diseaseTag: "common_rust" }), false);
 });
