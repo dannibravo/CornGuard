@@ -71,7 +71,7 @@ import kotlinx.coroutines.withContext
  * shutter button: once the checks pass on a few checks in a row ([AutoCapture]), the photo is taken
  * by itself. The corn gate checks both the whole view and the box (a close-up alone lets other
  * plants' leaves through, see [checkAll]). Only the box is classified and saved, because soil, sky and hands
- * in the frame make the model call healthy leaves diseased (ML_V5_FIELD_RETRAINING.md §9). The box is
+ * in the frame make the model call healthy leaves diseased (docs/ML_V5_FIELD_RETRAINING.md §9). The box is
  * fixed on purpose: the models classify an image, they can't find leaves, and a close-up of one leaf
  * is what they were trained on.
  *

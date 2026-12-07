@@ -4,7 +4,7 @@ package com.cornguard.app.model
  * Plain-language confidence for the result screen ("87% sure · High confidence"). Display only:
  * it never changes the detected class.
  *
- * Two cut-offs with different jobs (SCAN_REVIEW_THRESHOLD.md):
+ * Two cut-offs with different jobs (docs/SCAN_REVIEW_THRESHOLD.md):
  * - [RETAKE_BELOW] (60%): [LOW] — the result sheet says it isn't sure and offers a retake.
  * - [AUTO_VERIFY_AT] (80%): a shared scan below it waits for an admin before it counts on the map,
  *   so [MEDIUM] and [LOW] both say so. KEEP IN SYNC with AUTO_VERIFY_CONFIDENCE in

@@ -37,7 +37,7 @@
     <string name="scan_title">Scan Corn Leaf</string>
     <string name="scan_ready_title">Ready to scan</string>
     <string name="scan_ready_subtitle">Take a close photo of one leaf with the camera</string>
-    <!-- Frame-the-leaf step: only the boxed part is analysed (ML_V5_FIELD_RETRAINING.md §9). -->
+    <!-- Frame-the-leaf step: only the boxed part is analysed (docs/ML_V5_FIELD_RETRAINING.md §9). -->
     <string name="scan_frame_title">Frame the leaf</string>
     <string name="scan_frame_hint">Move the box onto one leaf. Drag a corner or pinch to resize it.
         Keep soil, sky and hands out of the box.</string>

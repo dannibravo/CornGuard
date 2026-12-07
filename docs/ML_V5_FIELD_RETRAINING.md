@@ -335,7 +335,7 @@ only after v5 is judged the best candidate by the checks above.
 
 | Path | In git? | What it is |
 |---|---|---|
-| `ML_V5_FIELD_RETRAINING.md` | to commit | This document |
+| `docs/ML_V5_FIELD_RETRAINING.md` | to commit | This document |
 | `ml/v5_field/build_manifest_v5.py` | to commit | Data collection, hashing, Dataset 3 screen, de-dup, split |
 | `ml/v5_field/train_v5.py` | to commit | Training, evaluation, TFLite export, app assets |
 | `ml/v5_field/export_v5.py` | to commit | TFLite export via SavedModel (works around the converter crash), parity check, app assets |
