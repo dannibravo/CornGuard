@@ -154,8 +154,8 @@ Received in Bisaya and recorded here in English by the developer team on 2026-12
 | 1 | Show the outbreak map farm by farm | Built: walked farms are filled by their verified reports; the level stays per barangay (D-15) |
 | 2 | Alert only the farms near an outbreak | Built: 2 km / 5 km from the reports, after admin confirmation (D-16); distances need expert approval |
 | 3 | Tapping an alert shows where the outbreak is | Built: zooms to the reports and shows the latest photo (D-17); widens the privacy rule, instructor approval pending |
-| 4 | Simplify "Add a farm to share" | Text simplified on the scan result |
-| 5 | Detect whether the photo is a corn leaf | Corn gate model in the app; field test still needed |
+| 4 | Simplify "Add a farm to share" | Text simplified on the scan result, the "record your farm first" message and the farm privacy note |
+| 5 | Detect whether the photo is a corn leaf | Corn gate model in the app; "Take photo anyway" when it misses a real leaf, result marked not sure and never shared (D-18); field test still needed |
 | 6 | Cover all disease classes | Open: model classes are fixed by the dataset (D-05); needs the team's answer |
 | 7 | Explain the baseline | `docs/OUTBREAK_DETECTION_METHOD.md` §2.3 |
 | 8 | 60% is AI confidence, not the outbreak threshold | `docs/OUTBREAK_DETECTION_METHOD.md` §2.2 |

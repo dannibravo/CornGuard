@@ -22,6 +22,9 @@ import kotlin.math.abs
  * @property requireCornToCapture the photo needs the corn check to pass (false = only advise).
  * @property autoCaptureReadyChecks the photo is taken by itself after this many live checks in a
  *   row are ready ([AutoCapture]); at [analysesPerSecond] = 3, 3 checks ≈ one second held steady.
+ * @property manualCaptureAfterChecks after this many live checks in a row that don't find a corn
+ *   leaf, the "Take photo anyway" button appears ([ManualCaptureOffer], D-18); at
+ *   [analysesPerSecond] = 3, 15 checks ≈ five seconds.
  */
 data class CaptureConfig(
     val analysesPerSecond: Int,
@@ -39,6 +42,7 @@ data class CaptureConfig(
     val cellGlareFraction: Double,
     val requireCornToCapture: Boolean,
     val autoCaptureReadyChecks: Int,
+    val manualCaptureAfterChecks: Int,
 ) {
     init {
         require(analysesPerSecond in 1..10) { "analyses_per_second must be 1–10" }
@@ -47,6 +51,7 @@ data class CaptureConfig(
         require(grid in 1..8) { "grid must be 1–8" }
         require(sampleSize >= grid * 4) { "sample_size too small for the grid" }
         require(autoCaptureReadyChecks in 1..30) { "auto_capture_ready_checks must be 1–30" }
+        require(manualCaptureAfterChecks in 1..300) { "manual_capture_after_checks must be 1–300" }
     }
 }
 
@@ -225,5 +230,31 @@ class AutoCapture(private val readyChecksNeeded: Int) {
     fun reset() {
         readyInARow = 0
         fired = false
+    }
+}
+
+/**
+ * When to offer "Take photo anyway" (D-18, panel revision B1-8). The corn gate sometimes misses a
+ * real corn leaf, and the camera then shows "Looking for a corn leaf…" forever. After
+ * [checksNeeded] live checks in a row that find no corn leaf, [onCheck] returns true and keeps
+ * returning true until [reset], so the button doesn't flicker when a later check finds corn.
+ * Automatic capture stays corn-only ([AutoCapture]); this only offers a manual photo, whose result
+ * is marked "not sure this is a corn leaf" and can't be shared if the gate still rejects it.
+ */
+class ManualCaptureOffer(private val checksNeeded: Int) {
+    private var notCornInARow = 0
+    private var offered = false
+
+    /** Feeds one live check; true = show the button. */
+    fun onCheck(decision: CaptureDecision.Decision): Boolean {
+        if (offered) return true
+        notCornInARow = if (decision.cornDetected) 0 else notCornInARow + 1
+        if (notCornInARow >= checksNeeded) offered = true
+        return offered
+    }
+
+    fun reset() {
+        notCornInARow = 0
+        offered = false
     }
 }

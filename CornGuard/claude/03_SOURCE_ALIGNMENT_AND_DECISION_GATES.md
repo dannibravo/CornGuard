@@ -497,6 +497,54 @@ admin review.
 
 ---
 
+## D-18: "Take Photo Anyway" When the Corn Gate Misses a Real Corn Leaf (Panel Revision B1-8)
+
+### Status
+**Decided by Fabio Joseph Tugonon (2026-12-08).** Adviser approval pending. The wait before the
+button appears is a development value.
+
+### Source gap
+The panel reported that real corn leaves are sometimes not detected. Since 2026-12-05 the in-app
+camera requires the corn gate (`cornguard_corn_gate_v1`, threshold 0.5) to accept both the whole
+camera view and the leaf box (`CornGate.checkAll`). In the simulation recorded in
+`09_ML_MODEL_CONTRACT.md` that accepts 68–82 of 101 corn leaves. A rejected photo was deleted with
+no message, so the farmer only saw "Looking for a corn leaf…". A lower threshold could not be
+measured: the 121 test photos and a TFLite runtime were not available, and choosing one without
+data would be a guess.
+
+### Decision (Decision Log Template)
+- **Decision ID:** D-18
+- **Date:** 2026-12-08
+- **Decision:**
+  1. The gate, its threshold and the two-view check are unchanged. Automatic capture still fires
+     only on a corn leaf.
+  2. After `manual_capture_after_checks` live checks in a row with no corn leaf (15, about 5
+     seconds at 3 checks a second, `assets/capture_config.json`), the camera shows "Take photo
+     anyway". It stays until the camera closes.
+  3. A photo taken with it is checked by the gate again. If the gate accepts it, it is a normal
+     scan. If not, the disease model still runs and the scan is saved with
+     `diagnosis_records.cornUnsure = 1`.
+  4. Such a scan shows "Not sure this is a corn leaf" with a retake button, and has no share or
+     upload button. The share queue skips it too. It never reaches the server, so outbreak counts,
+     the map and alerts are unaffected.
+  5. The fallback (the phone's camera app) is unchanged: it still rejects with a message.
+- **Approved by:** Fabio Joseph Tugonon (developer), 2026-12-08. Adviser approval pending.
+- **Reason:** The farmer is never stuck on a real leaf, while a doubtful photo can't become a
+  community report (a community report is not a confirmed outbreak, and an unsure one must not
+  feed it).
+- **Files/contracts affected:** `assets/capture_config.json`; `ui/scan/LeafQuality.kt`
+  (`CaptureConfig.manualCaptureAfterChecks`, `ManualCaptureOffer`), `LeafCameraController.kt`,
+  `ScanFragment.kt`, `ui/result/ResultBottomSheet.kt`, `data/sync/ShareQueue.kt`,
+  `DiagnosisRecordEntity.kt`, `AppDatabase.kt`; `fragment_scan.xml`, `strings.xml`;
+  `09_ML_MODEL_CONTRACT.md`.
+- **Migration or refactor required:** Room v6 → v7 adds `cornUnsure INTEGER NOT NULL DEFAULT 0`.
+  Existing scans read as sure. No backend change.
+- **Still open:** measure the gate on photos taken through the in-app camera in the field (panel
+  B1-8 asks for field leaves, whole-leaf images and the live camera), and record how often "Take
+  photo anyway" is needed.
+
+---
+
 ## Decision Log Template
 
 Record every resolved item using:

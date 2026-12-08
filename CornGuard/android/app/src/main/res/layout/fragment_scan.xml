@@ -243,6 +243,35 @@
                 android:text="@string/scan_camera_grid_legend"
                 android:textColor="#E6FFFFFF"
                 android:textSize="15sp" />
+
+            <!-- D-18: after a few seconds without finding a corn leaf (ManualCaptureOffer). -->
+            <TextView
+                android:id="@+id/scanCameraManualNote"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/bg_input"
+                android:backgroundTint="#CC000000"
+                android:gravity="center"
+                android:paddingHorizontal="12dp"
+                android:paddingVertical="6dp"
+                android:text="@string/scan_camera_manual_note"
+                android:textColor="#FFFFFF"
+                android:textSize="15sp"
+                android:visibility="gone"
+                tools:visibility="visible" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/scanCameraManualButton"
+                style="@style/Widget.CornGuard.Button.Primary"
+                android:layout_width="264dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/scan_camera_manual"
+                android:visibility="gone"
+                app:cornerRadius="10dp"
+                app:icon="@drawable/ic_camera"
+                tools:visibility="visible" />
         </LinearLayout>
     </FrameLayout>
 

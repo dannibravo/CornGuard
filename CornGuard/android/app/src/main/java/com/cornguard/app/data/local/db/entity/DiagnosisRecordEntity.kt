@@ -67,7 +67,15 @@ data class DiagnosisRecordEntity(
      * from their farm (the server enforces this too).
      */
     @ColumnInfo(defaultValue = "0")
-    val outsideFarm: Boolean = false
+    val outsideFarm: Boolean = false,
+
+    /**
+     * Taken with "Take photo anyway" and the corn gate still found no corn leaf in it (D-18). The
+     * disease model ran, but the result is marked "not sure this is a corn leaf" and can never be
+     * shared or uploaded: it stays on this phone only.
+     */
+    @ColumnInfo(defaultValue = "0")
+    val cornUnsure: Boolean = false
 ) {
     /** Waiting in the offline share queue. */
     val isShareQueued: Boolean get() = shareQueuedAt != null && !sharedToCloud

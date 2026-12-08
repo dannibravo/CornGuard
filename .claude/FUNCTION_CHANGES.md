@@ -26,6 +26,44 @@ Newest entry first.
 
 ---
 
+## [2026-12-08] - "Take photo anyway" when the corn gate misses a real leaf; plainer farm-sharing text (D-18)
+
+Android, docs. Room schema v6 → v7: `diagnosis_records.cornUnsure` (INTEGER NOT NULL DEFAULT 0).
+`capture_config.json` adds `manual_capture_after_checks` (15, development value). No backend or
+model change.
+
+**Why:** the panel's revision list, B1-8 (real corn leaves are sometimes not detected) and B1-5
+(make "Add a farm to share" easy to understand). Decision D-18 by Fabio Joseph Tugonon, 2026-12-08.
+
+### 1. File: `CornGuard/android/app/src/main/java/com/cornguard/app/ui/scan/LeafQuality.kt`
+* `CaptureConfig.manualCaptureAfterChecks`: new required value (1–300).
+* `ManualCaptureOffer` (new): true after N live checks in a row with no corn leaf; stays true until `reset`.
+
+### 2. File: `CornGuard/android/app/src/main/java/com/cornguard/app/ui/scan/ScanFragment.kt`
+* `renderCameraStatus` / `showManualCapture`: show the note and the "Take photo anyway" button.
+* `takeLivePhoto(manual)` / `onLivePhoto(..., manual)`: a manual photo the gate rejects is kept and analysed with `cornUnsure = true`; an automatic one is still dropped.
+* `analyze` / `onDetectionSuccess`: pass `cornUnsure` to the saved record and to the guest preview.
+
+### 3. File: `CornGuard/android/app/src/main/java/com/cornguard/app/ui/result/ResultBottomSheet.kt`
+* `bind`: "Not sure this is a corn leaf" notice and retake button for a `cornUnsure` scan.
+* `renderShareState`, `renderFarmChoice`, `needsFarm`, `shareToCommunity`: no share or upload for a `cornUnsure` scan.
+* `newPreview(..., cornUnsure)`: guest result shows the same notice.
+
+### 4. Files: `DiagnosisRecordEntity.kt`, `AppDatabase.kt`, `schemas/.../7.json`, `ShareQueue.kt`, `LeafCameraController.kt`
+* `cornUnsure` column; `MIGRATION_6_7`; `ShareQueue.drainWhileOnline` skips `cornUnsure` scans; `CaptureConfigLoader` reads `manual_capture_after_checks`.
+
+### 5. Files: `fragment_scan.xml`, `strings.xml`, `capture_config.json`
+* `scanCameraManualNote`, `scanCameraManualButton`; new strings `scan_camera_manual*`, `result_corn_unsure_*`, `result_saved_corn_unsure`.
+* B1-5: shorter `scan_need_farm_message`, `result_farm_hint`, `result_share_location_farm`, `result_share_location_phone`, `farm_privacy_note` (same facts, plainer words).
+
+### 6. Tests and docs
+* `ManualCaptureOfferTest` (new, 4 tests); `LeafQualityTest` config updated. `testDebugUnitTest`: 195 tests, 0 failures.
+* D-18 in `CornGuard/claude/03_SOURCE_ALIGNMENT_AND_DECISION_GATES.md`; note in `09_ML_MODEL_CONTRACT.md`; rows 4 and 5 in `.claude/Initial Documentations.md`.
+
+**Unchanged:** the corn gate model, its 0.5 threshold and the two-view check; automatic capture (corn only); the camera-app fallback; the backend.
+
+---
+
 ## [2026-12-08] - Panel revisions: farm-coloured map, alerts by distance, alert opens the reports (D-15, D-16, D-17)
 
 Android, backend, docs. Schema change: `notifications.outbreakId` (optional). Contract: new query
