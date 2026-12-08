@@ -77,6 +77,13 @@ interface GisRepository {
     suspend fun getDemoFarmAreasJson(): String
 
     /**
+     * What an outbreak alert points at (alertFocus:forOutbreak, D-17): the confirmed outbreak's barangay,
+     * level, report points and latest report with its photo, as a JSON object string passed as-is to the
+     * map page. Null when the outbreak is not (or no longer) confirmed, or the caller is signed out.
+     */
+    suspend fun getAlertFocusJson(outbreakId: String): String?
+
+    /**
      * Registers or refreshes this device's FCM token. Uses a deterministic document id
      * (`{userId}-{deviceId}`) so a token refresh updates the existing document instead of
      * creating a duplicate, per fcm-plan.md's device token lifecycle.

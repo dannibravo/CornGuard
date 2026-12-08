@@ -10,6 +10,10 @@
 //       Gives the area past verified scans (replacing earlier seeded ones), so it leaves "collecting data"
 //       and has a baseline: e.g. `history Poblacion "City of Valencia" 6 3 common_rust 1` = 6 weeks,
 //       3 healthy scans a week and 1 farm a week reporting common rust (baseline 1 farm/week).
+//   node scripts/alert-scenarios.mjs farms <barangay> <municipality>
+//       Defense demo (D-16): makes demo@ .. demo6@ Verified Farmers in that barangay, with walked farms
+//       0, 0.8, 1.6, 3.5 and 8 km east of its centre (demo6@ has none), then prints the accounts. Then
+//       `scan 1 ...` shares from the centre farm and, once an admin confirms, shows who is alerted.
 //
 // Disease codes: northern_leaf_blight (default), common_rust, gray_leaf_spot.
 // Names must match the map's boundary file exactly, e.g. "Poblacion" "City of Valencia".
@@ -150,6 +154,23 @@ if (cmd === "scan") {
   }
   await new Promise((r) => setTimeout(r, 3000));
   await printStatus(await session(1), barangay, municipality);
+} else if (cmd === "farms") {
+  const [barangay, municipality] = rest;
+  if (!barangay || !municipality) throw new Error('Usage: farms "<barangay>" "<municipality>"');
+  for (let n = 1; n <= 6; n++) await session(n); // creates any missing demo account
+  const c = pointIn(barangay, municipality);
+  const args = `{barangay:'${barangay}', municipality:'${municipality}', centerLat:${c.latitude}, centerLng:${c.longitude}}`;
+  try {
+    console.log(execSync(`npx convex run devAccounts:prepareDemoFarmers "${args}"`, { encoding: "utf8", env: process.env }).trim());
+  } catch (e) {
+    console.log(e.stdout?.toString().trim() || e.message);
+  }
+  console.log(`\nSign in on the phones with these (password ${PASSWORD}):`);
+  const reach = ["2 km + 5 km", "2 km + 5 km", "2 km + 5 km", "5 km only", "never", "barangay rule"];
+  for (let n = 1; n <= 6; n++) {
+    console.log(`  ${emailOf(n).padEnd(22)} ${nameOf(n).padEnd(15)} alerted by: ${reach[n - 1]}`);
+  }
+  console.log(`\nNext: node scripts/alert-scenarios.mjs scan 1 "${barangay}" "${municipality}" northern_leaf_blight`);
 } else if (cmd === "status") {
   const [barangay, municipality] = rest;
   if (!barangay || !municipality) throw new Error('Usage: status "<barangay>" "<municipality>"');
@@ -157,5 +178,5 @@ if (cmd === "scan") {
   await printInboxes();
 } else {
   console.log("Commands: scan <account 1-8> <barangay> <municipality> [disease] [confidence] | " +
-    "status <barangay> <municipality> | history <barangay> <municipality> [weeks] [healthyPerWeek] [disease] [farmsPerWeek]");
+    "status <barangay> <municipality> | farms <barangay> <municipality> | history <barangay> <municipality> [weeks] [healthyPerWeek] [disease] [farmsPerWeek]");
 }

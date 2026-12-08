@@ -224,6 +224,8 @@ Fields:
 - `disease_code` — nullable
 - `related_post_id` — nullable
 - `related_record_id` — nullable
+- `outbreak_id` — nullable; the confirmed outbreak an outbreak alert points at (Convex
+  `notifications.outbreakId`, push data `outbreak_id`; added 2026-12-08, D-17)
 - `area_scope`
 - `created_at`
 - `read_at` — nullable

@@ -26,6 +26,45 @@ Newest entry first.
 
 ---
 
+## [2026-12-08] - Panel revisions: farm-coloured map, alerts by distance, alert opens the reports (D-15, D-16, D-17)
+
+Android, backend, docs. Schema change: `notifications.outbreakId` (optional). Contract: new query
+`alertFocus:forOutbreak`; `users:communityFarms` adds `reports`; `notifications:mine` and the push
+data add `outbreakId` / `outbreak_id`. Older app builds ignore the new fields.
+
+**Why:** the panel's revision list (recorded in `.claude/Initial Documentations.md`), items 1, 2, 3,
+4, 7, 8, 9 and 17. Decisions by Fabio Joseph Tugonon, 2026-12-08.
+
+### 1. File: `CornGuard/backend/convex/lib/alertDistance.ts` (new) and `scripts/alert-distance.test.mts` (new)
+* `ALERT_DISTANCE_KM` (2 km NLB / GLS, 5 km rust), `distanceToFarmM`, `chooseRecipients`, `distanceText`: who is alerted, pure and unit-tested (13 tests, in `npm run test:rules`).
+
+### 2. File: `CornGuard/backend/convex/outbreakAlerts.ts`
+* `outbreakSources`: the verified report points behind an outbreak (7 days, counted farmers only, no seeds).
+* `recipientsFor`: farms within the alert distance; farmers with no located farm keep the barangay + neighbours rule.
+* `sendOutbreak`: per-recipient message naming the distance and farm; stores `outbreakId`.
+
+### 3. File: `CornGuard/backend/convex/alertFocus.ts` (new)
+* `forOutbreak`: confirmed outbreak, signed-in users only: barangay, level, report points, latest report with photo URL, confidence, reporter's profile name, farm name.
+
+### 4. Files: `schema.ts`, `push.ts`, `notifications.ts`, `users.ts`, `lib/mapPrivacy.ts`, `devAccounts.ts`, `scripts/alert-scenarios.mjs`
+* `notifications.outbreakId`; push data `outbreak_id`; `mine` returns it.
+* `communityFarms`: each walked farm lists its verified disease reports (4 weeks) per disease.
+* `mapPrivacy.ts`: comment records the D-17 widening.
+* `prepareDemoFarmers` (CLI only, demo@ .. demo6@cornguard.app) and `alert-scenarios.mjs farms`: defense demo farms at 0, 0.8, 1.6, 3.5 and 8 km.
+
+### 5. Android
+* `assets/map/outbreak-map.html`: `otherFarmStatus`, rewritten `otherFarmPopupHtml`, farm fills follow the disease pills; `window.focusOutbreak` (reports, pulsing latest, card with photo).
+* `ui/map/OutbreakFocus.kt` (new); `MapFragment.applyOutbreakFocus`, `observeOutbreakFocus`, `communityFarmsJson` sends `reports`.
+* `MainActivity` (`EXTRA_OUTBREAK_ID`), `CornGuardMessagingService`, `NotificationsFragment.open`, `AppNotification`, `InboxNotificationDto`, `ConvexNotificationRepository`, `CommunityFarm` / `CommunityFarmReport`, `CommunityFarmDto` / `FarmReportDto`, `GisRepository.getAlertFocusJson`.
+* `strings.xml`: channel descriptions, Share consent (photo), "Record my farm" and its hint, onboarding map text, `map_outbreak_focus_unavailable`.
+
+### 6. Docs
+* Decision gates D-15, D-16, D-17; `docs/OUTBREAK_DETECTION_METHOD.md` §2.2 (three numbers), §2.3 (baseline example), §2.4 (why weekly), §2.5 (alert distance); `docs/OUTBREAK_ALERT_TRIGGER.md` §8; `.claude/PROJECT_CONTEXT.md`, `API_CONTRACT.md`, `08_DATA_AND_INTEGRATION_CONTRACT.md`; panel list in `.claude/Initial Documentations.md`.
+
+**Unchanged:** the outbreak level rule (D-07, per barangay); admin confirmation before any alert; pin-only farms stay private; the offline scan.
+
+---
+
 ## [2026-12-07] - Any farmer can post in the Community; tips are not disease reports (D-14)
 
 Backend, admin web, Android, docs. No schema change; no field renamed. `admin:listPosts` rows gain

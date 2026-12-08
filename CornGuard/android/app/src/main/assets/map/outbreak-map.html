@@ -201,6 +201,11 @@
     .search:not(.collapsed) ~ .colour-switch { display: none; }
     .swatch { width: 16px; height: 16px; flex: none; display: block; border-radius: 3px; }
     .level-badge { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+    /* Opened from an outbreak alert (window.focusOutbreak): the latest report's photo, and a pulsing ring on it. */
+    .outbreak-photo { display: block; width: 100%; max-height: 170px; object-fit: cover; border-radius: 8px; margin: 6px 0 4px; background: var(--border); }
+    .outbreak-pulse { width: 36px; height: 36px; border-radius: 50%; border: 3px solid var(--pulse, #1A56DB); box-sizing: border-box; animation: outbreak-pulse 1.6s ease-out infinite; }
+    @keyframes outbreak-pulse { 0% { transform: scale(.5); opacity: 1; } 100% { transform: scale(1.6); opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) { .outbreak-pulse { animation: none; } }
     .legend-note { color: var(--text-3); margin-top: 6px; white-space: normal; line-height: 15px; }
 
     /* Location search. Its corner stacks above the bottom corners so results draw over the legend. */
@@ -446,6 +451,7 @@
     window.setDiseaseFilter = function (code) {
       diseaseFilter = code || '';
       render();
+      renderFarms(); // other farmers' farm colours follow the disease pills (D-15)
     };
 
     // Fitting all of Bukidnon on a phone lands around zoom 8; never open wider than the initial view.
@@ -768,19 +774,45 @@
         <div class="popup-meta">${escapeHtml(farm.barangay)}, ${escapeHtml(farm.municipality)}</div>
       </div>`;
     }
+    /**
+     * Another farmer's walked farm (D-15): 'disease' when a verified disease report was shared from it in
+     * the last 28 days (the disease pills apply), else 'none'. Healthy scans are not on the public map, so
+     * other farms are never 'clear'.
+     */
+    function otherFarmStatus(farm) {
+      return (farm.reports || []).some(includeFarmDisease) ? 'disease' : 'none';
+    }
     function otherFarmPopupHtml(farm) {
       const by = farm.ownerName ? 'Farmer: ' + escapeHtml(farm.ownerName) : "Another farmer's farm";
-      return `<div style="min-width:180px">
+      const now = Date.now();
+      // Each disease shared from this farm, with that disease's level in the barangay (the level is
+      // decided per barangay, D-07); a report older than 7 days no longer counts.
+      const rows = (farm.reports || []).slice().sort((a, b) => b.latestAt - a.latestAt).map((r) => {
+        const days = Math.max(0, Math.floor((now - r.latestAt) / 86400000));
+        if (!r.active) {
+          return `<p class="farm-muted">${escapeHtml(diseaseName(r.diseaseCode))} shared ${sharedLabel(days)} · no longer counted</p>`;
+        }
+        const level = realLevels[areaKey(farm.barangay, farm.municipality) + '||' + r.diseaseCode];
+        return `<div class="farm-disease">
+          <div class="farm-row"><strong>${escapeHtml(diseaseName(r.diseaseCode))}</strong>${level && FARM_LEVEL_RANK[level] ? levelBadge(level) : ''}</div>
+          <div class="farm-meta">${level && FARM_LEVEL_RANK[level] ? 'Level of this disease in the barangay<br>' : ''}
+          ${r.count} verified report${r.count === 1 ? '' : 's'} · AI confidence up to ${Math.round(r.confidence * 100)}% · last shared ${sharedLabel(days)}</div>
+        </div>`;
+      }).join('');
+      return `<div class="farm-card" style="min-width:200px">
         <div class="popup-title">${escapeHtml(farm.name)}</div>
         <div class="popup-meta">${by}</div>
         <div class="popup-meta">${escapeHtml(farm.barangay)}, ${escapeHtml(farm.municipality)}</div>
+        <hr class="popup-rule">
+        ${rows || '<p class="farm-muted">No verified disease report shared from this farm in the last 4 weeks.</p>'}
       </div>`;
     }
     /**
      * Your farms and other farmers' walked farms, in the Farms view only (Heat shows heat colours alone).
      * Each farm: its outline (yours solid green, others dashed brown) and a fixed-size marker at its middle.
-     * Disease colours on: your farm is filled by its scan status; other farmers' farms keep a plain fill,
-     * since whether their farm has a disease is theirs to share (their reports show at the barangay only).
+     * Disease colours on: your farm is filled by its scan status (your own scans on this phone); other
+     * farmers' farms by the verified disease reports shared from them (users.communityFarms, D-15), which
+     * are already public on the map at the farm's pin.
      */
     function renderFarms() {
       if (farmLayer) map.removeLayer(farmLayer);
@@ -793,8 +825,9 @@
       const otherIcon = farmIcon('other', 18);
       latestOtherFarms.forEach((farm) => {
         if (!Array.isArray(farm.boundary) || farm.boundary.length < 3) return;
+        const [otherFill, otherOpacity] = farmColours ? statusFill(otherFarmStatus(farm)) : [other, 0.12];
         L.polygon(farm.boundary, {
-          color: other, weight: 2, opacity: 0.9, dashArray: '6 4', fillColor: other, fillOpacity: 0.12,
+          color: other, weight: 2, opacity: 0.9, dashArray: '6 4', fillColor: otherFill, fillOpacity: otherOpacity,
           interactive: true, bubblingMouseEvents: false
         }).bindPopup(() => otherFarmPopupHtml(farm)).addTo(farmLayer);
         if (farm.latitude == null || farm.longitude == null) return;
@@ -1255,6 +1288,92 @@
       return true;
     };
 
+    // ---- Opened from an outbreak alert (panel revision 3, D-17) ----
+    // MapFragment sends alertFocus.forOutbreak: the confirmed outbreak's barangay, level and disease, its
+    // verified reports (points) and the latest one with its photo. The map selects the barangay (the
+    // sheet shows its level), zooms to the reports, marks them, pulses the latest and opens its card.
+    let outbreakLayer = null;
+    function shortDate(ms) {
+      try { return new Date(ms).toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' }); }
+      catch (e) { return new Date(ms).toDateString(); }
+    }
+    function outbreakCardHtml(o) {
+      const days = (ms) => Math.max(0, Math.floor((Date.now() - ms) / 86400000));
+      const l = o.latest;
+      let html = `<div class="farm-tag">Confirmed by CornGuard admins · ${escapeHtml(shortDate(o.confirmedAt))}</div>
+        <div class="farm-row"><span class="popup-title">${escapeHtml(o.disease)}</span>${LEVEL_LABEL[o.level] ? levelBadge(o.level) : ''}</div>
+        <div class="popup-meta">${escapeHtml(o.barangay)}, ${escapeHtml(o.municipality)}</div>`;
+      if (o.farmsThisWeek != null) {
+        html += `<div class="farm-meta">${o.farmsThisWeek} farm${o.farmsThisWeek === 1 ? '' : 's'} reported it in the last 7 days.</div>`;
+      }
+      html += '<hr class="popup-rule"><strong>Latest verified report</strong>';
+      if (!l) {
+        html += '<p class="farm-muted">No report with a location is left from the last 4 weeks.</p>';
+      } else {
+        if (l.imageUrl) {
+          html += `<img class="outbreak-photo" src="${escapeHtml(l.imageUrl)}" alt="Photo of the reported corn leaf">`;
+        }
+        html += `<div class="farm-meta"><strong>${escapeHtml(o.disease)}</strong> · AI confidence ${Math.round(l.confidence * 100)}% ·
+          ${l.verifiedBy === 'admin' ? 'verified by an admin' : 'auto-verified'} · shared ${sharedLabel(days(l.capturedAt))}</div>
+          <div class="farm-meta">${l.reporterName ? 'Reported by ' + escapeHtml(l.reporterName) : 'Reported by a farmer'}${
+            l.farmName ? ' · farm: ' + escapeHtml(l.farmName) : ''}</div>`;
+      }
+      html += `<p class="farm-muted">Farms within ${o.alertDistanceKm} km of these reports were alerted. Check your field and see Guides for what to do.</p>`;
+      return html;
+    }
+    /** Returns false when there is nothing to show (no barangay outline and no report location). */
+    window.focusOutbreak = function (o) {
+      if (outbreakLayer) { map.removeLayer(outbreakLayer); outbreakLayer = null; }
+      if (!o) return false;
+      if (farmCard) map.closePopup(farmCard.popup);
+      const layer = barangayLayers.find((x) =>
+        x.feature.properties.barangay === o.barangay && x.feature.properties.municipality === o.municipality);
+      if (layer) selectLayer(layer, true);
+      const points = (o.reports || []).filter((r) => r.latitude != null && r.longitude != null);
+      if (!layer && points.length === 0) return false;
+
+      outbreakLayer = L.layerGroup().addTo(map);
+      const colour = (LEVEL[theme()][o.level] || LEVEL[theme()].severe)[0];
+      points.forEach((r) => {
+        L.circleMarker([r.latitude, r.longitude], {
+          radius: r.active ? 7 : 5, color: '#FFFFFF', weight: 2, fillColor: colour, fillOpacity: r.active ? 0.95 : 0.45,
+          interactive: false
+        }).addTo(outbreakLayer);
+      });
+      const pad = { paddingTopLeft: [30, chrome.top + 30], paddingBottomRight: [30, chrome.bottom + 30], animate: false };
+      const el = document.createElement('div');
+      el.className = 'farm-card';
+      el.innerHTML = outbreakCardHtml(o);
+      const popup = L.popup({ minWidth: 230, maxWidth: Math.max(220, Math.min(300, window.innerWidth - 60)), offset: [0, -10] })
+        .setContent(el);
+      const l = o.latest;
+      if (l) {
+        // A pulsing ring on the latest report (a DOM marker: the canvas renderer can't animate).
+        L.marker([l.latitude, l.longitude], {
+          icon: L.divIcon({ className: '', iconSize: [36, 36], iconAnchor: [18, 18],
+            html: `<div class="outbreak-pulse" style="--pulse:${highlightColor()}"></div>` }),
+          interactive: false, keyboard: false, zIndexOffset: 900
+        }).addTo(outbreakLayer);
+        L.circleMarker([l.latitude, l.longitude], {
+          radius: 9, color: highlightColor(), weight: 3, fillColor: colour, fillOpacity: 1, interactive: false
+        }).addTo(outbreakLayer);
+        if (points.length > 1) map.fitBounds(L.latLngBounds(points.map((r) => [r.latitude, r.longitude])), Object.assign({ maxZoom: 16 }, pad));
+        else map.setView([l.latitude, l.longitude], 15, { animate: false });
+        popup.setLatLng([l.latitude, l.longitude]);
+      } else {
+        map.fitBounds(layer.getBounds(), Object.assign({ maxZoom: 14 }, pad));
+        popup.setLatLng(layer.getBounds().getCenter());
+      }
+      popup.openOn(map);
+      // The photo arrives after the card opens: resize the card (and pan it into view) once it has.
+      const img = el.querySelector('img');
+      if (img) {
+        img.addEventListener('load', () => popup.update());
+        img.addEventListener('error', () => { img.remove(); popup.update(); });
+      }
+      return true;
+    };
+
     // ---- "Go to my farms" (bottom-left, above Map/Satellite and zoom) ----
     // Each tap moves the map to the farmer's next farm, back to the first after the last; the farm gets
     // a halo (Farms view), its barangay fills the sheet, and a label says "Name · 2 of 3". Stays in the
@@ -1346,9 +1465,9 @@
           ${status('clear', 'No disease found')}
           ${status('disease', 'Disease reported')}
           ${status('none', 'No reports yet')}` : '';
-        const note = demoAreas.length > 0
-          ? 'Some farm areas are simulated for the demo. Tap a farm for its impact zone.'
-          : "Other farmers' farms show no status: their reports count for the barangay only.";
+        const note = (demoAreas.length > 0 ? 'Some farm areas are simulated for the demo. ' : '') +
+          "Other farmers' farms show the verified disease reports shared from them. Tap a farm for details. " +
+          'The outbreak level is still worked out for the whole barangay.';
         legendDiv.innerHTML = `
         <h4 class="legend-toggle">Legend &#9656;</h4>
         <div class="legend-body">

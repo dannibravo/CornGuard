@@ -392,6 +392,111 @@ decision every post, tagged or not, was listed on the Outbreak Map's Nearby Repo
 
 ---
 
+## D-15: Real Farms Coloured by Their Verified Reports (Panel Revision 1)
+
+### Status
+**Decided by Fabio Joseph Tugonon (2026-12-08)** on the panel's revision list. Adviser approval
+pending.
+
+### Source gap
+The panel asked for the outbreak map to show the situation farm by farm. D-07 works out the
+outbreak level per barangay and disease, and D-13 shows simulated farm areas only. Other
+farmers' walked farms were drawn as plain outlines.
+
+### Decision (Decision Log Template)
+- **Decision ID:** D-15
+- **Date:** 2026-12-08
+- **Decision:**
+  1. On the Outbreak Map, another farmer's **walked** farm is filled when a verified disease
+     report was shared from it in the last 4 weeks. The fill follows the disease pills. Its card
+     lists each disease with the count, the highest AI confidence, when it was last shared,
+     whether it still counts this week, and the barangay's confirmed level.
+  2. The outbreak level is still worked out **per barangay** (D-07 unchanged). A farm's colour
+     shows its own reports. It is not a farm-level outbreak level.
+  3. Pin-only farms stay private (`lib/mapPrivacy.ts`). Demo farm areas stay simulated (D-13).
+- **Approved by:** Fabio Joseph Tugonon (developer), 2026-12-08. Adviser approval pending.
+- **Reason:** Meets the panel's request without inventing a per-farm threshold that no source
+  supports.
+- **Files/contracts affected:** `backend/convex/users.ts` (`communityFarms` returns `reports`);
+  the app's `CommunityFarm` model, `CommunityFarmDto` and `MapFragment`; `assets/map/outbreak-map.html`.
+- **Migration or refactor required:** none. Older app builds ignore the new field.
+
+---
+
+## D-16: Outbreak Alerts Go to Farms Near the Reports (Panel Revision 2)
+
+### Status
+**Decided by Fabio Joseph Tugonon (2026-12-08).** The distances are **development values**
+pending an agricultural expert's approval, as with D-07.
+
+### Source gap
+Alerts went to every farmer whose profile barangay was the outbreak's barangay or a bordering
+one. The panel asked that only nearby farms be alerted. No source gives a distance. The research
+file gives no number, and the median Bukidnon barangay is about 12.8 km² (about 4 km across).
+
+### Decision (Decision Log Template)
+- **Decision ID:** D-16
+- **Date:** 2026-12-08
+- **Decision:**
+  1. Alerts still go out only after an admin confirms the outbreak (`lib/outbreakValidation.ts`).
+  2. A farmer with at least one recorded farm (walked outline or pin) is alerted when that farm is
+     within the disease's **alert distance** of a verified report behind the outbreak (the last 7
+     days, the same farmers who count toward the level). The distance is measured to the farm's
+     edge, or to its pin when it has no outline.
+  3. Distances (`backend/convex/lib/alertDistance.ts`): **2 km** for Northern Leaf Blight and
+     Gray Leaf Spot, **5 km** for Common Rust. Common Rust's spores travel further on the wind.
+  4. A farmer with no located farm falls back to the old rule (profile barangay or a bordering
+     one). The same applies when no report behind the outbreak has a usable location.
+  5. The alert says how far the report is from the farmer's farm, and names that farm.
+- **Approved by:** Fabio Joseph Tugonon (developer), 2026-12-08. The distances need an expert's
+  approval; record it in `docs/OUTBREAK_DETECTION_METHOD.md`.
+- **Reason:** Farmers far away inside a large barangay are no longer alerted, and nearby farms
+  across a barangay line are.
+- **Files/contracts affected:** `backend/convex/lib/alertDistance.ts` (and its tests),
+  `outbreakAlerts.ts`; the app's notification channel texts.
+- **Migration or refactor required:** none.
+
+---
+
+## D-17: An Opened Alert Zooms to the Reports and Shows the Latest Photo (Panel Revision 3)
+
+### Status
+**Decided by Fabio Joseph Tugonon (2026-12-08).** This **widens the map privacy rule** agreed
+with the course instructor in December 2026. Instructor and adviser approval pending.
+
+### Source gap
+The panel asked that tapping an alert show where the disease is. Before this decision the alert
+opened the map at the province view. The privacy rule did not let a report's photo leave the
+admin review.
+
+### Decision (Decision Log Template)
+- **Decision ID:** D-17
+- **Date:** 2026-12-08
+- **Decision:**
+  1. An outbreak alert carries the confirmed outbreak's id (`notifications.outbreakId`, the push
+     field `outbreak_id`). Opening it (the push or the inbox entry) selects the disease and the
+     barangay, zooms to the verified reports of the last 4 weeks, pulses the latest one and opens
+     its card.
+  2. The card shows the latest report's **photo**, its AI confidence, whether it was auto-verified
+     or verified by an admin, when it was shared, the reporter's profile name and the farm's name
+     (walked farms only). It also shows how many farms reported the disease this week and the
+     alert distance.
+  3. Only for a **confirmed** outbreak, only to **signed-in** users (`alertFocus:forOutbreak`).
+     Email, phone and account id are never shown.
+  4. The Share consent text says the photo is shown to alerted farmers if the report becomes part
+     of a confirmed outbreak.
+- **Approved by:** Fabio Joseph Tugonon (developer), 2026-12-08. Instructor approval for the
+  privacy change pending.
+- **Reason:** A farmer can see what the reported leaf looks like and compare it with their own.
+- **Files/contracts affected:** `backend/convex/alertFocus.ts`, `schema.ts`, `push.ts`,
+  `notifications.ts`, `outbreakAlerts.ts`, `lib/mapPrivacy.ts` (comment); the app's
+  `OutbreakFocus`, `MainActivity`, `CornGuardMessagingService`, `NotificationsFragment`,
+  `MapFragment`, `strings.xml`; `assets/map/outbreak-map.html`.
+- **Migration or refactor required:** none. Alerts sent before this have no `outbreakId` and open
+  the map as before.
+
+---
+
 ## Decision Log Template
 
 Record every resolved item using:

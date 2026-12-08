@@ -51,6 +51,7 @@ class ConvexNotificationRepository(
         title = title,
         message = message,
         relatedPostId = relatedPostId,
+        outbreakId = outbreakId,
         createdAt = createdAt.toLong(),
         read = read
     )

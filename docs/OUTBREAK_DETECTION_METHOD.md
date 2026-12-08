@@ -50,7 +50,7 @@ For one barangay and one disease:
 | Moderate at | 3 | 4 | 5 | 6 | 10 |
 | Severe at | 5 | 6 | 8 | 9 | 15 |
 
-Alerts go to farmers in the barangay and the barangays bordering it, **only after an admin confirms the outbreak** (§2.1), once per confirmation.
+Alerts go out **only after an admin confirms the outbreak** (§2.1), once per confirmation, to farmers whose farm is near the reports (§2.5).
 
 ### 2.1 Admin validation before anything is shown or sent
 
@@ -59,7 +59,7 @@ A level calculated as Moderate or Severe is only a **potential outbreak**. It is
 1. **Pending validation.** When a barangay + disease rises to Moderate or Severe, one review record is opened for it (status *Pending validation*), with a snapshot of the numbers that triggered it, and the admins are emailed. If it rises further (Moderate → Severe) before review, the same record is upgraded instead of opening a second one. If it falls back to Mild before anyone reviews it, it **expires**.
 2. **Under review on the maps.** While pending, the farmer app and the admin map show the area and its reports as **Under review** (blue-grey, dashed outline), not by level. The level shown is never higher than what an admin has confirmed: shown level = min(calculated level, confirmed level).
 3. **Review.** The admin sees the location and map of the reports, the disease and level, every scan behind it (photo, AI confidence, verification status and by whom, farm, farmer, time, coordinates), the weekly history against the baseline, the timeline of reports, and past outbreaks in the area.
-4. **Confirm** (optional remarks): the level appears on the maps and the farmers in the barangay and its bordering barangays are notified **once**. The message says it was confirmed by CornGuard admins, with the date and first precautions. A confirmation lasts 14 days, so a dip and re-rise within that time shows directly and doesn't alert again.
+4. **Confirm** (optional remarks): the level appears on the maps and the farmers near the reports (§2.5) are notified **once**. The message says it was confirmed by CornGuard admins, with the date and first precautions. A confirmation lasts 14 days, so a dip and re-rise within that time shows directly and doesn't alert again.
 5. **Reject** (reason required): nothing is shown or sent. The same level isn't raised again for 14 days unless more farms report than the admin saw.
 6. **Audit trail.** Each decision records the admin, the time, and the remarks or reason. Decisions are enforced by the backend (admins only; a decided outbreak can't be decided again).
 
@@ -70,6 +70,55 @@ This adds an outbreak-level check on top of the report-level one (only verified 
 - A barangay has scanned regularly for 6 weeks and has never reported rust (baseline 0). Now 3 farms report it → **Moderate**; 5 farms → **Severe**. Either way it shows as *Under review* until an admin confirms it, and only then are farmers alerted.
 - Rust is normally reported by about 2 farms a week; now 3 farms report it → **Mild**. That is its normal level. It takes 4 farms for Moderate and 6 for Severe.
 - One farmer scans the same leaf 4 times (1 farm) → **Mild**. One person can't raise the level.
+
+### 2.2 Three numbers, three jobs (panel revision 8)
+
+The panel asked whether 60% is the outbreak threshold. It is not. Three different numbers are at work, and none of them depends on another:
+
+| Number | What it measures | What it does | Where |
+|---|---|---|---|
+| **60%** | The AI's confidence in **one photo** | Below 60% the app asks the farmer to retake the photo. A shared scan at 60–79% weighs 0.6 in the score, below 60% only 0.3. | `ConfidenceBand.kt` (`RETAKE_BELOW`), `OUTBREAK_RULES` weights |
+| **80%** | The AI's confidence in **one photo** | A shared scan with a photo at 80% or higher is verified automatically; below that, an admin verifies it before it counts. | `ConfidenceBand.kt` (`AUTO_VERIFY_AT`), `diagnosisRecords.ts` |
+| **2× / 3× the baseline, with at least 3 / 5 farms from 2 / 3 farmers** | How many **farms** in a barangay reported a disease this week, compared with that barangay's normal week | Moderate / Severe: opens an admin review; once confirmed, it is shown on the map and nearby farmers are alerted. | `OUTBREAK_RULES` (`lib/outbreakRules.ts`) |
+
+So a single photo at 95% never makes an outbreak by itself, and an outbreak never depends on one photo's percentage. The first two numbers decide whether a **report** can be trusted; the third decides whether **many trusted reports** are more than usual.
+
+### 2.3 The baseline, worked through (panel revision 7)
+
+The **baseline** is the barangay's normal week for one disease: the average number of farms that reported it per week, over up to 12 earlier weeks (§2, step 4).
+
+Example: Barangay A, Common Rust, earlier weeks (farms reporting rust):
+
+| Week | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+|---|---|---|---|---|---|---|---|---|
+| Farms | 2 | 1 | 2 | (no scans at all) | 3 | 2 | 0 | 2 |
+
+1. Week 4 had no scans of any kind, so it is missing data and left out. Week 7 had scans but no rust, so it is a real 0.
+2. Plain average of the 7 weeks: (2+1+2+3+2+0+2) / 7 = 12 / 7 ≈ **1.7 farms per week**.
+3. Outbreak weeks are left out: a week is one if it had at least 2 × 1.7 = 3.4 farms and at least 3 farms. None did, so the baseline stays **1.7**.
+4. This week, Moderate needs at least 2 × 1.7 = 3.4, so **4 farms** (from at least 2 farmers), and Severe needs at least 3 × 1.7 = 5.1, so **6 farms** (from at least 3 farmers).
+5. 3 farms report rust this week → **Mild** (normal for this barangay). 4 farms → **Moderate**, held as *Under review* until an admin confirms it.
+
+A barangay where rust is usually rare (baseline 0) reaches Moderate at the minimum of 3 farms, because 2 × 0 would otherwise make any single report an outbreak.
+
+### 2.4 Why a weekly (7-day) period (panel revision 9)
+
+- **The disease cycle.** These leaf diseases take roughly one to two weeks from infection until new lesions appear and spread spores again. A 7-day window sees each new round of infection without waiting for two. *[TODO: add a checked citation for each disease's latent period before the defense.]*
+- **Surveillance practice.** Short-baseline surveillance systems compare weekly counts (Hutwagner et al. 2003), and the DA-BPI rice protocol reports pest observations on a regular schedule. *[TODO: ask the Municipal Agriculture Office how often they collect and report corn disease observations, and cite it.]*
+- **Enough reports to compare.** A shorter window (for example 3 days) would hold too few farms in a barangay to tell a rise from chance. A longer window (14 days) would delay alerts by a week.
+- **Rolling, not calendar.** The 7 days are counted back from now and rechecked with every scan, so a rise is seen at once instead of at the end of a calendar week.
+
+The window is a development value (D-07), set once in `OUTBREAK_RULES.windowDays`.
+
+### 2.5 Who is alerted: farms near the reports (panel revision 2, D-16)
+
+Once an admin confirms an outbreak, CornGuard alerts the farmers whose **farm** is near a verified report behind it (the last 7 days), and not everyone in the barangay.
+
+- **Alert distance:** **2 km** for Northern Leaf Blight and Gray Leaf Spot, **5 km** for Common Rust, measured from the report to the edge of the farm (or its pin). Common Rust's spores are carried further by the wind; the other two spread mostly by rain splash and from residue over shorter distances. *[TODO: add checked citations for these spread distances.]* For scale, the median Bukidnon barangay is about 12.8 km², about 4 km across.
+- **Without a recorded farm**, a farmer is alerted by the earlier rule: their profile barangay is the outbreak's barangay or a bordering one.
+- The alert says how far the report is from the farmer's farm. Opening it zooms the map to the reports and shows the latest one's photo (D-17).
+
+The distances are development values pending expert approval, set in `backend/convex/lib/alertDistance.ts` and tested in `backend/scripts/alert-distance.test.mts`. Approved by: ____________________ (name, position, date).
 
 ## 3. Each component and why
 

@@ -5,6 +5,7 @@ import type { Doc, Id } from "./_generated/dataModel";
 import { internalAction, internalMutation, internalQuery, type MutationCtx } from "./_generated/server";
 import { DISEASE_LABEL, isKnownBarangay } from "./outbreakAlerts";
 import { scheduleRecompute } from "./barangayStats";
+import { bboxOf } from "./lib/farmOverlap";
 
 /**
  * Sets a new password for an existing email/password account, keeping the account and all its data
@@ -268,6 +269,66 @@ export const seedAreaHistory = internalMutation({
     }
     for (const code of Object.keys(DISEASE_LABEL)) await scheduleRecompute(ctx, { barangay, municipality, diseaseCode: code });
     return `${barangay}, ${municipality}: removed ${removed}, added ${added} verified scans over ${weeks} week(s)`;
+  },
+});
+
+/**
+ * Defense demo (panel revision 17, D-16): makes demo@ .. demo6@cornguard.app Verified Farmers in one barangay and
+ * gives demo@ .. demo5@ a walked 100 m x 100 m farm due east of a centre point, at 0, 0.8, 1.6, 3.5 and 8 km.
+ * demo6@ gets no farm. Sharing a report as demo@ (its farm sits on the centre) then shows the alert distance:
+ * Northern Leaf Blight and Gray Leaf Spot (2 km) alert demo@ .. demo3@; Common Rust (5 km) also alerts demo4@;
+ * demo5@ (8 km) is never alerted; demo6@ falls back to the barangay rule. Re-running moves the same farms
+ * (matched by clientId), it never adds more. Only the demo accounts above are touched. CLI only, through
+ * scripts/alert-scenarios.mjs farms, which creates the accounts first:
+ *
+ *   node scripts/alert-scenarios.mjs farms Poblacion "City of Valencia"
+ */
+const DEMO_FARM_OFFSETS_KM = [0, 0.8, 1.6, 3.5, 8];
+export const prepareDemoFarmers = internalMutation({
+  args: { barangay: v.string(), municipality: v.string(), centerLat: v.number(), centerLng: v.number() },
+  handler: async (ctx, { barangay, municipality, centerLat, centerLng }) => {
+    if (!isKnownBarangay(barangay, municipality)) throw new ConvexError("Unknown barangay / municipality.");
+    const now = Date.now();
+    const KM_PER_DEG_LAT = 111.32;
+    const kmPerDegLng = KM_PER_DEG_LAT * Math.cos((centerLat * Math.PI) / 180);
+    const half = 0.05; // km: a 100 m square
+    const lines: string[] = [];
+    for (const [i, email] of DEMO_EMAILS.entries()) {
+      const user = await ctx.db.query("users").withIndex("email", (q) => q.eq("email", email)).unique();
+      if (!user) {
+        lines.push(`${email}: no account yet (skipped)`);
+        continue;
+      }
+      await ctx.db.patch(user._id, {
+        barangay, municipality, province: "Bukidnon", accountStatus: "active", onboardingStatus: "done",
+        tenurialStatus: "owner", farmerVerification: "verified", farmerVerifiedAt: now,
+      });
+      const offset = DEMO_FARM_OFFSETS_KM[i];
+      const clientId = `defense-demo-${i + 1}`;
+      const existing = await ctx.db.query("farms")
+        .withIndex("by_owner_and_clientId", (q) => q.eq("ownerId", user._id).eq("clientId", clientId)).unique();
+      if (offset === undefined) {
+        if (existing) await ctx.db.delete(existing._id);
+        lines.push(`${email}: Verified Farmer, no farm (alerted by the barangay rule)`);
+        continue;
+      }
+      const lat = centerLat;
+      const lng = centerLng + offset / kmPerDegLng;
+      const dLat = half / KM_PER_DEG_LAT;
+      const dLng = half / kmPerDegLng;
+      const boundary = [
+        { lat: lat - dLat, lng: lng - dLng }, { lat: lat - dLat, lng: lng + dLng },
+        { lat: lat + dLat, lng: lng + dLng }, { lat: lat + dLat, lng: lng - dLng },
+      ];
+      const farm = {
+        ownerId: user._id, name: `Demo farm ${i + 1} (${offset} km)`, barangay, municipality, province: "Bukidnon",
+        latitude: lat, longitude: lng, boundary, areaSqM: 10_000, recordedAt: now, clientId, bbox: bboxOf(boundary),
+      };
+      if (existing) await ctx.db.replace(existing._id, farm);
+      else await ctx.db.insert("farms", farm);
+      lines.push(`${email}: Verified Farmer, farm ${offset} km east of the centre`);
+    }
+    return lines.join("\n");
   },
 });
 

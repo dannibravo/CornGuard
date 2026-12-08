@@ -42,6 +42,8 @@ export const sendNotification = internalAction({
       message: notification.message,
       related_post_id: notification.relatedPostId ?? "",
       related_record_id: notification.relatedRecordId ?? "",
+      // Outbreak alerts: the app opens the map on this outbreak (alertFocus.forOutbreak).
+      outbreak_id: notification.outbreakId ?? "",
     };
 
     const targets = notification.recipientUserId

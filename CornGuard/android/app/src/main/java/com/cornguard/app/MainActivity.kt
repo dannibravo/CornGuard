@@ -17,6 +17,7 @@ import com.cornguard.app.di.ServiceLocator
 import com.cornguard.app.permissions.AppPermission
 import com.cornguard.app.ui.auth.AuthFragment
 import com.cornguard.app.ui.community.CommunityFragment
+import com.cornguard.app.ui.map.OutbreakFocus
 import com.cornguard.app.ui.onboarding.OnboardingDialogFragment
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.emptyFlow
@@ -96,6 +97,11 @@ class MainActivity : AppCompatActivity() {
         intent.removeExtra(EXTRA_POST_ID)
         val openMap = intent.getBooleanExtra(EXTRA_OPEN_MAP, false)
         intent.removeExtra(EXTRA_OPEN_MAP)
+        // The Map zooms to the outbreak's reports and opens the latest one's card (D-17).
+        intent.getStringExtra(EXTRA_OUTBREAK_ID)?.let { id ->
+            intent.removeExtra(EXTRA_OUTBREAK_ID)
+            if (openMap) OutbreakFocus.request(id)
+        }
 
         val navController = (supportFragmentManager.findFragmentById(binding.navHostFragment.id) as NavHostFragment)
             .navController
@@ -163,6 +169,7 @@ class MainActivity : AppCompatActivity() {
         const val EXTRA_OPEN_MAP = "com.cornguard.app.OPEN_MAP"
         const val EXTRA_NOTIFICATION_ID = "com.cornguard.app.NOTIFICATION_ID"
         const val EXTRA_POST_ID = "com.cornguard.app.POST_ID"
+        const val EXTRA_OUTBREAK_ID = "com.cornguard.app.OUTBREAK_ID"
         private const val PREFS_PERMISSIONS = "permissions"
         private const val KEY_ASKED_NOTIFICATIONS = "asked_notifications"
         private val HOME_CHILDREN = setOf(R.id.notificationsFragment, R.id.profileFragment)

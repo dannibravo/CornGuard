@@ -221,7 +221,20 @@ data class CommunityFarmDto(
     val municipality: String,
     val latitude: Double? = null,
     val longitude: Double? = null,
-    val boundary: List<LatLngDto> = emptyList()
+    val boundary: List<LatLngDto> = emptyList(),
+    /** Verified disease reports shared from this farm in the last 4 weeks, one row per disease (D-15). */
+    val reports: List<FarmReportDto> = emptyList()
+)
+
+/** One disease's verified reports shared from a farm (users:communityFarms, D-15). */
+@Serializable
+data class FarmReportDto(
+    val diseaseCode: String,
+    val count: Double,
+    val latestAt: Double,
+    val confidence: Double,
+    /** Still inside the outbreak window (it counts toward this week's level). */
+    val active: Boolean
 )
 
 @Serializable
@@ -272,6 +285,8 @@ data class InboxNotificationDto(
     val message: String,
     val relatedPostId: String? = null,
     val diseaseCode: String? = null,
+    /** The confirmed outbreak behind an outbreak alert (alertFocus:forOutbreak); null for other kinds. */
+    val outbreakId: String? = null,
     val createdAt: Double,
     val read: Boolean
 )

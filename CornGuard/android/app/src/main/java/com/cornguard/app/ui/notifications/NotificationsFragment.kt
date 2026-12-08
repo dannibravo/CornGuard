@@ -17,6 +17,7 @@ import com.cornguard.app.databinding.FragmentNotificationsBinding
 import com.cornguard.app.di.ServiceLocator
 import com.cornguard.app.ui.common.runCatchingCancellable
 import com.cornguard.app.ui.community.CommunityFragment
+import com.cornguard.app.ui.map.OutbreakFocus
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
@@ -94,7 +95,11 @@ class NotificationsFragment : Fragment() {
         val nav = findNavController()
         when {
             item.type == AppNotification.TYPE_OUTBREAK_ALERT ||
-                item.type == AppNotification.TYPE_DISEASE_AWARENESS -> nav.navigate(R.id.mapFragment)
+                item.type == AppNotification.TYPE_DISEASE_AWARENESS -> {
+                // The Map zooms to the confirmed outbreak's reports (D-17); older alerts have no id.
+                item.outbreakId?.let { OutbreakFocus.request(it) }
+                nav.navigate(R.id.mapFragment)
+            }
             // The admin approved or rejected the Verified Farmer application.
             item.type == AppNotification.TYPE_FARMER_VERIFIED ||
                 item.type == AppNotification.TYPE_FARMER_REJECTED -> nav.navigate(R.id.verificationStatusFragment)

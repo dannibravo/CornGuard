@@ -9,7 +9,7 @@ The proposal-defense panel (2025-12-04) asked the study to focus on **community-
 monitoring**, not classification alone. So farmers can also share a scan from one of their farms;
 verified scans are counted per barangay, and a barangay whose count rises well above its own usual
 level goes to an admin for review. Once an admin confirms it, the level shows on the Outbreak Map
-and farmers in that barangay and the bordering ones are alerted. Admins review scans, posts and
+and farmers whose farm is near the reports are alerted (D-16). Admins review scans, posts and
 outbreaks and manage treatment guides on a website.
 
 The system covers visible leaf symptoms only. It does not diagnose root, stem or internal
@@ -43,7 +43,10 @@ diseases, or any class it was not trained on.
    - Scans leaves (offline), reads the result and the treatment guide, keeps local history.
    - Registers farms (a map pin inside Bukidnon, optionally a GPS-walked boundary); up to 10 per account.
    - Shares a scan from a farm, posts and comments in the Feed (no verification needed, D-14), upvotes, reports posts.
-   - Sees the Outbreak Map and receives outbreak alerts for their barangay and the bordering ones.
+   - Sees the Outbreak Map (other farmers' walked farms filled by their verified reports, D-15) and receives
+     outbreak alerts when a farm of theirs is near the reports (2 km, or 5 km for Common Rust; without a recorded
+     farm, for their barangay and the bordering ones) (D-16). Opening an alert zooms to the reports and shows the
+     latest one's photo (D-17).
 2. **Administrator** (`admin`): uses the admin website.
    - Verifies or rejects shared scans and disease-tagged posts; hides, removes or restores posts and comments.
    - Reviews outbreaks, false alarms, data-poor clusters and farm overlaps.
@@ -81,7 +84,8 @@ post or share, gets no alerts, and its scans stop counting.
 - **Outbreak review and alerts.** A barangay rising to Moderate or Severe is only a *potential*
   outbreak: it opens a `pending` review and nothing is shown or sent (the maps say "Under review").
   An admin confirms or rejects it (a rejection needs a reason). Only a confirmed level is shown on
-  the maps and pushed, once, to farmers in that barangay and the bordering ones. A pending review
+  the maps and pushed, once, to farmers whose farm is near the reports (`lib/alertDistance.ts`, D-16;
+  without a recorded farm, the barangay and the bordering ones). A pending review
   whose level drops back to Mild expires. Rules: `backend/convex/lib/outbreakValidation.ts`;
   path: `docs/OUTBREAK_ALERT_TRIGGER.md`.
 - **Community.** Posts with an optional disease tag, optional photo and linked scan; comments, upvotes,

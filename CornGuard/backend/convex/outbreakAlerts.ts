@@ -8,7 +8,11 @@ import {
   confirmedLevel, displayTier, nextPendingAction, validationState,
   type AlertLevel, type OutbreakDecision,
 } from "./lib/outbreakValidation";
-import type { OutbreakTier } from "./lib/outbreakRules";
+import { OUTBREAK_RULES, type OutbreakTier } from "./lib/outbreakRules";
+import { countsTowardOutbreaks } from "./lib/farmerVerification";
+import {
+  alertDistanceM, chooseRecipients, distanceText, usablePoint, type AlertReason, type LatLng,
+} from "./lib/alertDistance";
 
 export type { AlertLevel };
 
@@ -28,31 +32,48 @@ export type { AlertLevel };
  * Report-level validation still happens first: only verified reports count toward a level
  * (panel requirement D-07).
  *
- * Recipients: every active farmer whose profile is in that barangay or one that borders it
+ * Recipients (D-16, lib/alertDistance.ts): active farmers with a farm within the disease's alert
+ * distance (2 km for Northern Leaf Blight and Gray Leaf Spot, 5 km for Common Rust) of a verified
+ * report behind the outbreak; the message names their nearest farm and how far it is. A farmer with
+ * no located farm keeps the barangay rule: their profile is in that barangay or one that borders it
  * (BARANGAY_NEIGHBORS, generated from the boundary map, so it includes border barangays of the next
  * town). Profiles hold free-typed names ("Valencia") while outbreaks use the boundary file's
  * official ones ("City of Valencia"), so both sides are compared in a normalised form.
+ *
+ * Each notification carries its outbreakId, so tapping it opens the map on that outbreak
+ * (alertFocus.ts, D-17).
  */
 
-/** The fixed message for each level; disease, place, confirmation date and precautions are filled in. */
+/**
+ * The fixed message for each level; disease, place, how close it is to the farmer, confirmation date
+ * and precautions are filled in. `near` is "1.2 km from your farm (North field)" or, for a farmer with
+ * no located farm, "in or near your barangay".
+ */
 const TEMPLATES: Record<AlertLevel, {
   type: string;
   title: (disease: string, barangay: string) => string;
-  message: (disease: string, area: string) => string;
+  message: (disease: string, area: string, near: string) => string;
 }> = {
   moderate: {
     type: "disease_awareness",
     title: (disease, barangay) => `Confirmed: ${disease} cases rising in ${barangay}`,
-    message: (disease, area) =>
-      `More corn farms than usual in ${area}, near you, have reported ${disease}. Check your field.`,
+    message: (disease, area, near) =>
+      `More corn farms than usual in ${area} have reported ${disease}, ${near}. Check your field.`,
   },
   severe: {
     type: "outbreak_alert",
     title: (disease, barangay) => `Confirmed outbreak: ${disease} in ${barangay}`,
-    message: (disease, area) =>
-      `A ${disease} outbreak in ${area}, close to your farm, was confirmed. Inspect your crops and take precautions.`,
+    message: (disease, area, near) =>
+      `A ${disease} outbreak in ${area} was confirmed, ${near}. Inspect your crops and take precautions.`,
   },
 };
+
+/** How close the outbreak is, for one recipient (see TEMPLATES). */
+function nearText(reason: AlertReason): string {
+  return reason.kind === "farm"
+    ? `${distanceText(reason.distanceM)} (${reason.farmName})`
+    : "in or near your barangay";
+}
 
 /** "Dec 4, 2026" in Philippine time. */
 export const phDate = (ms: number) =>
@@ -136,8 +157,36 @@ export function diseaseList(codes: string[]) {
   return names.length <= 1 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
 }
 
-/** Farmers in the barangay or a neighbouring one who can receive a push (active account + device). */
-export async function recipientsFor(ctx: QueryCtx, barangay: string, municipality: string) {
+/**
+ * Where the outbreak's evidence is: the locations of the verified reports of this disease in this
+ * barangay in the current 7 days, from farmers who count toward outbreaks (the same reports that
+ * raised the level). A report shared from a farm sits at the farm's pin. Seeded baseline history is
+ * left out, as on the map.
+ */
+export async function outbreakSources(ctx: QueryCtx, barangay: string, municipality: string, diseaseCode: string) {
+  const since = Date.now() - OUTBREAK_RULES.windowDays * 24 * 60 * 60 * 1000;
+  const records = await ctx.db.query("diagnosisRecords")
+    .withIndex("by_area_disease_status_time", (q) => q.eq("barangay", barangay).eq("municipality", municipality)
+      .eq("diseaseCode", diseaseCode).eq("verificationStatus", "verified").gte("capturedAt", since))
+    .take(500);
+  const counts = new Map<Id<"users">, boolean>();
+  const sources: LatLng[] = [];
+  for (const r of records) {
+    if (r.localId.startsWith("seedbase-")) continue;
+    if (!counts.has(r.userId)) counts.set(r.userId, countsTowardOutbreaks(await ctx.db.get(r.userId)));
+    if (!counts.get(r.userId)) continue;
+    const p = usablePoint(r.latitude, r.longitude);
+    if (p) sources.push(p);
+  }
+  return sources;
+}
+
+/**
+ * Who is alerted about a confirmed outbreak, and why (D-16, lib/alertDistance.ts): farmers with a farm
+ * within the disease's alert distance of the outbreak's reports, plus farmers with no located farm whose
+ * profile is in the barangay or a bordering one. `withDevice` are those who can receive a push.
+ */
+export async function recipientsFor(ctx: QueryCtx, barangay: string, municipality: string, diseaseCode: string) {
   const neighbours = BARANGAY_NEIGHBORS[`${barangay}||${municipality}`] ?? [];
   const targets = new Set([
     areaKey(barangay, municipality),
@@ -146,19 +195,34 @@ export async function recipientsFor(ctx: QueryCtx, barangay: string, municipalit
       return areaKey(b, m);
     }),
   ]);
-  // Full scan: the user table is small, and matching needs the normalised names anyway.
-  const nearby = (await ctx.db.query("users").collect()).filter(
-    (u) => u.accountStatus !== "suspended" && !!u.barangay && targets.has(areaKey(u.barangay, u.municipality ?? "")),
-  );
-  const withDevice: Doc<"users">[] = [];
-  for (const user of nearby) {
+  // Full scans: the user and farm tables are small, and matching needs the normalised names anyway.
+  const users = (await ctx.db.query("users").collect()).filter((u) => u.accountStatus !== "suspended");
+  const farmsByOwner = new Map<Id<"users">, Doc<"farms">[]>();
+  for (const f of await ctx.db.query("farms").take(5000)) {
+    if (f.reviewStatus === "rejected") continue; // not accepted as the farmer's farm
+    farmsByOwner.set(f.ownerId, [...(farmsByOwner.get(f.ownerId) ?? []), f]);
+  }
+  const sources = await outbreakSources(ctx, barangay, municipality, diseaseCode);
+  const chosen = chooseRecipients({
+    sources,
+    distanceM: alertDistanceM(diseaseCode),
+    candidates: users.map((u) => ({
+      userId: u._id,
+      farms: (farmsByOwner.get(u._id) ?? []).map((f) => ({
+        name: f.name, latitude: f.latitude, longitude: f.longitude, boundary: f.boundary,
+      })),
+      inAlertArea: !!u.barangay && targets.has(areaKey(u.barangay, u.municipality ?? "")),
+    })),
+  });
+  const withDevice: { user: Id<"users">; reason: AlertReason }[] = [];
+  for (const { userId, reason } of chosen) {
     const devices = await ctx.db
       .query("deviceTokens")
-      .withIndex("by_user", (q) => q.eq("userId", user._id))
+      .withIndex("by_user", (q) => q.eq("userId", userId))
       .collect();
-    if (devices.some((d) => d.active)) withDevice.push(user);
+    if (devices.some((d) => d.active)) withDevice.push({ user: userId, reason });
   }
-  return { nearby, withDevice };
+  return { nearby: chosen, withDevice, sources: sources.length };
 }
 
 /** The numbers behind a review, stored on it as `trigger` (the stats row keeps rolling afterwards). */
@@ -217,10 +281,11 @@ export const deleteOutbreaks = internalMutation({
 });
 
 /**
- * Notifies the farmers in the barangay and the bordering ones about a CONFIRMED outbreak, using its
- * level's template, the confirmation date and the disease's precautions. Scheduled by
- * admin.approveOutbreak (and devAccounts.sendTestAlert). Runs at most once per outbreak: `announcedAt`
- * is set here, and a second call does nothing.
+ * Notifies the farmers near a CONFIRMED outbreak (recipientsFor: farms within the alert distance, else
+ * the barangay rule), using its level's template, how close it is to each farmer's farm, the
+ * confirmation date and the disease's precautions. Scheduled by admin.approveOutbreak (and
+ * devAccounts.sendTestAlert). Runs at most once per outbreak: `announcedAt` is set here, and a second
+ * call does nothing.
  */
 export const sendOutbreak = internalMutation({
   args: { outbreakId: v.id("outbreaks") },
@@ -229,31 +294,36 @@ export const sendOutbreak = internalMutation({
     if (!outbreak || outbreak.status !== "confirmed" || outbreak.announcedAt !== undefined) return;
     const { barangay, municipality, diseaseCode, level } = outbreak;
     const template = TEMPLATES[level];
-    const { nearby, withDevice } = await recipientsFor(ctx, barangay, municipality);
+    const { nearby, withDevice, sources } = await recipientsFor(ctx, barangay, municipality, diseaseCode);
 
     const disease = DISEASE_LABEL[diseaseCode] ?? diseaseCode;
     const area = `${barangay}, ${municipality}`;
     const title = template.title(disease, barangay);
     const precautions = await precautionsFor(ctx, diseaseCode);
-    const message = outbreak.message?.trim() || [
-      template.message(disease, area),
+    const messageFor = (reason: AlertReason) => outbreak.message?.trim() || [
+      template.message(disease, area, nearText(reason)),
       `Confirmed by CornGuard admins on ${phDate(outbreak.confirmedAt ?? Date.now())}.`,
+      "Tap to see the reports on the map.",
       precautions ? `Precautions: ${precautions}` : null,
       "Open CornGuard > Guides for the full steps.",
     ].filter(Boolean).join(" ");
-    for (const user of withDevice) {
+    for (const { user, reason } of withDevice) {
       const notificationId: Id<"notifications"> = await ctx.db.insert("notifications", {
-        recipientUserId: user._id,
+        recipientUserId: user,
         type: template.type,
         title,
-        message,
+        message: messageFor(reason),
         diseaseCode,
+        outbreakId,
         deliveryStatus: "pending",
       });
       await ctx.scheduler.runAfter(0, internal.push.sendNotification, { notificationId });
     }
     await ctx.db.patch(outbreakId, { recipientsNotified: withDevice.length, announcedAt: Date.now() });
-    console.log(`${level} outbreak confirmed: ${disease} in ${area} -> ${nearby.length} farmer(s) nearby, ${withDevice.length} notified`);
+    const byFarm = nearby.filter((r) => r.reason.kind === "farm").length;
+    console.log(`${level} outbreak confirmed: ${disease} in ${area} (${sources} located report(s), ` +
+      `${alertDistanceM(diseaseCode) / 1000} km) -> ${byFarm} farmer(s) with a farm in range, ` +
+      `${nearby.length - byFarm} by barangay, ${withDevice.length} notified`);
   },
 });
 

@@ -4,9 +4,9 @@
     <string name="notification_channel_alerts_name">Community &amp; Outbreak Alerts</string>
     <string name="notification_channel_alerts_description">Replies, upvotes, and area disease alerts.</string>
     <string name="notification_channel_outbreak_name">Outbreak Alerts</string>
-    <string name="notification_channel_outbreak_description">Severe crop disease outbreaks in or near your barangay.</string>
+    <string name="notification_channel_outbreak_description">Confirmed severe crop disease outbreaks near your farm (or your barangay, if you have no farm recorded).</string>
     <string name="notification_channel_awareness_name">Disease Awareness</string>
-    <string name="notification_channel_awareness_description">A crop disease rising to a moderate level in or near your barangay.</string>
+    <string name="notification_channel_awareness_description">A crop disease confirmed at a moderate level near your farm (or your barangay, if you have no farm recorded).</string>
 
     <!-- Bottom navigation (caps 3 design: Dashboard / History / Settings) -->
     <string name="nav_history">History</string>
@@ -105,11 +105,11 @@
     <!-- My Farms on the result sheet: which farm a shared scan is filed at. -->
     <string name="result_farm_label">Which farm is this from?</string>
     <string name="result_farm_option">%1$s · %2$s</string>
-    <string name="result_farm_hint">Record your farm boundary to share this report.</string>
-    <string name="result_share_add_farm">Record a farm to share</string>
+    <string name="result_farm_hint">Reports are shared from your farm so farmers nearby get warned. Walk around your farm once to record it, then share.</string>
+    <string name="result_share_add_farm">Record my farm</string>
     <!-- Shown before sharing: what sharing reveals on the Outbreak Map. -->
-    <string name="result_share_location_farm">Sharing puts this report on the Outbreak Map at %1$s\'s exact location, with your name, so nearby farmers can see who reported it and how close it is.</string>
-    <string name="result_share_location_phone">Sharing puts this report on the Outbreak Map at the exact spot where you scanned it, with your name, so nearby farmers can see who reported it and how close it is.</string>
+    <string name="result_share_location_farm">Sharing puts this report on the Outbreak Map at %1$s\'s exact location, with your name, so nearby farmers can see who reported it and how close it is. If it becomes part of a confirmed outbreak, its photo is shown to the farmers who are alerted.</string>
+    <string name="result_share_location_phone">Sharing puts this report on the Outbreak Map at the exact spot where you scanned it, with your name, so nearby farmers can see who reported it and how close it is. If it becomes part of a confirmed outbreak, its photo is shown to the farmers who are alerted.</string>
     <string name="result_no_treatment">No reference content is available for this disease on this device yet.</string>
 
     <!-- Full details sheet -->
@@ -264,7 +264,7 @@
     <string name="onboarding_16_title">The Outbreak Map</string>
     <string name="onboarding_16_body">Each barangay is coloured by this week\'s outbreak level. ① Search for a place, ② switch between map and satellite, ③ zoom in or out (or pinch), and ④ open the Legend. ⑤ outlines your own barangay.</string>
     <string name="onboarding_17_title">Reading the colours</string>
-    <string name="onboarding_17_body">① The darker the colour, the higher the level: Moderate is about 2× the usual for that barangay, Severe about 3×. ② Hatched means not enough data yet. ③ The pin is your own farm. Dashed brown outlines are other farmers\' walked farms.</string>
+    <string name="onboarding_17_body">① The darker the colour, the higher the level: Moderate is about 2× the usual for that barangay, Severe about 3×. ② Hatched means not enough data yet. ③ The pin is your own farm. Dashed brown outlines are other farmers\' walked farms; one is filled when a verified disease report was shared from it.</string>
     <string name="onboarding_18_title">Tap a barangay</string>
     <string name="onboarding_18_body">① Tap any barangay to outline it. ② The panel below shows its name, its town and its level this week.</string>
     <string name="onboarding_19_title">Choose a disease</string>
@@ -375,6 +375,7 @@
     <string name="farm_pending_review">Pending review</string>
     <string name="farm_not_accepted_reason">Not accepted: %1$s</string>
     <string name="farm_focus_missing">This farm can\'t be shown on the map right now.</string>
+    <string name="map_outbreak_focus_unavailable">This outbreak can\'t be shown right now. It may no longer be confirmed, or CornGuard can\'t be reached. The map shows the current levels.</string>
     <string name="farm_boundary_mode_map">Draw polygon</string>
     <string name="select_map_title">Draw polygon</string>
     <string name="select_map_instruction">Tap the map to draw your farm boundary: mark each corner in order around the edge. The estimated farm size appears below as you draw.</string>
