@@ -30,6 +30,7 @@ export const mine = query({
       message: n.message,
       relatedPostId: n.relatedPostId ?? null,
       diseaseCode: n.diseaseCode ?? null,
+      outbreakId: n.outbreakId ?? null,
       createdAt: n._creationTime,
       read: n.readAt !== undefined,
     }));

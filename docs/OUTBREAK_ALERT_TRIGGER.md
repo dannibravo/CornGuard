@@ -9,7 +9,7 @@ This explains the path from a farmer's scan to a farmer-facing outbreak alert. T
 3. The recompute counts the recent farms and compares them with the barangay's own baseline.
 4. If the level reaches **Moderate** or **Severe**, an admin review is opened. Nothing is sent to farmers yet.
 5. An admin confirms or rejects the review on the admin site.
-6. Only a **confirmed** level is shown on the maps and pushed to farmers, once.
+6. Only a **confirmed** level is shown on the maps and pushed, once, to farmers whose farm is near the reports (or, without a recorded farm, who live in or next to the barangay).
 
 ## Step by step
 
@@ -83,10 +83,15 @@ Until approval, the maps show the area as "Under review" rather than its level (
 
 This runs once per outbreak (guarded by `announcedAt`).
 
-- **Recipients:** active, non-suspended farmers whose profile barangay is the same as the outbreak barangay or a bordering one (`BARANGAY_NEIGHBORS`). Names are compared in normalised form. Only farmers with an active device token receive a push.
+- **Recipients (D-16, 2026-12-08):** active, non-suspended farmers, chosen by `chooseRecipients` in `lib/alertDistance.ts`:
+  - A farmer with a recorded farm (walked outline or pin) is alerted when one of their farms is within the disease's **alert distance** of a verified report behind the outbreak (the last 7 days, the same reports that count toward the level). The distance is measured to the farm's edge, or to its pin. Alert distances: **2 km** for Northern Leaf Blight and Gray Leaf Spot, **5 km** for Common Rust (development values, pending expert approval).
+  - A farmer with no located farm is alerted by the old rule: profile barangay the same as the outbreak barangay or a bordering one (`BARANGAY_NEIGHBORS`), names compared in normalised form. The same rule is used for everyone if no report behind the outbreak has a usable location.
+  - Rejected farms are ignored. Only farmers with an active device token receive a push; every recipient gets the inbox entry.
+- **Message:** says how far the report is from the farmer's nearest farm and names it ("1.2 km from your farm (Lower field)"), or "in or near your barangay" under the old rule.
+- **Opening it (D-17):** the notification carries the outbreak's id (`outbreakId`, push field `outbreak_id`). The app selects the disease and the barangay, zooms to the verified reports, pulses the latest one and opens its card with the photo (`alertFocus.forOutbreak`, signed-in users, confirmed outbreaks only).
 - **Moderate** → type `disease_awareness`, title "Confirmed: … cases rising in …".
 - **Severe** → type `outbreak_alert`, title "Confirmed outbreak: … in …".
-- **Message:** the template, the confirmation date, and the first sentences of the disease's prevention steps, unless the admin wrote a custom message.
+- **Message body:** the template, the confirmation date, "Tap to see the reports on the map.", and the first sentences of the disease's prevention steps, unless the admin wrote a custom message.
 
 Each notification is stored and then sent through `push.sendNotification`.
 
@@ -106,6 +111,7 @@ All values are in `OUTBREAK_RULES` (`lib/outbreakRules.ts`). They are developmen
 | `moderateScore` / `severeScore` | 2 / 4 |
 | Confirmation window | 14 days |
 | Rejection hold | 14 days |
+| Alert distance (`lib/alertDistance.ts`) | 2 km (Northern Leaf Blight, Gray Leaf Spot), 5 km (Common Rust) |
 
 ## Research behind this design
 

@@ -2,6 +2,7 @@ package com.cornguard.app.data.repository.convex
 
 import com.cornguard.app.data.model.BarangayStat
 import com.cornguard.app.data.model.CommunityFarm
+import com.cornguard.app.data.model.CommunityFarmReport
 import com.cornguard.app.data.model.HeatmapAggregate
 import com.cornguard.app.data.model.MapReport
 import com.cornguard.app.data.remote.convex.BarangayStatDto
@@ -25,6 +26,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
 
 /**
  * Map/area data from Convex, plus device-token registration for push. Area topics stay on FCM
@@ -139,7 +142,16 @@ class ConvexGisRepository(
                         municipality = it.municipality,
                         latitude = it.latitude,
                         longitude = it.longitude,
-                        boundary = it.boundary.map { p -> p.lat to p.lng }
+                        boundary = it.boundary.map { p -> p.lat to p.lng },
+                        reports = it.reports.map { r ->
+                            CommunityFarmReport(
+                                diseaseCode = r.diseaseCode,
+                                count = r.count.toInt(),
+                                latestAt = r.latestAt.toLong(),
+                                confidence = r.confidence,
+                                active = r.active
+                            )
+                        }
                     )
                 }
             }
@@ -147,6 +159,11 @@ class ConvexGisRepository(
     override suspend fun getDemoFarmAreasJson(): String {
         val rows = client.queryOnce<JsonArray>("demoFarmAreas:list")
         return withContext(Dispatchers.Default) { rows.toString() }
+    }
+
+    override suspend fun getAlertFocusJson(outbreakId: String): String? {
+        val focus = client.queryOnce<JsonElement>("alertFocus:forOutbreak", mapOf("outbreakId" to outbreakId))
+        return if (focus is JsonObject) focus.toString() else null
     }
 
     override fun observeMapReports(): Flow<List<MapReport>> =

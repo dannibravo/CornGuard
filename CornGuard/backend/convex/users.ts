@@ -8,6 +8,7 @@ import { bboxOf } from "./lib/farmOverlap";
 import { ownProfile, profileForViewer } from "./lib/profileVisibility";
 import { findOverlaps, recordPendingOverlaps } from "./farmOverlaps";
 import { isKnownBarangay } from "./outbreakAlerts";
+import { recentDiseaseReports, stageOf } from "./diagnosisRecords";
 
 /** Shape returned to the app for `AuthUser` / `UserProfile`. */
 async function toProfile(ctx: QueryCtx, user: Doc<"users">) {
@@ -206,6 +207,12 @@ export const deleteFarm = mutation({
  * name only (never email, phone or account id). Pin-only farms have no outline and are left out,
  * as on the admin map (admin.walkedFarms). The caller's own farms come from the phone instead
  * (FarmRepository), so they are skipped here; so are suspended accounts' farms.
+ *
+ * Farm-level map (panel revision 1, D-15): each farm also carries the verified disease reports shared
+ * from it in the last 28 days, one row per disease (count, newest date, highest AI confidence, and
+ * whether one falls in the current 7 days). These reports are already public on the map at the farm's
+ * pin with the owner's name; this only ties them to the outline. The outbreak level itself is still
+ * decided per barangay (D-07); the map shows the barangay's level for each disease on the farm card.
  */
 export const communityFarms = query({
   args: {},
@@ -213,6 +220,19 @@ export const communityFarms = query({
     const me = await currentUserId(ctx);
     if (!me) return [];
     const farms = await ctx.db.query("farms").take(2000);
+    // Verified disease reports of the last 28 days, by the farm they were shared from.
+    const reportsByFarm = new Map<Id<"farms">, Map<string, { count: number; latestAt: number; confidence: number; active: boolean }>>();
+    for (const r of await recentDiseaseReports(ctx, undefined)) {
+      if (!r.farmId) continue;
+      const byDisease = reportsByFarm.get(r.farmId) ?? new Map();
+      const row = byDisease.get(r.diseaseCode) ?? { count: 0, latestAt: 0, confidence: 0, active: false };
+      row.count++;
+      row.latestAt = Math.max(row.latestAt, r.capturedAt);
+      row.confidence = Math.max(row.confidence, r.confidence);
+      row.active = row.active || stageOf(r.capturedAt) === "active";
+      byDisease.set(r.diseaseCode, row);
+      reportsByFarm.set(r.farmId, byDisease);
+    }
     const owners = new Map<Id<"users">, Doc<"users"> | null>();
     const out = [];
     for (const f of farms) {
@@ -231,6 +251,7 @@ export const communityFarms = query({
         latitude: f.latitude ?? null,
         longitude: f.longitude ?? null,
         boundary: f.boundary,
+        reports: [...(reportsByFarm.get(f._id) ?? new Map()).entries()].map(([diseaseCode, row]) => ({ diseaseCode, ...row })),
       });
     }
     return out;

@@ -14,6 +14,11 @@
  * - A shared report also shows the reporter's profile name (instructor's requirement), and only
  *   that: never their email, phone or account id. The app says this next to the Share button too.
  *   Admins who need more (cluster investigation, dispute resolution) use `admin.mapReports`.
+ * - Widened 2026-12-08 (D-17, instructor approval pending): for a **confirmed** outbreak, signed-in
+ *   users who open its alert see the latest verified report's **photo**, AI confidence, reporter's
+ *   profile name and farm name (walked farms only) (`alertFocus.forOutbreak`). Other reports' photos
+ *   stay with the admins. The app says so next to the Share button.
+ * - A walked farm's card lists the verified disease reports shared from it (D-15, `users.communityFarms`).
  *
  * This replaces the Nov 2026 rule that moved everyone else's reports to the barangay centroid and
  * hid the reporter: a centroid can't tell a farmer whether a report is next to their field.

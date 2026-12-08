@@ -103,7 +103,20 @@ data class CommunityFarm(
     val latitude: Double?,
     val longitude: Double?,
     /** The walked edge as (lat, lng) pairs, at least 3. */
-    val boundary: List<Pair<Double, Double>>
+    val boundary: List<Pair<Double, Double>>,
+    /** Verified disease reports shared from this farm in the last 4 weeks (D-15). */
+    val reports: List<CommunityFarmReport> = emptyList()
+)
+
+/** One disease's verified reports shared from a community farm; colours the farm on the map (D-15). */
+data class CommunityFarmReport(
+    val diseaseCode: String,
+    val count: Int,
+    val latestAt: Long,
+    /** Highest AI confidence among them, 0..1. */
+    val confidence: Double,
+    /** Still inside the outbreak window. */
+    val active: Boolean
 )
 
 /**

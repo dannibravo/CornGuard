@@ -7,6 +7,8 @@ data class AppNotification(
     val title: String,
     val message: String,
     val relatedPostId: String?,
+    /** Outbreak alerts: the confirmed outbreak the Map zooms to when the alert is opened (D-17). */
+    val outbreakId: String? = null,
     val createdAt: Long,
     val read: Boolean
 ) {

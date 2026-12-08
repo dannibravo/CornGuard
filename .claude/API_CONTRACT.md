@@ -64,8 +64,9 @@ the tables are in `backend/convex/schema.ts`.
 |---|---|---|---|
 | `barangayStats:getAllStats` | query | signed in | Shown level per barangay + disease; admins can ask for baselines (`includeBaselines`) |
 | `demoFarmAreas:list` | query | signed in | Simulated demo farm areas (D-13) |
+| `alertFocus:forOutbreak` | query | signed in | A **confirmed** outbreak an alert points at: barangay, level, report points (28 days), latest report with photo URL, AI confidence, reporter's profile name, farm name (D-17). Null otherwise |
 | `barangayStats:recompute`, `recomputeAll` | internal | — | Recount one barangay + disease / all rows (daily cron) |
-| `outbreakAlerts:sendOutbreak`, `deleteOutbreaks`, `reviewEmailData` | internal | — | Send a confirmed alert; cleanup; data for review emails |
+| `outbreakAlerts:sendOutbreak`, `deleteOutbreaks`, `reviewEmailData` | internal | — | Send a confirmed alert to farms near the reports (D-16; each notification carries `outbreakId`); cleanup; data for review emails |
 
 ## 4. Community (`posts.ts`, `reports.ts`, `storage.ts`)
 
@@ -138,6 +139,7 @@ reading [CLAUDE.md](CLAUDE.md)'s "Convex Deployment Execution".
 
 - `devAccounts.ts`: `setPassword`, `purgeTestData`, `resetMapData`, `setRecordLocation`,
   `deleteRecord`, `sendTestAlert`, `backdateRecord`, `seedAreaHistory`, `seedFarmBaseline`,
+  `prepareDemoFarmers` (defense demo: demo@ .. demo6@ as Verified Farmers with farms 0 to 8 km apart),
   `storeAuthCode`, `latestAuthCode`, `deleteAccount`. Several delete data.
 - `authMigrations.ts`: `markExistingVerified` (once, on a deployment that had accounts before email verification).
 - `emailOtp.ts`, `sendEmail.ts` (`sendCode`, `sendOutbreakReview`), `pushData.ts`: used by the functions above.

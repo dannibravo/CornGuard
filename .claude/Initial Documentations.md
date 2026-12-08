@@ -135,7 +135,7 @@ with centralised tracking and analysis.
 | Works without internet; local storage | Offline scan, Room history and guides, offline share queue |
 | Farms, owners, locations; records per farm | `farms` table (D-03), scans filed at a farm, GPS-walked boundaries |
 | Disease + coordinates, mapping, heat maps | Shared reports at exact location, Outbreak Map (Heat \| Farms), D-13 demo layer |
-| Notify nearby farms | Alerts to the barangay and its bordering barangays |
+| Notify nearby farms | Alerts to farms within 2 km (5 km for Common Rust) of the reports; without a recorded farm, the barangay and its bordering barangays (D-16) |
 | Safeguards against false reports | Auto-verify only at 80%+ with a photo; admin review of scans; admin confirmation before any alert; baselines and minimum farm/farmer counts |
 | Outbreak declaration parameters with experts | Development values in `lib/outbreakRules.ts`; **expert approval still open (D-07)**; proposals in `OUTBREAK_THRESHOLD_AND_DURATION.md` and `OUTBREAK_DECLARATION_AND_MAO_REFERRAL.md` |
 | Qualified validators, field validation | **Open (D-12)**: [TODO: validators, field test plan and results] |
@@ -143,6 +143,34 @@ with centralised tracking and analysis.
 | Web-based monitoring | Admin website (`CornGuard/admin-web/`); D-09 not yet recorded |
 | Technology stack justified | Convex replaced Firebase (D-01); [TODO: justification text in the manuscript] |
 | DFD / ERD revisions | [TODO: status]; guidance in `CornGuard/claude/16_UI_UX_AND_DIAGRAM_REVISION_GUIDE.md` |
+
+# **Panel revision list (received [TODO: date and source, e.g. which defense or consultation])**
+
+Received in Bisaya and recorded here in English by the developer team on 2026-12-08. Status as of
+2026-12-08, branch `feature/panel-revisions`.
+
+| # | Revision | Status |
+|---|---|---|
+| 1 | Show the outbreak map farm by farm | Built: walked farms are filled by their verified reports; the level stays per barangay (D-15) |
+| 2 | Alert only the farms near an outbreak | Built: 2 km / 5 km from the reports, after admin confirmation (D-16); distances need expert approval |
+| 3 | Tapping an alert shows where the outbreak is | Built: zooms to the reports and shows the latest photo (D-17); widens the privacy rule, instructor approval pending |
+| 4 | Simplify "Add a farm to share" | Text simplified on the scan result |
+| 5 | Detect whether the photo is a corn leaf | Corn gate model in the app; field test still needed |
+| 6 | Cover all disease classes | Open: model classes are fixed by the dataset (D-05); needs the team's answer |
+| 7 | Explain the baseline | `docs/OUTBREAK_DETECTION_METHOD.md` §2.3 |
+| 8 | 60% is AI confidence, not the outbreak threshold | `docs/OUTBREAK_DETECTION_METHOD.md` §2.2 |
+| 9 | Why weekly | `docs/OUTBREAK_DETECTION_METHOD.md` §2.4; citations and MAO practice still [TODO] |
+| 10 | Feature-by-feature testing | Open: test plan |
+| 11 | Standard UAT instrument (SUS, ISO/IEC 25010, TAM) | Open: the team chooses the instrument |
+| 12 | Same model version in UAT | Open: freeze `cornguard_mobilenetv2_v5` for UAT |
+| 13 | Architecture diagram | Open: paper |
+| 14 | DFD | Open: paper |
+| 15 | Database consistent with the paper | Open: audit of `schema.ts` against the ERD |
+| 16 | Wireframes match the app | Open: paper |
+| 17 | Demo accounts for the defense | Built: `node scripts/alert-scenarios.mjs farms <barangay> <municipality>` |
+| 18 | Usability | Partly: shorter share text; a full text review is open |
+| 19 | Paper matches the system | Open: paper |
+| 20 | One consolidated testing table | Open: test plan |
 
 # **Interviews and consultations**
 

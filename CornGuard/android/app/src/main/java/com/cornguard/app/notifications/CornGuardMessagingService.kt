@@ -24,7 +24,8 @@ import kotlinx.coroutines.launch
  *
  * Accepts either a `notification` payload (title/body) or a plain `data` payload with `title` and
  * `body` (or `message`) keys; the backend sends data-only messages. Tapping one marks its inbox
- * entry (the Dashboard bell) read and opens the Outbreak Map or the replied-to post.
+ * entry (the Dashboard bell) read and opens the Outbreak Map (zoomed to the confirmed outbreak's
+ * reports, D-17) or the replied-to post.
  */
 class CornGuardMessagingService : FirebaseMessagingService() {
 
@@ -54,7 +55,8 @@ class CornGuardMessagingService : FirebaseMessagingService() {
                 else -> Level.NONE
             },
             notificationId = message.data["notification_id"]?.takeIf { it.isNotBlank() },
-            relatedPostId = message.data["related_post_id"]?.takeIf { it.isNotBlank() }
+            relatedPostId = message.data["related_post_id"]?.takeIf { it.isNotBlank() },
+            outbreakId = message.data["outbreak_id"]?.takeIf { it.isNotBlank() }
         )
     }
 
@@ -71,7 +73,8 @@ class CornGuardMessagingService : FirebaseMessagingService() {
         body: String,
         level: Level,
         notificationId: String?,
-        relatedPostId: String?
+        relatedPostId: String?,
+        outbreakId: String?
     ) {
         ensureChannels()
 
@@ -82,6 +85,7 @@ class CornGuardMessagingService : FirebaseMessagingService() {
             .putExtra(MainActivity.EXTRA_OPEN_MAP, isDiseaseAlert)
             .putExtra(MainActivity.EXTRA_NOTIFICATION_ID, notificationId)
             .putExtra(MainActivity.EXTRA_POST_ID, relatedPostId)
+            .putExtra(MainActivity.EXTRA_OUTBREAK_ID, outbreakId)
         // One request code per notification, so stacked notifications keep their own extras.
         val contentIntent = PendingIntent.getActivity(
             this,

@@ -380,6 +380,8 @@ export default defineSchema({
     relatedPostId: v.optional(v.string()),
     relatedRecordId: v.optional(v.string()),
     diseaseCode: v.optional(v.string()),
+    /** Outbreak alerts: the confirmed outbreak, so tapping the alert opens the map on it (alertFocus.ts). */
+    outbreakId: v.optional(v.id("outbreaks")),
     deliveryStatus: v.union(v.literal("pending"), v.literal("sent"), v.literal("failed")),
     readAt: v.optional(v.number()),
   }).index("by_recipient", ["recipientUserId"]),

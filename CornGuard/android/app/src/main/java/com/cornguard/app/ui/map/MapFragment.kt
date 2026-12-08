@@ -64,6 +64,7 @@ class MapFragment : Fragment() {
     private var signedIn = false
     private var keyboardOpen = false
     private var demoLoading = false
+    private var outbreakFocusLoading = false
     private var latestStats: List<BarangayStat>? = null
     /** The signed-in farmer's own farms (My Farms), drawn with the brand colour. */
     private var latestFarms: List<Farm> = emptyList()
@@ -111,6 +112,7 @@ class MapFragment : Fragment() {
         attachWebView()
         watchKeyboard()
         observeAuthState()
+        observeOutbreakFocus()
     }
 
     /** The map's credits, kept off the map itself (OpenStreetMap's licence requires them somewhere visible). */
@@ -264,6 +266,41 @@ class MapFragment : Fragment() {
         pushDemoFarmAreas()
         pushSelection()
         applyFarmFocus()
+        applyOutbreakFocus()
+    }
+
+    /** An alert opened while this screen is already showing (or before the page has loaded). */
+    private fun observeOutbreakFocus() {
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                OutbreakFocus.pending.collect { id -> if (id != null) applyOutbreakFocus() }
+            }
+        }
+    }
+
+    /**
+     * Opened from an outbreak alert (panel revision 3, D-17): picks the outbreak's disease, then zooms
+     * to its verified reports and opens the latest one's card (photo, confidence, reporter). Needs the
+     * server; offline, or when the outbreak is no longer confirmed, the map stays as it is with a note.
+     */
+    private fun applyOutbreakFocus() {
+        if (!pageReady || _binding == null || outbreakFocusLoading) return
+        val outbreakId = OutbreakFocus.take() ?: return
+        outbreakFocusLoading = true
+        viewLifecycleOwner.lifecycleScope.launch {
+            val json = runCatchingCancellable { ServiceLocator.gisRepository.getAlertFocusJson(outbreakId) }.getOrNull()
+            outbreakFocusLoading = false
+            if (_binding == null || !pageReady) return@launch
+            if (json == null) {
+                showFocusMessage(R.string.map_outbreak_focus_unavailable)
+                return@launch
+            }
+            val code = runCatching { JSONObject(json).optString("diseaseCode") }.getOrNull()
+            if (code != null && code in DiseaseCode.ALL && code != DiseaseCode.HEALTHY) selectDisease(code)
+            MapWebViewHolder.evaluate("window.focusOutbreak($json)") { result ->
+                if (result != "true") showFocusMessage(R.string.map_outbreak_focus_unavailable)
+            }
+        }
     }
 
     /** Shows the farm picked on the Profile, once: its boundary highlighted (or its pin), and its name. */
@@ -616,6 +653,18 @@ class MapFragment : Fragment() {
                     f.longitude?.let { put("longitude", it) }
                     put("boundary", JSONArray().apply {
                         f.boundary.forEach { (lat, lng) -> put(JSONArray().put(lat).put(lng)) }
+                    })
+                    // Colours the farm and fills its card (D-15).
+                    put("reports", JSONArray().apply {
+                        f.reports.forEach { r ->
+                            put(JSONObject().apply {
+                                put("diseaseCode", r.diseaseCode)
+                                put("count", r.count)
+                                put("latestAt", r.latestAt)
+                                put("confidence", r.confidence)
+                                put("active", r.active)
+                            })
+                        }
                     })
                 })
             }
