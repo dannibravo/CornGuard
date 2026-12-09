@@ -50,6 +50,10 @@ import java.io.File
  * be shared to the Community / Outbreak Map; the button uploads it to the farmer's records instead
  * (stored on the server, never on the map), queued the same way when offline. A guest scan ([newPreview]) isn't saved at all: the sheet just
  * shows the result.
+ *
+ * A scan taken with "Take photo anyway" that the corn gate still rejected
+ * ([DiagnosisRecordEntity.cornUnsure], D-18) says "Not sure this is a corn leaf", offers a retake,
+ * and has no share or upload button: it stays on this phone.
  */
 class ResultBottomSheet : CornGuardBottomSheet() {
 
@@ -61,6 +65,8 @@ class ResultBottomSheet : CornGuardBottomSheet() {
     private val preview: Boolean get() = requireArguments().getBoolean(ARG_PREVIEW)
     /** Taken away from every farm: can only be uploaded to the farmer's records. */
     private var outsideFarm = false
+    /** "Take photo anyway" and the corn gate found no corn leaf (D-18): kept on this phone only. */
+    private var cornUnsure = false
     private var sharedToCloud = false
     /** Waiting in the offline share queue (live from Room). */
     private var shareQueued = false
@@ -127,7 +133,7 @@ class ResultBottomSheet : CornGuardBottomSheet() {
     private fun renderFarmChoice() {
         val b = _binding ?: return
         val signedIn = ServiceLocator.authRepository.getCurrentUser() != null
-        val open = !sharedToCloud && !shareQueued
+        val open = !sharedToCloud && !shareQueued && !cornUnsure
         val choosing = open && farms.isNotEmpty() && !outsideFarm
         b.resultFarmLabel.visibility = if (choosing) View.VISIBLE else View.GONE
         b.resultFarmChooser.visibility = if (choosing) View.VISIBLE else View.GONE
@@ -144,7 +150,7 @@ class ResultBottomSheet : CornGuardBottomSheet() {
     /** Signed in, not shared yet, and no farm to file it at: the share button adds a farm instead. */
     private fun needsFarm(): Boolean =
         ServiceLocator.authRepository.getCurrentUser() != null && !sharedToCloud && !shareQueued &&
-            !outsideFarm && selectedFarm == null
+            !outsideFarm && !cornUnsure && selectedFarm == null
 
     /** Opens the farm boundary recorder (My Farms). The scan waits in History; share it from there afterwards. */
     private fun addFarmFirst() = navigateTo(R.id.farmBoundaryFragment)
@@ -207,6 +213,16 @@ class ResultBottomSheet : CornGuardBottomSheet() {
         } else if (reviewed) {
             binding.resultLowConfidenceText.text = getString(R.string.result_medium_body)
         }
+        // D-18: "Take photo anyway" and the gate found no corn leaf. This notice replaces the others.
+        if (record.cornUnsure) {
+            binding.resultLowConfidence.visibility = View.VISIBLE
+            binding.resultRetakeButton.visibility = View.VISIBLE
+            binding.resultLowConfidenceText.text = buildSpannedString {
+                bold { append(getString(R.string.result_corn_unsure_title)) }
+                append(' ')
+                append(getString(R.string.result_corn_unsure_body))
+            }
+        }
         binding.resultThumbnail.load(File(record.imageUriOrLocalPath)) { crossfade(true) }
 
         renderLocation(record)
@@ -230,6 +246,7 @@ class ResultBottomSheet : CornGuardBottomSheet() {
         shareQueued = record.isShareQueued
         shareLastError = record.shareLastError
         outsideFarm = record.outsideFarm
+        cornUnsure = record.cornUnsure
         renderShareState()
     }
 
@@ -249,7 +266,8 @@ class ResultBottomSheet : CornGuardBottomSheet() {
             barangay = null,
             municipality = null,
             province = null,
-            modelVersion = args.getString(ARG_MODEL_VERSION).orEmpty()
+            modelVersion = args.getString(ARG_MODEL_VERSION).orEmpty(),
+            cornUnsure = args.getBoolean(ARG_CORN_UNSURE)
         )
         bind(record)
         listOf(
@@ -354,6 +372,14 @@ class ResultBottomSheet : CornGuardBottomSheet() {
     private fun renderShareState() {
         val b = _binding ?: return
         if (preview) return
+        if (cornUnsure) {
+            // Never shared or uploaded (D-18): no button, only where it is kept.
+            b.shareToCommunityButton.visibility = View.GONE
+            b.shareCancelButton.visibility = View.GONE
+            b.resultSavedNote.setText(R.string.result_saved_corn_unsure)
+            renderFarmChoice()
+            return
+        }
         b.shareToCommunityButton.isEnabled = !sharedToCloud && !shareQueued && !sharing
         b.shareToCommunityButton.setText(
             when {
@@ -402,6 +428,11 @@ class ResultBottomSheet : CornGuardBottomSheet() {
             if (record == null) {
                 setSharing(false)
                 showShareError(R.string.result_share_failed)
+                return@launch
+            }
+            if (record.cornUnsure) {
+                // Not offered for these (D-18); refused here too in case the button was ever shown.
+                setSharing(false)
                 return@launch
             }
             if (record.outsideFarm) {
@@ -559,6 +590,7 @@ class ResultBottomSheet : CornGuardBottomSheet() {
         private const val ARG_IMAGE_PATH = "imagePath"
         private const val ARG_CAPTURED_AT = "capturedAt"
         private const val ARG_MODEL_VERSION = "modelVersion"
+        private const val ARG_CORN_UNSURE = "cornUnsure"
 
         fun newInstance(localId: Long) = ResultBottomSheet().apply {
             arguments = bundleOf(ARG_LOCAL_ID to localId)
@@ -571,7 +603,8 @@ class ResultBottomSheet : CornGuardBottomSheet() {
             confidence: Float,
             imagePath: String,
             capturedAt: Long,
-            modelVersion: String
+            modelVersion: String,
+            cornUnsure: Boolean = false
         ) = ResultBottomSheet().apply {
             arguments = bundleOf(
                 ARG_PREVIEW to true,
@@ -580,7 +613,8 @@ class ResultBottomSheet : CornGuardBottomSheet() {
                 ARG_CONFIDENCE to confidence,
                 ARG_IMAGE_PATH to imagePath,
                 ARG_CAPTURED_AT to capturedAt,
-                ARG_MODEL_VERSION to modelVersion
+                ARG_MODEL_VERSION to modelVersion,
+                ARG_CORN_UNSURE to cornUnsure
             )
         }
     }

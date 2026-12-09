@@ -67,7 +67,10 @@ import kotlinx.coroutines.withContext
  * light, glare, holding still), with unclear parts of the box shaded and one hint shown. Anything
  * that isn't corn is ignored: no shading or photo advice, only "Looking for a corn leaf…", and a
  * photo that fails the corn check after it is taken is deleted while the camera keeps looking
- * (no error, nothing analysed or saved). There is no
+ * (no error, nothing analysed or saved). The gate can miss a real corn leaf, so after
+ * [CaptureConfig.manualCaptureAfterChecks] checks without one a "Take photo anyway" button appears
+ * ([ManualCaptureOffer], D-18); a photo taken with it that the gate still rejects is analysed and
+ * saved marked [DiagnosisRecordEntity.cornUnsure] (not sure it's corn, never shared). There is no
  * shutter button: once the checks pass on a few checks in a row ([AutoCapture]), the photo is taken
  * by itself. The corn gate checks both the whole view and the box (a close-up alone lets other
  * plants' leaves through, see [checkAll]). Only the box is classified and saved, because soil, sky and hands
@@ -95,6 +98,8 @@ class ScanFragment : Fragment() {
     private var camera: LeafCameraController? = null
     private var captureConfig: CaptureConfig? = null
     private var autoCapture: AutoCapture? = null
+    /** When to show "Take photo anyway" (D-18): the corn gate has found no corn leaf for a while. */
+    private var manualOffer: ManualCaptureOffer? = null
 
     /**
      * Opening the Scan tab (bottom bar or Home's "Scan corn leaf") opens the camera at once, with
@@ -151,6 +156,7 @@ class ScanFragment : Fragment() {
         requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, closeFrameStepOnBack)
         requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, closeCameraOnBack)
         binding.scanCameraClose.setOnClickListener { closeLiveCamera() }
+        binding.scanCameraManualButton.setOnClickListener { takeLivePhoto(manual = true) }
     }
 
     override fun onResume() {
@@ -231,6 +237,8 @@ class ScanFragment : Fragment() {
         b.scanCameraLegend.visibility = View.INVISIBLE
         b.scanCameraHint.setText(R.string.scan_camera_starting)
         autoCapture = AutoCapture(config.autoCaptureReadyChecks)
+        manualOffer = ManualCaptureOffer(config.manualCaptureAfterChecks)
+        showManualCapture(false)
         b.scanCameraLayer.visibility = View.VISIBLE
         closeCameraOnBack.isEnabled = true
         // The preview's ViewPort exists only once it is laid out.
@@ -260,6 +268,8 @@ class ScanFragment : Fragment() {
         val decision = status.decision
         val auto = autoCapture ?: return
         val takeNow = auto.onCheck(decision)
+        // D-18: the gate can miss a real corn leaf; after a while the farmer may take the photo anyway.
+        showManualCapture(manualOffer?.onCheck(decision) == true && !takeNow)
         // Not corn = ignored: no shaded cells and no photo advice, only "looking for a corn leaf".
         // The quality grid appears once a corn leaf is in the box.
         if (decision.cornDetected) {
@@ -284,8 +294,16 @@ class ScanFragment : Fragment() {
         if (takeNow) takeLivePhoto()
     }
 
+    private fun showManualCapture(show: Boolean) {
+        val b = _binding ?: return
+        val visibility = if (show) View.VISIBLE else View.GONE
+        b.scanCameraManualNote.visibility = visibility
+        b.scanCameraManualButton.visibility = visibility
+    }
+
     private fun closeLiveCamera() {
         camera?.stop()
+        showManualCapture(false)
         val b = _binding ?: return
         b.scanCameraLayer.visibility = View.GONE
         b.scanBoxOverlay.clear()
@@ -295,11 +313,15 @@ class ScanFragment : Fragment() {
     /**
      * Taken by itself once the leaf box is ready ([AutoCapture]): the photo, then the corn gate (a
      * non-corn photo is dropped and the camera keeps looking), then the GPS/farm check, then the model.
+     *
+     * [manual] = "Take photo anyway" (D-18): the photo is kept even if the gate finds no corn leaf in
+     * it; the result is then marked "not sure this is a corn leaf" and can't be shared.
      */
-    private fun takeLivePhoto() {
+    private fun takeLivePhoto(manual: Boolean = false) {
         val controller = camera ?: return
         val config = captureConfig ?: return
         controller.pause(true)
+        showManualCapture(false)
         val takenAt = System.currentTimeMillis()
         val dir = File(requireContext().cacheDir, "scan_capture").apply { mkdirs() }
         dir.listFiles()?.forEach { it.delete() }
@@ -308,7 +330,7 @@ class ScanFragment : Fragment() {
         setProcessing(true, R.string.scan_camera_capturing)
         controller.takePhoto(
             file,
-            onSaved = { saved -> onLivePhoto(saved, takenAt, config) },
+            onSaved = { saved -> onLivePhoto(saved, takenAt, config, manual) },
             onFailed = {
                 setProcessing(false)
                 autoCapture?.reset()
@@ -318,7 +340,7 @@ class ScanFragment : Fragment() {
         )
     }
 
-    private fun onLivePhoto(file: File, takenAt: Long, config: CaptureConfig) {
+    private fun onLivePhoto(file: File, takenAt: Long, config: CaptureConfig, manual: Boolean) {
         clearError()
         viewLifecycleOwner.lifecycleScope.launch {
             val photo = withContext(Dispatchers.IO) {
@@ -339,7 +361,8 @@ class ScanFragment : Fragment() {
             val isCorn = gate == null || withContext(Dispatchers.Default) {
                 runCatching { gate.checkAll(photo, leaf).isCorn }.getOrDefault(true)
             }
-            if (!isCorn) {
+            // "Take photo anyway" (D-18) keeps it, marked not sure; an automatic photo is dropped.
+            if (!isCorn && !manual) {
                 file.delete()
                 resumeLiveCamera()
                 return@launch
@@ -347,7 +370,7 @@ class ScanFragment : Fragment() {
             closeLiveCamera()
             setProcessing(false)
             val taken = resolveCapture(takenAt) ?: return@launch
-            analyze(gateViews = emptyList(), leaf = leaf, taken = taken)
+            analyze(gateViews = emptyList(), leaf = leaf, taken = taken, cornUnsure = !isCorn)
         }
     }
 
@@ -487,9 +510,10 @@ class ScanFragment : Fragment() {
 
     /**
      * [gateViews]: what the corn gate checks; every view must pass ([checkAll]). Empty = already
-     * checked (the in-app camera gates before closing, so non-corn photos never get here).
+     * checked (the in-app camera gates before closing, so non-corn photos never get here, except a
+     * "Take photo anyway" photo, which comes with [cornUnsure] = true and is saved marked so, D-18).
      */
-    private fun analyze(gateViews: List<Bitmap>, leaf: Bitmap, taken: Capture) {
+    private fun analyze(gateViews: List<Bitmap>, leaf: Bitmap, taken: Capture, cornUnsure: Boolean = false) {
         clearError()
         setProcessing(true)
         viewLifecycleOwner.lifecycleScope.launch {
@@ -515,7 +539,7 @@ class ScanFragment : Fragment() {
                         getString(R.string.scan_not_corn, (result.gate.cornProbability * 100).toInt())
                     )
                     // The saved image is the crop, so history shows what was actually analysed.
-                    is ScanOutcome.Detected -> onDetectionSuccess(leaf, result.detection, taken)
+                    is ScanOutcome.Detected -> onDetectionSuccess(leaf, result.detection, taken, cornUnsure)
                 }
             }
             outcome.onFailure { error ->
@@ -530,7 +554,7 @@ class ScanFragment : Fragment() {
         }
     }
 
-    private fun onDetectionSuccess(bitmap: Bitmap, result: DetectionResult, taken: Capture) {
+    private fun onDetectionSuccess(bitmap: Bitmap, result: DetectionResult, taken: Capture, cornUnsure: Boolean) {
         val owner = ServiceLocator.authRepository.getCurrentUser()?.uid
         viewLifecycleOwner.lifecycleScope.launch {
             if (owner == null || taken.position == null) {
@@ -542,7 +566,8 @@ class ScanFragment : Fragment() {
                     confidence = result.confidence,
                     imagePath = previewPath,
                     capturedAt = taken.takenAt,
-                    modelVersion = result.modelVersion
+                    modelVersion = result.modelVersion,
+                    cornUnsure = cornUnsure
                 ).show(childFragmentManager, ResultBottomSheet.TAG)
                 return@launch
             }
@@ -572,7 +597,8 @@ class ScanFragment : Fragment() {
                 municipality = barangay?.municipality ?: farm?.municipality,
                 province = barangay?.province ?: farm?.province,
                 modelVersion = result.modelVersion,
-                outsideFarm = farm == null
+                outsideFarm = farm == null,
+                cornUnsure = cornUnsure
             )
             val localId = ServiceLocator.diagnosisHistoryRepository.saveScan(record)
             ResultBottomSheet.newInstance(localId).show(childFragmentManager, ResultBottomSheet.TAG)

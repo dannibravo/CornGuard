@@ -147,6 +147,12 @@ camera view (100 % / 70 % / 50 %) and the 0.75 box from that view (threshold 0.5
 Whole photo alone (the fallback): 0 / 20 not corn, 71 / 101 corn. A simulation, not a validation:
 repeat with photos taken through the in-app camera, including other plants' leaves, before final claims.
 
+**"Take photo anyway" (D-18, 2026-12-08, panel revision B1-8).** The gate and its threshold are
+unchanged. After `manual_capture_after_checks` live checks without a corn leaf (15, development
+value), the camera offers a manual photo. If the gate still rejects that photo, the disease model
+runs on the box and the scan is saved with `cornUnsure`. It is shown as "Not sure this is a corn
+leaf" and is never shared or uploaded, so it never reaches outbreak counting.
+
 ## Training Augmentation
 
 Training-only augmentations described in the manuscript:

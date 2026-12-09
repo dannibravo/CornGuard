@@ -57,7 +57,9 @@ class ShareQueue(
     private suspend fun drainWhileOnline(uid: String) {
         var backoff = INITIAL_BACKOFF_MS
         while (true) {
+            // A "not sure this is corn" scan is never sent (D-18); the result sheet never queues one.
             val queued = runCatchingCancellable { history.getQueuedShares(uid) }.getOrDefault(emptyList())
+                .filterNot { it.cornUnsure }
             if (queued.isEmpty()) {
                 kicks.first() // idle until something is queued
                 continue

@@ -50,6 +50,7 @@ object CaptureConfigLoader {
             cellGlareFraction = json.getDouble("cell_glare_fraction"),
             requireCornToCapture = json.getBoolean("require_corn_to_capture"),
             autoCaptureReadyChecks = json.getInt("auto_capture_ready_checks"),
+            manualCaptureAfterChecks = json.getInt("manual_capture_after_checks"),
         )
     }
 }
