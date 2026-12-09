@@ -26,6 +26,18 @@ Newest entry first.
 
 ---
 
+## [2026-12-09] - Release v0.2.8.8 (debug)
+
+Android version bump only. No schema, API or model change.
+
+**Why:** Requested by Cristian: a new APK with Dave's Outbreak map chip fix
+(`feature/farm-boundary-v2`, `b0c3cc9`). The APK is kept outside GitHub (no GitHub Release).
+
+### 1. File: `CornGuard/android/app/build.gradle.kts`
+* `versionCode` 26 -> 27, `versionName` "0.2.8.7" -> "0.2.8.8".
+
+---
+
 ## [2026-12-09] - Release v0.2.8.7 (debug)
 
 Android version bump; backend generated types. No schema, API or model change.

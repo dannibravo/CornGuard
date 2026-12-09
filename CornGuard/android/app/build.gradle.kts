@@ -40,8 +40,8 @@ android {
         // manuscript's API-24-vs-8.0 wording is formally harmonized.
         minSdk = 26
         targetSdk = 34
-        versionCode = 26
-        versionName = "0.2.8.7"
+        versionCode = 27
+        versionName = "0.2.8.8"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
