@@ -47,8 +47,8 @@
             android:minHeight="48dp"
             android:orientation="vertical"
             android:gravity="center_vertical"
-            android:paddingHorizontal="14dp"
-            android:paddingVertical="6dp"
+            android:paddingHorizontal="10dp"
+            android:paddingVertical="2dp"
             android:screenReaderFocusable="true"
             tools:targetApi="28">
 
@@ -58,14 +58,16 @@
                 android:fontFamily="@font/inter_semibold_family"
                 android:text="@string/map_chip_title"
                 android:textColor="@color/cg_text_primary"
-                android:textSize="14sp" />
+                android:textSize="13sp" />
 
+            <!-- Hidden on screen so the chip stays clear of the Heat | Dots toggle; the text stays for screen readers. -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/map_chip_subtitle"
                 android:textColor="@color/cg_text_secondary"
-                android:textSize="12sp" />
+                android:textSize="11sp"
+                android:visibility="gone" />
         </LinearLayout>
     </FrameLayout>
 
