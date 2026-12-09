@@ -9,6 +9,7 @@
  */
 
 import type * as admin from "../admin.js";
+import type * as alertFocus from "../alertFocus.js";
 import type * as auth from "../auth.js";
 import type * as authMigrations from "../authMigrations.js";
 import type * as barangayNeighbors from "../barangayNeighbors.js";
@@ -23,6 +24,7 @@ import type * as emailOtp from "../emailOtp.js";
 import type * as farmOverlaps from "../farmOverlaps.js";
 import type * as http from "../http.js";
 import type * as lib_access from "../lib/access.js";
+import type * as lib_alertDistance from "../lib/alertDistance.js";
 import type * as lib_barangayCentroids from "../lib/barangayCentroids.js";
 import type * as lib_farmLimit from "../lib/farmLimit.js";
 import type * as lib_farmOverlap from "../lib/farmOverlap.js";
@@ -53,6 +55,7 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   admin: typeof admin;
+  alertFocus: typeof alertFocus;
   auth: typeof auth;
   authMigrations: typeof authMigrations;
   barangayNeighbors: typeof barangayNeighbors;
@@ -67,6 +70,7 @@ declare const fullApi: ApiFromModules<{
   farmOverlaps: typeof farmOverlaps;
   http: typeof http;
   "lib/access": typeof lib_access;
+  "lib/alertDistance": typeof lib_alertDistance;
   "lib/barangayCentroids": typeof lib_barangayCentroids;
   "lib/farmLimit": typeof lib_farmLimit;
   "lib/farmOverlap": typeof lib_farmOverlap;
