@@ -263,7 +263,10 @@ Do not use only PlantVillage/Kaggle test images as evidence of field suitability
 
 # 11. Farmer UAT
 
-The manuscript targets approximately 30 farmer respondents in Bukidnon.
+The UAT uses 5 farmer respondents in Bukidnon and 1 IT expert (D-19: verbal adviser approval,
+written confirmation pending; the earlier targets were about 30 farmers and at least three IT
+evaluators). This is a formative usability test: report the SUS and Likert results descriptively, for
+these farmers only, and the IT expert's ratings as one evaluator's assessment.
 
 Each farmer should perform structured tasks without development-team assistance where possible:
 

@@ -565,6 +565,51 @@ data would be a guess.
 
 ---
 
+## D-19: Farmer UAT With 5 Farmers and 1 IT Expert
+
+### Status
+**Approved verbally by the adviser, Archie O. Pachica, DIT, reported by Fabio Joseph Tugonon on
+2026-12-13; written confirmation pending.** This changes the approved methodology (manuscript Section
+3.5.3), so the written confirmation is needed before the UAT results are reported.
+
+### Source gap
+The manuscript's Section 3.5.3 set a target of 30 farmer-respondents and justified it with
+Laubheimer (2018): questionnaires such as the System Usability Scale typically need at least 20 to 30
+users for their results to generalize. It also set a minimum of three IT evaluators.
+`12_TESTING_AND_ACCEPTANCE_PLAN.md` section 11 repeated "about 30".
+
+### History
+On 2026-12-11 Dave Anthony Panes recorded 10 farmers, with at least three IT evaluators, adviser
+approval pending. The numbers below replace that. **The change to 5 and 1 was made after the forms
+had been collected:** the filled forms (farmers F01 to F05 and IT evaluator IT01) are dated 7 to 10
+December 2026.
+
+### Decision (Decision Log Template)
+- **Decision ID:** D-19
+- **Date:** 2026-12-14 (first recorded 2026-12-11)
+- **Decision:**
+  1. Farmer live testing and questionnaires use **5 farmers** (F01 to F05).
+  2. It is reported as a **formative usability test**: its main purpose is to find the problems
+     farmers meet in the field. The System Usability Scale and the Likert items are reported
+     descriptively (mean and range for these 5 farmers), never as an estimate for all corn farmers
+     in Bukidnon.
+  3. The ISO/IEC 25010 evaluation uses **1 IT expert** (IT01). It is reported as one evaluator's
+     assessment, not as the result of an expert panel.
+  4. Both small samples are stated as limitations (manuscript Section 4.5.4).
+  5. Unchanged: at least 1 qualified agricultural validator for the field labels, and the instruments
+     themselves.
+- **Approved by:** verbal approval by the adviser, reported by Fabio Joseph Tugonon on 2026-12-13;
+  written confirmation pending. Dave Anthony Panes approved recording it, 2026-12-14.
+- **Reason:** these are the numbers of respondents whose forms had been collected. A sample this small
+  can show usability problems but cannot support a generalizable SUS or ISO/IEC 25010 result.
+- **Files/contracts affected:** manuscript Sections 3.5.3 and 4.5.4 (still say 10 farmers and three
+  IT evaluators; see `MANUSCRIPT_CHECKLIST.md` items 6 and 8); the "CornGuard UAT instruments and
+  test plan" document; `12_TESTING_AND_ACCEPTANCE_PLAN.md` section 11.
+- **Migration or refactor required:** none; no code change.
+- **Still open:** the adviser's written confirmation.
+
+---
+
 ## Decision Log Template
 
 Record every resolved item using:

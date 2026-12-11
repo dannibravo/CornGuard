@@ -26,6 +26,27 @@ Newest entry first.
 
 ---
 
+## [2026-12-14] - UAT sample: 5 farmers and 1 IT expert (D-19)
+
+Docs only. No application code, schema, API or model change.
+
+**Why:** Fabio reports that the adviser verbally approved 5 farmers and 1 IT expert (2026-12-13);
+written confirmation is pending. Dave approved recording it. The targets changed after the forms for
+F01 to F05 and IT01 had been collected.
+
+### 1. File: `CornGuard/claude/03_SOURCE_ALIGNMENT_AND_DECISION_GATES.md`
+* D-19 recorded: 5 farmers, reported as a formative usability test with descriptive SUS and Likert
+  results, and 1 IT expert, reported as one evaluator's assessment. It replaces the 10-farmer version
+  of 2026-12-11, which had not been pushed.
+
+### 2. File: `CornGuard/claude/12_TESTING_AND_ACCEPTANCE_PLAN.md`
+* Section 11, Farmer UAT: 5 farmers and 1 IT expert (was about 30 farmers).
+
+**Unchanged:** at least 1 qualified agricultural validator; the UAT instruments. The manuscript is not
+changed by this commit.
+
+---
+
 ## [2026-12-14] - Checklist: Dave's approval of D-19 (item 19)
 
 Docs only. No code, schema, API or model change.
