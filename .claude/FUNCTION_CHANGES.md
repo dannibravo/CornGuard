@@ -26,6 +26,33 @@ Newest entry first.
 
 ---
 
+## [2026-12-11] - Farm text names all three ways to record a farm
+
+Android (strings only), docs. No schema, API or model change.
+
+**Why:** Requested by Dave Anthony Panes. The app's tutorial and farm prompts still said a farm is a
+dropped pin or must be walked, but the Add Farm screen (`FarmBoundaryFragment`) offers three ways to
+record the boundary: Walk with GPS, Enter coordinates and Draw polygon. The manuscript was corrected the
+same day.
+
+### 1. File: `CornGuard/android/app/src/main/res/values/strings.xml`
+* `scan_need_farm_message`, `result_farm_hint`, `details_boundary_body`, `auth_farm_optional` (unused):
+  name the three ways instead of walking only. `scan_need_farm_message` drops "No internet needed"
+  (drawing on the map needs the street map to be useful).
+* `onboarding_23_body`: "dropping a pin on the map" replaced by the three ways; every recorded farm is
+  shown on the Outbreak Map, not only walked ones.
+* `onboarding_17_body`: "other farmers' walked farms" is now "other farmers' farms".
+* `farm_privacy_note`: removed the sentence about pin-only farms (new farms always have a boundary).
+
+### 2. File: `.claude/PROJECT_CONTEXT.md`
+* Farmer role and "Farms and map privacy": farms are boundaries recorded in one of three ways; pin-only
+  farms are older data only.
+
+**Unchanged:** the farm screens, the walk-with-GPS instructions, the tutorial pictures, the map privacy
+rule and `mapPrivacy.ts` (its comments still say "walked outline").
+
+---
+
 ## [2026-12-09] - Release v0.2.8.8 (debug)
 
 Android version bump only. No schema, API or model change.
