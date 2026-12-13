@@ -26,6 +26,20 @@ Newest entry first.
 
 ---
 
+## [2026-12-14] - Checklist: Dave's approval of D-19 (item 19)
+
+Docs only. No code, schema, API or model change.
+
+**Why:** Fabio reports that Dave approved D-19 (UAT sample: 5 farmers, 1 IT expert) verbally. The branch is on Dave's PC, so only he can push it.
+
+### 1. File: `MANUSCRIPT_CHECKLIST.md`
+* Item 19: "Dave approved" ticked as verbal, reported by Fabio. Notes that the branch `fix/uat-sample-size` is on Dave's PC. Adds a check that D-19 says 5 farmers and 1 IT expert before Dave pushes it.
+* Log: one line for item 19.
+
+**Unchanged:** D-19 itself (not on this machine); the progress count (item 19 is not done until it is pushed).
+
+---
+
 ## [2026-12-14] - Checklist: hand off the phone test (item 1)
 
 Docs only. No code, schema, API or model change.
