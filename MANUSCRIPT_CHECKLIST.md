@@ -116,6 +116,7 @@ Status: **accepted in the Doc (2026-12-14)**
 - [x] Change to "the 60% cut-off used at the time (now 80%)".
 
 ### 10. Older Chapter IV tests still describe a gallery and barangay-based alerts (4.1.2, the FR-03 row of 4.2.2, 4.2.3, 4.3.1, 4.3.2)
+Status: **waiting for the new version to be rebuilt** (Cristian, 2026-12-14). Decide keep or re-test once the new build is out.
 - [ ] [Team] Decide: keep them as historical results (recommended) or re-test.
 - [x] Make sure each table caption says "tested on version 0.2.6.x". Accepted 2026-12-14: Tables 4.2–4.5 (0.2.6.1) and 4.7–4.11 (0.2.6.4). Written for the recommended choice; change them if the team decides to re-test.
 
@@ -212,3 +213,4 @@ Done: on `develop` as `25f2d41` (2026-12-14). The adviser's written confirmation
 * 2026-12-14 (Fabio): item 18 marked tentative; the UAT accounts are to be deleted later.
 * 2026-12-14 (Cristian): item 16 accepted in the Doc and ticked.
 * 2026-12-14 (Fabio): item 1 on the Infinix X6886 (P1 passed, P3 partly). The app moves to **v0.2.8.9**: a "Take photo anyway" photo the corn check rejects now shows no disease result (D-18 amendment). The tests in the table are to be done on v0.2.8.9.
+* 2026-12-14 (Cristian): item 10 waits for the new version to be rebuilt before the keep-or-re-test decision.

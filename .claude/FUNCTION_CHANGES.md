@@ -26,6 +26,19 @@ Newest entry first.
 
 ---
 
+## [2026-12-14] - Checklist: item 10 waits for the rebuild
+
+Docs only. No code, schema, API or model change.
+
+**Why:** Cristian said the decision on the older Chapter IV tests waits for the new version to be rebuilt.
+
+### 1. File: `MANUSCRIPT_CHECKLIST.md`
+* Item 10: status line added; log entry added.
+
+**Unchanged:** no box ticked; progress stays 7 of 20.
+
+---
+
 ## [2026-12-14] - Release v0.2.8.9 (debug)
 
 Android version bump only. No schema, API or model change.
