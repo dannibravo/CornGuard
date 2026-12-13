@@ -27,7 +27,7 @@ What the capstone manuscript still needs before it matches the system (v0.2.8.9)
 ## A. Tests not yet done
 
 ### 1. Section 4.2.5: testing on the team's phones
-Owner: **open, needs a volunteer** (handed off by Fabio on 2026-12-14: no phone and no real corn leaves on hand). Status: **partly done** (P1, P3 and P7 passed on v0.2.8.9; P11 partly; everything that needs real corn leaves is still open)
+Owner: **Ligue** (handed off by Fabio on 2026-12-14). Step-by-step guide: [TESTING_INSTRUCTIONS_ITEMS_1_AND_2.md](TESTING_INSTRUCTIONS_ITEMS_1_AND_2.md), Part 1. To be done at home or school with plucked corn leaves, so it is a phone test, not a field test. Status: **partly done** (P1, P3 and P7 passed on v0.2.8.9; P11 partly; everything that needs real corn leaves is still open)
 
 **Done so far (2026-12-14, Fabio's realme RMX3890, Android 15)**
 * v0.2.8.8 (`v3_release.apk`, build 27, shared backend) installed and opened.
@@ -78,7 +78,7 @@ Owner: **open, needs a volunteer** (handed off by Fabio on 2026-12-14: no phone 
 - [ ] [Team] Accept it.
 
 ### 2. Section 4.3.3: re-test the outbreak rule and alerts on v0.2.8.9
-Owner: Acenas or the shared deployment's owner. Status: **not started**
+Owner: **Acenas** (has admin access). Step-by-step guide: [TESTING_INSTRUCTIONS_ITEMS_1_AND_2.md](TESTING_INSTRUCTIONS_ITEMS_1_AND_2.md), Part 2. Status: **not started**
 - [ ] [Acenas] Set up test accounts:
   - farms **inside** and **outside** 2 km of the test reports (Northern Leaf Blight or Gray Leaf Spot)
   - one Common Rust case at 5 km
@@ -300,3 +300,4 @@ Status: **done** (Fabio, 2026-12-14). All in the Doc, read back after the edit.
 * 2026-12-14 (Fabio): new item 21 (gaps found while checking defense readiness), done in the Doc: the descriptive-scale promise removed from 3.5.3; a two-version sentence added to 4.5.4; "planned ten, five took part" added to 4.4.1. Adding a List of Figures and List of Tables moved into item 20. Progress 14 of 21.
 * 2026-12-14 (Fabio): item 17, Fig 6 placed in the Doc and its team note removed. Item 17 stays open only for the six "[Note for the team…]" paragraphs of Figures 7–10, 14 and 15 (check each figure, then delete the note; look closely at the Gantt, Figure 15). Progress 14 of 21.
 * 2026-12-14 (Fabio): item 17 corrected after checking every figure in the Doc's PDF export: Figs 7, 8 and 10 match the text; Figs 6, 9, 14 and 15 still need work (see item 17).
+* 2026-12-14 (Fabio): items 1 and 2 have owners (Ligue for item 1, Acenas for item 2) and a step-by-step guide, `TESTING_INSTRUCTIONS_ITEMS_1_AND_2.md`. Item 1 will use plucked corn leaves at home or school. No test result changed; progress stays 14 of 21.

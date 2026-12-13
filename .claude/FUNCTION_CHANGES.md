@@ -26,6 +26,26 @@ Newest entry first.
 
 ---
 
+## [2026-12-14] - Step-by-step testing guide for checklist items 1 and 2
+
+Docs only. No code, schema, API or model change.
+
+**Why:** Fabio asked for detailed instructions so that Ligue can do item 1 (phone test, with plucked
+corn leaves at home or school) and Acenas item 2 (outbreak rule and alerts, needs admin access).
+
+### 1. File: `TESTING_INSTRUCTIONS_ITEMS_1_AND_2.md` (new)
+* Part 1: P1 to P11 on a phone, with a pretend farm in the yard, result tables and clean-up.
+* Part 2: two alert rounds (2 km and 5 km), the sent-once check, 5 of the 8 scenarios of Table 4.10,
+  and clean-up. The script commands were run on a throwaway local backend; confirming on the admin
+  website, real push alerts and the dashboard clean-up were not.
+
+### 2. File: `MANUSCRIPT_CHECKLIST.md`
+* Items 1 and 2: owners and links to the guide. Log line.
+
+**Unchanged:** test results, the progress count and the manuscript.
+
+---
+
 ## [2026-12-14] - Checklist: item 17 corrected after checking the figures
 
 Docs only. No code, schema, API or model change.
