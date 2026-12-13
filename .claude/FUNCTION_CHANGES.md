@@ -26,6 +26,19 @@ Newest entry first.
 
 ---
 
+## [2026-12-14] - Checklist: ERD updated
+
+Docs only. No code, schema, API or model change.
+
+**Why:** Cristian updated the ERD (Fig 10) in the team's draw.io file with the diseaseReferences and verificationEvents tables from `backend/convex/schema.ts`.
+
+### 1. File: `MANUSCRIPT_CHECKLIST.md`
+* Item 17: Fig 10 ticked; only Fig 6 (on hold) left. Log entry added.
+
+**Unchanged:** progress stays 9 of 20.
+
+---
+
 ## [2026-12-14] - Checklist: item 1 phone run on v0.2.8.9
 
 Docs only. No code, schema, API or model change.
