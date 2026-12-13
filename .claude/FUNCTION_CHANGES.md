@@ -26,6 +26,23 @@ Newest entry first.
 
 ---
 
+## [2026-12-14] - D-21 approved by the adviser; checklist item 15 done
+
+Docs only. No code, schema, API or model change.
+
+**Why:** Fabio reported that the adviser approved the 100 MB APK limit (NFR-05) verbally on
+2026-12-14 and said no written approval is needed.
+
+### 1. File: `CornGuard/claude/03_SOURCE_ALIGNMENT_AND_DECISION_GATES.md`
+* D-21: status, "Approved by" and "Still open" updated with the adviser's verbal approval.
+
+### 2. File: `MANUSCRIPT_CHECKLIST.md`
+* Item 15: adviser approval ticked. Progress 13 of 20.
+
+**Unchanged:** the manuscript; NFR-05 in 3.3.2 and Table 4.9 already say 100 MB.
+
+---
+
 ## [2026-12-14] - Checklist: item 14 done (Bisaya summaries checked)
 
 Docs only. No code, schema, API or model change.

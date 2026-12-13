@@ -20,7 +20,7 @@ What the capstone manuscript still needs before it matches the system (v0.2.8.9)
 * **[Team]**: anyone.
 * **[Claude]**: can be done with Claude Code.
 
-**Progress:** 12 of 20 items done.
+**Progress:** 13 of 20 items done.
 
 ---
 
@@ -195,7 +195,7 @@ Status: **done** (2026-12-14)
 ### 15. App size, NFR-05
 The release build is 50,203,028 bytes = 50.2 MB, over the 50 MB limit by the paper's own counting.
 - [x] Decide: shrink the app / change the limit / report "not met". Decision: **change the limit to 100 MB** (team, 2026-12-14; decision gate D-21). In the Doc: NFR-05 in 3.3.2 and Table 4.9.
-- [ ] Adviser approval of the new limit (it changes an approved requirement).
+- [x] Adviser approval of the new limit (it changes an approved requirement): **approved verbally, 2026-12-14**; the adviser said no written approval is needed (reported by Fabio). Recorded in D-21.
 
 ---
 

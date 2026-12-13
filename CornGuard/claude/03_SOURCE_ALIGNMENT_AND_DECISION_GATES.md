@@ -667,8 +667,8 @@ manuscript, and only a sentence in Section 3.4.2 and a reference in Chapter 1 st
 ## D-21: NFR-05 App Size Limit Raised to 100 MB
 
 ### Status
-**Decided by the team, reported by Cristian A. Aton on 2026-12-14.** Adviser approval is not
-recorded.
+**Decided by the team, reported by Cristian A. Aton on 2026-12-14. Approved verbally by the adviser
+on 2026-12-14** (reported by Fabio Joseph Tugonon); the adviser said no written approval is needed.
 
 ### Source gap
 NFR-05 said the APK "shall not exceed 50 MB". The release build measured in Chapter 4 (version
@@ -679,14 +679,16 @@ NFR-05 said the APK "shall not exceed 50 MB". The release build measured in Chap
 - **Date:** 2026-12-14
 - **Decision:** NFR-05 becomes "The installation package (APK) shall not exceed 100 MB". Table 4.9's
   requirement column and its sentence on the APK size follow; the measured 49.4 MB is unchanged.
-- **Approved by:** the team, reported by Cristian A. Aton, 2026-12-14.
+- **Approved by:** the team, reported by Cristian A. Aton, 2026-12-14; the adviser, Archie O.
+  Pachica, Ph.D., verbally on 2026-12-14 (reported by Fabio Joseph Tugonon; no written approval
+  required by the adviser).
 - **Reason:** the team chose to change the limit over shrinking the app or reporting the requirement
   as not met. Most of the APK is native libraries for every phone CPU type; the two models are about
   11.7 MB.
 - **Files/contracts affected:** manuscript Section 3.3.2 (NFR-05) and Table 4.9;
   `MANUSCRIPT_CHECKLIST.md` item 15.
 - **Migration or refactor required:** none.
-- **Still open:** adviser approval, since this changes an approved requirement.
+- **Still open:** nothing.
 
 ---
 
