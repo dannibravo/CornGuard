@@ -26,6 +26,19 @@ Newest entry first.
 
 ---
 
+## [2026-12-14] - Checklist: item 16 accepted
+
+Docs only. No code, schema, API or model change.
+
+**Why:** Cristian accepted the Section D citation suggestions in the Google Doc.
+
+### 1. File: `MANUSCRIPT_CHECKLIST.md`
+* Item 16: status set to accepted and its four boxes ticked; progress 7 of 20; log entry added.
+
+**Unchanged:** every other item.
+
+---
+
 ## [2026-12-14] - Checklist: item 18 (delete UAT accounts) marked tentative
 
 Docs only. No code, schema, API or model change.
