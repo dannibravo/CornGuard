@@ -20,7 +20,7 @@ What the capstone manuscript still needs before it matches the system (v0.2.8.8)
 * **[Team]**: anyone.
 * **[Claude]**: can be done with Claude Code.
 
-**Progress:** 0 of 20 items done.
+**Progress:** 1 of 20 items done.
 
 ---
 
@@ -172,10 +172,10 @@ The release build is 50,203,028 bytes = 50.2 MB, over the 50 MB limit by the pap
 - [ ] Deleted on ______ by ______
 
 ### 19. Push D-19 (UAT sample: 5 farmers, 1 IT expert)
-It is on Dave's local branch `fix/uat-sample-size` (on his PC, not on GitHub). Only Dave can push it.
+Done: on `develop` as `25f2d41` (2026-12-14). The adviser's written confirmation is still pending.
 - [x] Dave approved (verbal, reported by Fabio, 2026-12-14)
-- [ ] [Dave] D-19 on the branch says **5 farmers and 1 IT expert**, not 10 farmers. Check before pushing.
-- [ ] [Dave] Pushed
+- [x] [Dave] D-19 on the branch says **5 farmers and 1 IT expert**, not 10 farmers. Check before pushing.
+- [x] [Dave] Pushed
 
 ### 20. Rebuild the Table of Contents, last
 - [ ] Done
@@ -190,3 +190,4 @@ It is on Dave's local branch `fix/uat-sample-size` (on his PC, not on GitHub). O
   * Phone 1 connected for item 1.
   * Item 1 handed off: no phone or real leaves on hand. A first run on a screen photo does not count.
   * Item 19: Dave approved D-19 verbally. The branch is on his PC, so he pushes it after changing it to 5 farmers and 1 IT expert.
+  * Item 19: pushed to `develop` (`25f2d41`).

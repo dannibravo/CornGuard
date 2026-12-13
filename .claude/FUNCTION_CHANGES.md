@@ -26,6 +26,19 @@ Newest entry first.
 
 ---
 
+## [2026-12-14] - Checklist: D-19 pushed (item 19 done)
+
+Docs only. No code, schema, API or model change.
+
+**Why:** D-19 is on `develop` (`25f2d41`), so item 19 of the manuscript checklist is done.
+
+### 1. File: `MANUSCRIPT_CHECKLIST.md`
+* Item 19 ticked; progress 1 of 20; one log line.
+
+**Unchanged:** the other 19 items. The adviser's written confirmation of D-19 is still pending.
+
+---
+
 ## [2026-12-14] - UAT sample: 5 farmers and 1 IT expert (D-19)
 
 Docs only. No application code, schema, API or model change.
