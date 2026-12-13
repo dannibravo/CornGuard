@@ -26,6 +26,21 @@ Newest entry first.
 
 ---
 
+## [2026-12-14] - Checklist: hand off the phone test (item 1)
+
+Docs only. No code, schema, API or model change.
+
+**Why:** Fabio has no phone or real corn leaves to finish the phone test; another member has to do it.
+
+### 1. File: `MANUSCRIPT_CHECKLIST.md`
+* Item 1: owner set to "open, needs a volunteer".
+* Records what was done on 2026-12-14. A screen-photo run does not count.
+* Adds steps a member can follow with only their own phone: the v3 APK, the screen recorder for scan times, real leaves only.
+
+**Unchanged:** the other 19 items.
+
+---
+
 ## [2026-12-14] - Team checklist for the manuscript
 
 Docs only. No code, schema, API or model change.

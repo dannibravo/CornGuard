@@ -27,10 +27,21 @@ What the capstone manuscript still needs before it matches the system (v0.2.8.8)
 ## A. Tests not yet done
 
 ### 1. Section 4.2.5: testing on the team's phones
-Owner: Fabio. Status: **in progress** (phone 1 connected 2026-12-14)
+Owner: **open, needs a volunteer** (handed off by Fabio on 2026-12-14: no phone and no real corn leaves on hand). Status: **partly started**
 
-**Phone 1:** realme RMX3890, Android 15 (API 35), 8 GB RAM, SM6225, mid-range. It still had CornGuard 0.2.5.2 installed; it must be updated to v0.2.8.8.
+**Done so far (2026-12-14, Fabio's realme RMX3890, Android 15)**
+* v0.2.8.8 (`v3_release.apk`, build 27, shared backend) installed and opened.
+* Signed-out ("Not now") scan reached the in-app camera. Its "Looking for a corn leaf…", "Hold still" hint and "Take photo anyway" button all appeared.
+* The leaf used was a photo shown on a screen, so the run **does not count** for P2. Nothing else was tested.
 
+**How to do it with just your phone (no computer needed)**
+1. Get the APK named **v3** (CornGuard 0.2.8.8, build 27) from Fabio and install it. If an older CornGuard is installed and the install fails, uninstall the old one first.
+2. Sign in with a team test account (ask Acenas), or tap **Not now** to scan without an account. Signed out, the scans are not saved: enough for P2, P3, P7 and P9, but not for P4–P6 and P8.
+3. Turn on your phone's **screen recorder** before scanning. It gives the scan times for P9 and the screenshots for Figure 19. Send the video to Fabio.
+4. Use **real corn leaves** in a field or garden, not photos on a screen.
+5. Fill in the table below and push it, or send it to Fabio.
+
+**Phone 1 (tester):** model ______, Android ______, mid-range? yes / no
 **Phone 2 (wanted):** a phone on **Android 8.0**, the app's minimum. Model ______
 
 | # | Test | Who | Phone 1 | Phone 2 | Notes |
@@ -176,3 +187,4 @@ It is on a local branch, `fix/uat-sample-size`.
   * 10 suggestions added to the Doc.
   * Expert review recorded on `develop` (`a255a30`).
   * Phone 1 connected for item 1.
+  * Item 1 handed off: no phone or real leaves on hand. A first run on a screen photo does not count.
