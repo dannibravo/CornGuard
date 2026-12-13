@@ -20,7 +20,7 @@ What the capstone manuscript still needs before it matches the system (v0.2.8.9)
 * **[Team]**: anyone.
 * **[Claude]**: can be done with Claude Code.
 
-**Progress:** 7 of 20 items done.
+**Progress:** 9 of 20 items done.
 
 ---
 
@@ -98,10 +98,10 @@ Status: **accepted in the Doc (2026-12-14)**
 - [x] Change to **three**: diagnosis_records, disease_references, farms.
 
 ### 6. Section 3.5.3 plans 10 farmers and "a minimum of three (3) IT evaluators"
-Status: **text accepted in the Doc (2026-12-14)**, also in the abstract and the introduction to the testing phase. Only the written approval is left.
+Status: **done**. Text accepted in the Doc (2026-12-14), also in the abstract and the introduction to the testing phase.
 - [x] Change to **5 farmers** and **1 IT evaluator**. The adviser approved this verbally (reported by Fabio, 2026-12-13).
 - [x] Rewrite the "With 10 farmers…" sentence.
-- [ ] [Fabio] Get the adviser's approval **in writing**. Date: ______
+- [x] [Fabio] Get the adviser's approval **in writing**. Marked done by Cristian, 2026-12-14. Date of the written approval: ______
 
 ### 7. The 4.4 introduction and 4.4.1 describe only the earlier interviews
 Status: **accepted in the Doc (2026-12-14)**. Two [CHECK] markers remain: IT01's location in Table 4.12, and whether any interview farmer (F1–F4) is also one of F01–F05.
@@ -116,9 +116,9 @@ Status: **accepted in the Doc (2026-12-14)**
 - [x] Change to "the 60% cut-off used at the time (now 80%)".
 
 ### 10. Older Chapter IV tests still describe a gallery and barangay-based alerts (4.1.2, the FR-03 row of 4.2.2, 4.2.3, 4.3.1, 4.3.2)
-Status: **waiting for the new version to be rebuilt** (Cristian, 2026-12-14). Decide keep or re-test once the new build is out.
-- [ ] [Team] Decide: keep them as historical results (recommended) or re-test.
-- [x] Make sure each table caption says "tested on version 0.2.6.x". Accepted 2026-12-14: Tables 4.2–4.5 (0.2.6.1) and 4.7–4.11 (0.2.6.4). Written for the recommended choice; change them if the team decides to re-test.
+Status: **done**. Decision: **keep them as historical results** (Cristian, 2026-12-14).
+- [x] [Team] Decide: keep them as historical results (recommended) or re-test. **Keep.**
+- [x] Make sure each table caption says "tested on version 0.2.6.x". Accepted 2026-12-14: Tables 4.2–4.5 (0.2.6.1) and 4.7–4.11 (0.2.6.4). These match the decision to keep.
 
 ### 11. Table 4.15 (summary)
 - [x] Accept Fabio's suggestion that lists 4 rows.
@@ -227,3 +227,4 @@ Done: on `develop` as `25f2d41` (2026-12-14). The adviser's written confirmation
 * 2026-12-14 (Cristian): the Part C and figure suggestions are now final in the Doc (written in directly at Cristian's request); caption formatting checked.
 * 2026-12-14 (Cristian): item 17. Figures 7–10, 13 and 14 redrawn and pasted into the Doc (source: the team's draw.io file "Diagrams" on Drive for 7, 8, 10 and 13). Gantt kept as it is. Architecture (Fig 6) on hold, so item 17 stays open.
 * 2026-12-14 (Cristian): item 17 corrected: Fig 10 ERD is being updated (pending, with Fig 6 on hold); Figs 7, 8, 9, 11, 12, 13, 14 and 16 done.
+* 2026-12-14 (Cristian): item 6 marked done (adviser's written approval); item 10 decided: keep the older Chapter IV tests as historical results. Progress 9 of 20.
