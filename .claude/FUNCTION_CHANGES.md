@@ -26,6 +26,26 @@ Newest entry first.
 
 ---
 
+## [2026-12-14] - Checklist: item 1 phone run on v0.2.8.9
+
+Docs only. No code, schema, API or model change.
+
+**Why:** Fabio: record the 2026-12-14 Infinix X6886 run on v0.2.8.9 (driven over adb) in the team
+checklist, so the next tester knows what is done and what still needs real corn leaves.
+
+### 1. File: `MANUSCRIPT_CHECKLIST.md`
+* Item 1: status "partly done"; new "Done so far" block for v0.2.8.9: install over v0.2.8.8 kept the
+  data, P1 passed, the D-18 amendment confirmed on Home, History and the result sheet, P3 passed with
+  a real table (90 s, nothing taken), P7 passed offline but with a non-corn photo, P11 partly (10
+  screens taken, kept outside the repository; the rest listed with what each needs), one unconfirmed
+  early close of the result sheet.
+* Table: P1 and P3 ticked, P7 and P11 ticked "partly", with notes.
+
+**Unchanged:** P2, P4–P6, P8–P10 and Phone 2 stay open; the progress count stays 7 of 20 (item 1 is
+not finished).
+
+---
+
 ## [2026-12-14] - Release v0.2.8.9 (debug)
 
 Android version bump only. No schema, API or model change.

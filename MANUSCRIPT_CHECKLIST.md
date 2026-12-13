@@ -27,7 +27,7 @@ What the capstone manuscript still needs before it matches the system (v0.2.8.9)
 ## A. Tests not yet done
 
 ### 1. Section 4.2.5: testing on the team's phones
-Owner: **open, needs a volunteer** (handed off by Fabio on 2026-12-14: no phone and no real corn leaves on hand). Status: **partly started**
+Owner: **open, needs a volunteer** (handed off by Fabio on 2026-12-14: no phone and no real corn leaves on hand). Status: **partly done** (P1, P3 and P7 passed on v0.2.8.9; P11 partly; everything that needs real corn leaves is still open)
 
 **Done so far (2026-12-14, Fabio's realme RMX3890, Android 15)**
 * v0.2.8.8 (`v3_release.apk`, build 27, shared backend) installed and opened.
@@ -36,9 +36,19 @@ Owner: **open, needs a volunteer** (handed off by Fabio on 2026-12-14: no phone 
 
 **Done so far (2026-12-14, Infinix X6886, Android 15, v0.2.8.8, signed in with a team account)**
 * P1: the app opened and signed in.
-* P3, partly: over three 90-second runs the app never took a photo of something that is not corn by itself (lens covered; flowers and leaves shown on a screen). The 6 photos of things that were not corn were all taken with "Take photo anyway", and all were marked "not sure it's corn" and not shareable. **Real objects (a table, a hand, a wall, a real plant) are not tested yet.**
-* Finding: those 6 photos still showed a disease and a percentage (a flower as "Common Rust 71.4%", another plant's leaf as "Healthy 92.7%"). Fixed in **v0.2.8.9** (D-18 amendment): such a scan now shows no disease result. Re-check the result screen on v0.2.8.9.
+* P3, partly: over three 90-second runs the app never took a photo of something that is not corn by itself (lens covered; flowers and leaves shown on a screen). The 6 photos of things that were not corn were all taken with "Take photo anyway", and all were marked "not sure it's corn" and not shareable. Real objects were tested later on v0.2.8.9 (below).
+* Finding: those 6 photos still showed a disease and a percentage (a flower as "Common Rust 71.4%", another plant's leaf as "Healthy 92.7%"). Fixed in **v0.2.8.9** (D-18 amendment): such a scan now shows no disease result. Re-checked on v0.2.8.9 (below): fixed.
 * Finding: one close-up of a corn leaf on a screen was rejected by the corn check (the known gap D-18 is for).
+
+**Done so far (2026-12-14, Infinix X6886, Android 15, v0.2.8.9, same team account, run by Fabio with Claude over adb)**
+* v0.2.8.9 (`v4_release.apk`, build 28) installed over v0.2.8.8: the install worked and the phone's scans and sign-in were kept, so the signing key matches.
+* P1: the app opened, still signed in.
+* D-18 amendment confirmed on the phone: the old "not sure it's corn" scans from the v0.2.8.8 run, including the flower once shown as "Common Rust 71.4%", now show no disease and no percentage on Home ("Last scan"), in History and on the result sheet. The sheet says "The app couldn't confirm this is a corn leaf, so it gives no result", offers "Retake photo" and says "Saved on this phone only · can't be shared".
+* P3 with a real object: the camera was held over a real table (tablecloth, a green plastic food cover, a water jug, a stool) for 90 seconds. Nothing was taken by itself; it stayed on "Looking for a corn leaf…" and from 15 seconds showed "Is this a corn leaf? Fill the box with one leaf, or take the photo yourself." with "Take photo anyway". The photo then taken with "Take photo anyway" was saved as "Not sure this is a corn leaf" with no result. Further photos of a wall, the table and a real plant taken by hand gave the same.
+* P7, with a limit: in airplane mode (no network at all) the app showed its offline banner, the camera and corn check ran, and the result sheet appeared and stayed open. No corn leaf was at hand, so the photo was of the table and the result was "Not sure this is a corn leaf". It shows the scan path works offline; an offline scan of a real corn leaf (with a disease result) is still to do.
+* P11, partly: 10 of the Figure 19 screens are taken on v0.2.8.9 (Home; camera looking and with "Take photo anyway"; Full Details; Map Farms view and a demo farm card; Create post; History, two views; Verified Farmer status and form). Kept with Fabio, outside the repository. Still to take: 2b and 3 (need a real corn leaf; the result sheet taken was of a screen photo, placeholder only), 5a with heat and 5c and 10 (need item 2's confirmed outbreak), 6 (the Feed had no posts), 8 (taken, but it shows the phone's live position on a street map: blur it or retake elsewhere), 11 (optional; needs signing out).
+* Seen once: after "Take photo anyway" the result sheet closed about a second after opening while the phone was being held. Not seen again in later scans, most likely a touch. Note it if it happens again.
+* Not done: P2, P4, P8 and P9 (need real corn leaves or a farm walk), P5 and P6 (each saves a farm on the shared backend), P10 (needs item 2).
 
 **How to do it with just your phone (no computer needed)**
 1. Get **CornGuard 0.2.8.9** (build 28) and install it over the old one. It must be built by whoever built v3 (0.2.8.8): the same signing key installs over it and keeps the phone's scans, and the build has the shared backend's address. If the install fails, the APK was signed with another key.
@@ -52,17 +62,17 @@ Owner: **open, needs a volunteer** (handed off by Fabio on 2026-12-14: no phone 
 
 | # | Test | Who | Phone 1 | Phone 2 | Notes |
 |---|---|---|---|---|---|
-| P1 | App opens, sign in with a test account | tester taps | ☐ | ☐ | |
+| P1 | App opens, sign in with a test account | tester taps | ☑ | ☐ | v0.2.8.8 and v0.2.8.9 |
 | P2 | In-app camera on 5 real corn leaves: box shown, "Corn leaf detected", photo taken by itself | tester | ☐ | ☐ | accepted __/5; "Take photo anyway" needed __ |
-| P3 | Camera pointed at something that is not corn: nothing is taken | tester | ☐ | ☐ | |
+| P3 | Camera pointed at something that is not corn: nothing is taken | tester | ☑ | ☐ | real table, 90 s, v0.2.8.9; forced photo gives no result |
 | P4 | Record a farm by **walking it with GPS** | tester walks | ☐ | ☐ | |
 | P5 | Record a farm by **entering corners** | tester | ☐ | ☐ | |
 | P6 | Record a farm by **drawing it on the map** | tester | ☐ | ☐ | |
-| P7 | Airplane mode: scan a leaf, the result appears | tester + adb | ☐ | ☐ | |
+| P7 | Airplane mode: scan a leaf, the result appears | tester + adb | ☑ partly | ☐ | works offline, but scanned a table ("not sure"); redo with a corn leaf |
 | P8 | Airplane mode: share the scan, internet back on: the share is sent | tester + adb | ☐ | ☐ | |
 | P9 | Scan time over 10 scans (median, longest) | adb logcat | ☐ | ☐ | median __ s, longest __ s |
 | P10 | A push notification arrives | needs a backend with FCM | ☐ | ☐ | |
-| P11 | Screenshots for Figure 19 | adb screencap | ☐ | – | |
+| P11 | Screenshots for Figure 19 | adb screencap | ☑ partly | – | 10 screens taken on v0.2.8.9; see "still to take" above |
 
 - [ ] [Claude] Write Section 4.2.5 in the Doc (as a suggestion).
 - [ ] [Team] Accept it.
