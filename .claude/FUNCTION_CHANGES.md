@@ -26,6 +26,26 @@ Newest entry first.
 
 ---
 
+## [2026-12-14] - Checklist: item 13 answered (UAT session dates and versions)
+
+Docs only. No code, schema, API or model change.
+
+**Why:** Fabio answered the date conflicts on the UAT forms. Checking item 12's versions against
+4.4.4 had shown F03 used "Take photo anyway", which is not in 0.2.8.6; F03's session was on
+10 December, so Form A's "9 December" for F03 is the slip.
+
+### 1. File: `MANUSCRIPT_CHECKLIST.md`
+* Item 13: rule (only the signer corrects a date, initialled; never change a filled form or its
+  scan); answers: the 10-farmer target is not a date conflict; F01, F02 on 9 December with 0.2.8.6;
+  F03 on 10 December with 0.2.8.8; Form E's 8 December signature a typo for 9 December; forms filled
+  in on the day. Two paper corrections left for the team. Codes only.
+* Item 12: the version lines moved F03 to 10 December and 0.2.8.8. Log line.
+
+**Unchanged:** the manuscript's 4.4 introduction was changed in the Google Doc itself, which is not
+in the repository. Item 12 stays open for the field test's time (0.2.8.7 needs after 14:48).
+
+---
+
 ## [2026-12-14] - Checklist: item 12 reopened (UAT versions from the APK file times)
 
 Docs only. No code, schema, API or model change.
