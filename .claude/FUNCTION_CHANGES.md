@@ -39,8 +39,9 @@ sessions; IT01 is in Manolo Fortich; no farmer took part in both the interviews 
 * Item 12: status done; each [CHECK] sub-item answered and ticked, with the local-build note (the
   9 December phones may not have had the map-chip fix `b0c3cc9`). Progress 10 of 20; log line added.
 
-**Unchanged:** the manuscript's two remaining markers (the interview overlap in the 4.4 introduction
-and IT01's location in Table 4.12) were replaced in the Google Doc itself, which is not in the
+**Unchanged:** the manuscript's four [CHECK] markers (field test version, interview overlap in the
+4.4 introduction, IT01's location in Table 4.12, IT01's version in 4.4.5) were replaced, and a
+version sentence added to the 4.4 introduction, in the Google Doc itself, which is not in the
 repository. Items 13 to 15 are still open.
 
 ---
