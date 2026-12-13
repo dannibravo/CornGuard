@@ -166,14 +166,14 @@ Status: **accepted in the Doc (2026-12-14)**. Every source was checked against t
 ## E. Figures
 
 ### 17. Redraw the figures (exact changes in `DIAGRAM_CHANGES.md`, ask Fabio)
-- [ ] Fig 6 Architecture
-- [ ] Fig 7 Level 0 DFD
-- [ ] Fig 8 Level 1 DFD
-- [ ] Fig 9 Use case (was Fig 14)
-- [ ] Fig 10 ERD (was Fig 15). Decide the tables first. Recommended: add farmOverlaps and verificationEvents; leave out demoFarmAreas and devAuthCodes.
-- [ ] Fig 13 Flowchart (was Fig 18; 2 boxes)
-- [ ] Fig 14 Screens (was Fig 19). Use the screenshots from item 1, P11.
-- [ ] Fig 15 Gantt (was Fig 20)
+- [ ] Fig 6 Architecture: **on hold** (Cristian, 2026-12-14)
+- [x] Fig 7 Level 0 DFD
+- [x] Fig 8 Level 1 DFD
+- [x] Fig 9 Use case (was Fig 14)
+- [x] Fig 10 ERD (was Fig 15). Redrawn with farmOverlaps; **verificationEvents is not in it**, although the ERD text in 3.4.4 describes it. Add it to the figure or drop it from the text.
+- [x] Fig 13 Flowchart (was Fig 18)
+- [x] Fig 14 Screens (was Fig 19)
+- [x] Fig 15 Gantt (was Fig 20): not redrawn; the team keeps it as it is (Cristian, 2026-12-14)
 
 Removed (decision gate D-20, adviser approved, 2026-12-14): the Level 2 DFDs (old Figs 9–12), the swimlane (old Fig 13) and the optional Level 2 DFD for 5.0. The Doc is renumbered (Figures 1–19, no gaps); `DIAGRAM_CHANGES.md` and the List of Figures still use the old numbers.
 
@@ -219,3 +219,4 @@ Done: on `develop` as `25f2d41` (2026-12-14). The adviser's written confirmation
   * Item 17: Level 2 DFDs and swimlane removed with the adviser's approval (D-20). Figures renumbered 1–19 in the Doc as suggestions.
   * Items 13 and 14 need Fabio's forms and the Bisaya originals.
 * 2026-12-14 (Cristian): the Part C and figure suggestions are now final in the Doc (written in directly at Cristian's request); caption formatting checked.
+* 2026-12-14 (Cristian): item 17. Figures 7–10, 13 and 14 redrawn and pasted into the Doc (source: the team's draw.io file "Diagrams" on Drive for 7, 8, 10 and 13). Gantt kept as it is. Architecture (Fig 6) on hold, so item 17 stays open.

@@ -26,6 +26,19 @@ Newest entry first.
 
 ---
 
+## [2026-12-14] - Checklist: item 17 figures redrawn
+
+Docs only. No code, schema, API or model change.
+
+**Why:** Cristian reported the figures redrawn and pasted into the manuscript, the Gantt chart kept as it is, and the architecture figure on hold.
+
+### 1. File: `MANUSCRIPT_CHECKLIST.md`
+* Item 17: Figs 7, 8, 9, 10, 13, 14 ticked; Fig 15 (Gantt) ticked as kept; Fig 6 marked on hold. Noted that the ERD lacks verificationEvents, which the 3.4.4 text describes. Log entry added.
+
+**Unchanged:** progress stays 7 of 20 (item 17 waits for Fig 6).
+
+---
+
 ## [2026-12-14] - Checklist: Part C and figure changes final in the Doc
 
 Docs only. No code, schema, API or model change.
