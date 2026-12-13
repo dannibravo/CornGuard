@@ -46,6 +46,24 @@ not finished).
 
 ---
 
+## [2026-12-14] - Checklist: items 6 and 10 done
+
+Docs only. No code, schema, API or model change.
+
+**Why:** Cristian marked the adviser's written approval of the UAT sample as done, and decided to keep the older Chapter IV tests as historical results.
+
+### 1. File: `MANUSCRIPT_CHECKLIST.md`
+* Item 6: written-approval box ticked; status done.
+* Item 10: decision "keep" recorded; status done.
+* Progress 9 of 20; log entry added.
+
+### 2. File: `CornGuard/claude/03_SOURCE_ALIGNMENT_AND_DECISION_GATES.md`
+* D-19: "Still open: the adviser's written confirmation" replaced by the note that it was marked done.
+
+**Unchanged:** the manuscript (the captions already say "tested on version 0.2.6.x").
+
+---
+
 ## [2026-12-14] - Checklist: item 17 status corrected
 
 Docs only. No code, schema, API or model change.

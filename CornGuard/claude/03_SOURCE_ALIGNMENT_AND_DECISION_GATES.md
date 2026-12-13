@@ -625,7 +625,7 @@ December 2026.
   IT evaluators; see `MANUSCRIPT_CHECKLIST.md` items 6 and 8); the "CornGuard UAT instruments and
   test plan" document; `12_TESTING_AND_ACCEPTANCE_PLAN.md` section 11.
 - **Migration or refactor required:** none; no code change.
-- **Still open:** the adviser's written confirmation.
+- **Written confirmation:** marked done by Cristian A. Aton on 2026-12-14 (`MANUSCRIPT_CHECKLIST.md` item 6). The date of the written approval is still to be filled in there.
 
 ---
 
