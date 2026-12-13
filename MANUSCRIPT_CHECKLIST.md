@@ -213,9 +213,12 @@ Status: **accepted in the Doc (2026-12-14)**. Every source was checked against t
 ## E. Figures
 
 ### 17. Redraw the figures (exact changes in `DIAGRAM_CHANGES.md`, ask Fabio)
-Status: **figures done** (Fabio, 2026-12-14). One clean-up left, below.
-- [x] Fig 6 Architecture: redrawn from the 3.4.1 text and placed in the Doc (Fabio, 2026-12-14); the draw.io source is with Fabio. Its "[Note for the team: check Figure 6…]" paragraph removed from 3.4.1.
-- [ ] Six "[Note for the team: check Figure N…]" paragraphs are still in the Doc, for Figures 7 and 8 (3.4.2), 9 (3.4.3), 10 (3.4.4), 14 (3.5.5) and 15 (3.6). Check each figure against its note, then delete the note. Figure 15 (Gantt, kept as it was) needs a real look: its note says it may still say "Firebase" and show dataset collection on local Bukidnon farms, which the text no longer says.
+Status: **open** (figures checked against the text in the Doc's PDF export, 2026-12-14)
+- [ ] Fig 6 Architecture (3.4.1): a new figure is in the Doc (Fabio, 2026-12-14) and its team note is removed. Left: the figure runs off the bottom of page 62, so its lower half (database, alert sender, Firebase) is cut off; and the text says "organized in four tiers", which this figure does not show.
+- [ ] Fig 9 Use case (3.4.3): missing "Apply as Verified Farmer" (Farmer), and "Review verification applications" and "Review farm overlaps" (Administrator), which the text describes.
+- [ ] Fig 14 Screens (3.5.5): still the old screens ("Pick from Gallery", a map without Heat | Farms). Replace with the v0.2.8.9 screenshots (item 1, P11). The Feed screenshot shows a user's name; use a demo account.
+- [ ] Fig 15 Gantt (3.6): still says "PlantVillage + local images" and "Firebase, forum, notifications", and puts user acceptance testing in January 2027. The text says public datasets only and Convex; the UAT was on 9 and 10 December 2026.
+- [ ] Figs 7, 8 and 10 match their team notes: delete those three notes. Delete the notes of Figs 9, 14 and 15 once the figures are fixed.
 - [x] Fig 10 ERD (was Fig 15): updated with diseaseReferences and verificationEvents, matching the 3.4.4 text (Cristian, 2026-12-14). Paste the new export into the manuscript if not done yet.
 
 Done (Cristian, 2026-12-14):
@@ -296,3 +299,4 @@ Status: **done** (Fabio, 2026-12-14). All in the Doc, read back after the edit.
 * 2026-12-14 (Fabio): item 13 done: F03's Forms A, B and C (observer) and Form E's signature date (expert) corrected and initialled on paper. Item 14 done: Dave checked the Bisaya summaries; 4.4.4 now says "in Bisaya". Item 15 done: the adviser approved the 100 MB limit verbally (D-21). Progress 13 of 20.
 * 2026-12-14 (Fabio): new item 21 (gaps found while checking defense readiness), done in the Doc: the descriptive-scale promise removed from 3.5.3; a two-version sentence added to 4.5.4; "planned ten, five took part" added to 4.4.1. Adding a List of Figures and List of Tables moved into item 20. Progress 14 of 21.
 * 2026-12-14 (Fabio): item 17, Fig 6 placed in the Doc and its team note removed. Item 17 stays open only for the six "[Note for the team…]" paragraphs of Figures 7–10, 14 and 15 (check each figure, then delete the note; look closely at the Gantt, Figure 15). Progress 14 of 21.
+* 2026-12-14 (Fabio): item 17 corrected after checking every figure in the Doc's PDF export: Figs 7, 8 and 10 match the text; Figs 6, 9, 14 and 15 still need work (see item 17).

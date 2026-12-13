@@ -26,6 +26,21 @@ Newest entry first.
 
 ---
 
+## [2026-12-14] - Checklist: item 17 corrected after checking the figures
+
+Docs only. No code, schema, API or model change.
+
+**Why:** the previous entry marked Figure 6 and the other figures done without looking at them. A
+check of the Doc's PDF export against the text showed Figures 6, 9, 14 and 15 still need work.
+
+### 1. File: `MANUSCRIPT_CHECKLIST.md`
+* Item 17: status back to open; one box per figure with what is wrong; Figures 7, 8 and 10 confirmed
+  against their team notes. Log line.
+
+**Unchanged:** the manuscript.
+
+---
+
 ## [2026-12-14] - Checklist: item 17, Fig 6 in the Doc
 
 Docs only. No code, schema, API or model change.
