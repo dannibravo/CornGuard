@@ -26,6 +26,19 @@ Newest entry first.
 
 ---
 
+## [2026-12-14] - Checklist: item 6 note corrected
+
+Docs only. No code, schema, API or model change.
+
+**Why:** Dave asked for the remaining "IT experts" wording and the outdated "which is planned" to be fixed. Both are now suggestions in the manuscript, so the note saying they were not was wrong.
+
+### 1. File: `MANUSCRIPT_CHECKLIST.md`
+* Item 6: status note corrected.
+
+**Unchanged:** no box ticked and progress stays 1 of 20.
+
+---
+
 ## [2026-12-14] - Checklist: items 4, 5, 6, 8 and 9 suggested in the manuscript
 
 Docs only. No code, schema, API or model change.

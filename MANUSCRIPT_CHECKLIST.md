@@ -92,7 +92,7 @@ Status: **suggested in the Doc (2026-12-14), waiting to be accepted**
 - [ ] Change to **three**: diagnosis_records, disease_references, farms.
 
 ### 6. Section 3.5.3 plans 10 farmers and "a minimum of three (3) IT evaluators"
-Status: **suggested in the Doc (2026-12-14), waiting to be accepted**. The abstract and the introduction to the testing phase still say "IT experts" and are not part of that suggestion.
+Status: **suggested in the Doc (2026-12-14), waiting to be accepted**. The same wording is also suggested in the abstract and in the introduction to the testing phase, where "which is planned" is suggested for removal.
 - [ ] Change to **5 farmers** and **1 IT evaluator**. The adviser approved this verbally (reported by Fabio, 2026-12-13).
 - [ ] Rewrite the "With 10 farmers…" sentence.
 - [ ] [Fabio] Get the adviser's approval **in writing**. Date: ______
