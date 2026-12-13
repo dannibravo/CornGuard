@@ -52,8 +52,8 @@ import java.io.File
  * shows the result.
  *
  * A scan taken with "Take photo anyway" that the corn gate still rejected
- * ([DiagnosisRecordEntity.cornUnsure], D-18) says "Not sure this is a corn leaf", offers a retake,
- * and has no share or upload button: it stays on this phone.
+ * ([DiagnosisRecordEntity.cornUnsure], D-18) says "Not sure this is a corn leaf" and offers a retake.
+ * It shows no disease, percentage or treatment, and has no share or upload button: it stays on this phone.
  */
 class ResultBottomSheet : CornGuardBottomSheet() {
 
@@ -213,15 +213,17 @@ class ResultBottomSheet : CornGuardBottomSheet() {
         } else if (reviewed) {
             binding.resultLowConfidenceText.text = getString(R.string.result_medium_body)
         }
-        // D-18: "Take photo anyway" and the gate found no corn leaf. This notice replaces the others.
+        // D-18 (amended 2026-12-14): "Take photo anyway" and the gate found no corn leaf. No disease,
+        // percentage or treatment is shown, only that it may not be corn and a retake. The model's
+        // label stays in the record, unseen, so the team can later check how often the gate missed a
+        // real leaf; it never leaves the phone (ShareQueue skips these scans).
         if (record.cornUnsure) {
+            binding.resultLabel.setText(R.string.result_corn_unsure_label)
+            binding.resultConfidence.visibility = View.GONE
             binding.resultLowConfidence.visibility = View.VISIBLE
             binding.resultRetakeButton.visibility = View.VISIBLE
-            binding.resultLowConfidenceText.text = buildSpannedString {
-                bold { append(getString(R.string.result_corn_unsure_title)) }
-                append(' ')
-                append(getString(R.string.result_corn_unsure_body))
-            }
+            binding.resultLowConfidenceText.setText(R.string.result_corn_unsure_body)
+            binding.resultTreatmentCard.visibility = View.GONE
         }
         binding.resultThumbnail.load(File(record.imageUriOrLocalPath)) { crossfade(true) }
 
@@ -232,14 +234,16 @@ class ResultBottomSheet : CornGuardBottomSheet() {
             record.modelVersion
         )
 
-        viewLifecycleOwner.lifecycleScope.launch {
-            val reference = ServiceLocator.diseaseReferenceRepository.getByCode(record.diseaseCode)
-            binding.resultTreatmentPreview.text = reference?.treatmentSteps ?: getString(R.string.result_no_treatment)
-            ReviewLabelBinder.bind(binding.resultReviewLabel.root, reference)
-        }
-        binding.resultViewDetails.setOnClickListener {
-            FullDetailsBottomSheet.newInstance(record.diseaseCode)
-                .show(parentFragmentManager, FullDetailsBottomSheet.TAG)
+        if (!record.cornUnsure) {
+            viewLifecycleOwner.lifecycleScope.launch {
+                val reference = ServiceLocator.diseaseReferenceRepository.getByCode(record.diseaseCode)
+                binding.resultTreatmentPreview.text = reference?.treatmentSteps ?: getString(R.string.result_no_treatment)
+                ReviewLabelBinder.bind(binding.resultReviewLabel.root, reference)
+            }
+            binding.resultViewDetails.setOnClickListener {
+                FullDetailsBottomSheet.newInstance(record.diseaseCode)
+                    .show(parentFragmentManager, FullDetailsBottomSheet.TAG)
+            }
         }
 
         sharedToCloud = record.sharedToCloud

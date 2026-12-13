@@ -2,6 +2,7 @@ package com.cornguard.app.ui.history
 
 import android.content.res.ColorStateList
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
@@ -51,7 +52,13 @@ class DiagnosisHistoryAdapter(
             onDelete: (DiagnosisRecordEntity) -> Unit
         ) {
             val context = binding.root.context
-            DiseaseStyle.applyBadge(binding.recordDiseaseBadge, record.diseaseCode, record.displayLabel)
+            // D-18 (amended 2026-12-14): a "Take photo anyway" scan the gate rejected shows no disease,
+            // percentage or treatment, only a neutral "Not sure this is a corn leaf" badge.
+            if (record.cornUnsure) {
+                DiseaseStyle.applyBadge(binding.recordDiseaseBadge, "", context.getString(R.string.result_corn_unsure_label))
+            } else {
+                DiseaseStyle.applyBadge(binding.recordDiseaseBadge, record.diseaseCode, record.displayLabel)
+            }
 
             // On device · Waiting to share (offline share queue) · Shared.
             binding.recordSyncBadge.setBackgroundResource(R.drawable.bg_pill)
@@ -74,9 +81,11 @@ class DiagnosisHistoryAdapter(
             }
 
             binding.recordDate.text = TimeFormat.dateTime(record.capturedAt)
+            binding.recordConfidence.visibility = if (record.cornUnsure) View.GONE else View.VISIBLE
             binding.recordConfidence.text =
                 context.getString(R.string.history_confidence_format, TimeFormat.percent(record.confidence))
-            binding.recordTreatmentPreview.text = treatment
+            binding.recordTreatmentPreview.text =
+                if (record.cornUnsure) context.getString(R.string.history_corn_unsure_note) else treatment
             binding.recordThumbnail.load(File(record.imageUriOrLocalPath)) { crossfade(true) }
 
             binding.root.setOnClickListener { onClick(record) }

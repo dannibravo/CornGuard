@@ -26,6 +26,65 @@ Newest entry first.
 
 ---
 
+## [2026-12-14] - Release v0.2.8.9 (debug)
+
+Android version bump only. No schema, API or model change.
+
+**Why:** Fabio: the D-18 amendment (no disease result for "not sure it's corn" scans) ships under its
+own version, so the tests on v0.2.8.8 and on v0.2.8.9 stay distinguishable in the manuscript. The
+APK must be built by whoever built v0.2.8.8 (same signing key, shared backend address).
+
+### 1. File: `CornGuard/android/app/build.gradle.kts`
+* `versionCode` 27 -> 28, `versionName` "0.2.8.8" -> "0.2.8.9".
+
+### 2. File: `MANUSCRIPT_CHECKLIST.md`
+* Version references moved to v0.2.8.9; item 1 records the 2026-12-14 Infinix X6886 run (P1 passed,
+  P3 partly) and how to get the 0.2.8.9 APK.
+
+---
+
+## [2026-12-14] - No disease result for "not sure it's corn" scans (D-18 amendment)
+
+Android only. No schema, API or model change. Room is unchanged (`cornUnsure` already exists).
+
+**Why:** Fabio, after the 2026-12-14 phone test on v0.2.8.8: "Take photo anyway" photos of things that
+were not corn showed a disease and a percentage (a flower as "Common Rust 71.4%", another plant's
+leaf as "Healthy 92.7% · High confidence") next to "Not sure this is a corn leaf". Recorded as an
+amendment to D-18.
+
+### 1. File: `CornGuard/android/app/src/main/java/com/cornguard/app/ui/result/ResultBottomSheet.kt`
+* `bind()`: when `record.cornUnsure`, the heading reads "Not sure this is a corn leaf", the
+  confidence line and the Recommended Action card are hidden, and the treatment lookup and the
+  Full Details link are skipped. The notice says the app gives no result and offers Retake.
+
+### 2. File: `CornGuard/android/app/src/main/res/layout/sheet_result.xml`
+* The Recommended Action card gets an id, `resultTreatmentCard`, so it can be hidden.
+
+### 3. File: `CornGuard/android/app/src/main/java/com/cornguard/app/ui/history/DiagnosisHistoryAdapter.kt`
+* `ViewHolder.bind()`: a `cornUnsure` row shows a neutral "Not sure this is a corn leaf" badge, no
+  confidence, and "No result. Retake…" in place of the treatment preview.
+
+### 4. File: `CornGuard/android/app/src/main/java/com/cornguard/app/ui/home/HomeFragment.kt`
+* `renderLastScan()`: the "Last scan" card shows "Not sure this is a corn leaf" with no disease or
+  percentage for a `cornUnsure` scan.
+
+### 5. File: `CornGuard/android/app/src/main/java/com/cornguard/app/ui/map/FarmMapEntries.kt`
+* `farmScanStatus()`: `cornUnsure` scans no longer count toward a farm's colour (a forced photo read
+  as a disease could turn the farm red). Test: `FarmMapEntriesTest.scansNotSureToBeCornDoNotCount`.
+
+### 6. File: `CornGuard/android/app/src/main/res/values/strings.xml`
+* `result_corn_unsure_title` replaced by `result_corn_unsure_label`; `result_corn_unsure_body`
+  reworded ("so it gives no result"); new `history_corn_unsure_note`.
+
+### 7. Files: `CornGuard/claude/03_SOURCE_ALIGNMENT_AND_DECISION_GATES.md`, `CornGuard/claude/09_ML_MODEL_CONTRACT.md`
+* D-18 amendment (2026-12-14, adviser approval pending); the ML contract's D-18 paragraph notes it.
+
+**Unchanged:** the corn gate, its threshold and the two-view check; automatic capture; when "Take
+photo anyway" appears; the share block for these scans. The disease model still runs on them and
+its label stays in the local record, never shown and never sent.
+
+---
+
 ## [2026-12-14] - Checklist: item 18 (delete UAT accounts) marked tentative
 
 Docs only. No code, schema, API or model change.

@@ -41,13 +41,14 @@ const val FARM_STATUS_WINDOW_MS = 28L * 24 * 60 * 60 * 1000
 /**
  * [farm]'s status from [records] taken at it (record farmId = the farm's phone id, or its server id
  * for older scans) in the last 28 days before [now]. Codes that are neither a disease nor healthy
- * (e.g. "not a corn leaf") don't count.
+ * (e.g. "not a corn leaf") don't count, and neither do scans the corn gate couldn't confirm are corn
+ * ([DiagnosisRecordEntity.cornUnsure], D-18): their disease label is never shown.
  */
 fun farmScanStatus(farm: Farm, records: List<DiagnosisRecordEntity>, now: Long): FarmScanStatus {
     val ids = setOfNotNull(farm.farmId, farm.cloudFarmId)
     val since = now - FARM_STATUS_WINDOW_MS
     val codes = records
-        .filter { it.farmId != null && it.farmId in ids && it.capturedAt >= since }
+        .filter { it.farmId != null && it.farmId in ids && it.capturedAt >= since && !it.cornUnsure }
         .map { it.diseaseCode }
         .filter { it in DiseaseCode.ALL }
     return when {

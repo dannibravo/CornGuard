@@ -151,7 +151,9 @@ repeat with photos taken through the in-app camera, including other plants' leav
 unchanged. After `manual_capture_after_checks` live checks without a corn leaf (15, development
 value), the camera offers a manual photo. If the gate still rejects that photo, the disease model
 runs on the box and the scan is saved with `cornUnsure`. It is shown as "Not sure this is a corn
-leaf" and is never shared or uploaded, so it never reaches outbreak counting.
+leaf" and is never shared or uploaded, so it never reaches outbreak counting. Since v0.2.8.9 (D-18
+amendment, 2026-12-14) such a scan shows no disease name, percentage or treatment anywhere in the
+app; the model's label is kept in the record only.
 
 ## Training Augmentation
 
