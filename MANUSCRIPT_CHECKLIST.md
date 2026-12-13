@@ -98,6 +98,7 @@ Status: **suggested in the Doc (2026-12-14), waiting to be accepted**. The same 
 - [ ] [Fabio] Get the adviser's approval **in writing**. Date: ______
 
 ### 7. The 4.4 introduction and 4.4.1 describe only the earlier interviews
+Status: **suggested in the Doc (2026-12-14), waiting to be accepted**. The text of 4.4 and 4.4.1 already names them; the suggestion fills Table 4.12. IT01's location is still marked [CHECK].
 - [ ] Add F01–F05 and IT01 to the text and to Table 4.12.
 
 ### 8. Section 4.5.4 says "limited to 10 farmers"

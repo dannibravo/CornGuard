@@ -26,6 +26,19 @@ Newest entry first.
 
 ---
 
+## [2026-12-14] - Checklist: item 7 suggested in the manuscript
+
+Docs only. No code, schema, API or model change.
+
+**Why:** Dave asked for the UAT participants to be added to Section 4.4. Table 4.12 now has them as suggestions in the Google Doc.
+
+### 1. File: `MANUSCRIPT_CHECKLIST.md`
+* Item 7: status line added.
+
+**Unchanged:** no box ticked and progress stays 1 of 20.
+
+---
+
 ## [2026-12-14] - Checklist: item 6 note corrected
 
 Docs only. No code, schema, API or model change.
