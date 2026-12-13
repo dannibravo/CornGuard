@@ -213,8 +213,9 @@ Status: **accepted in the Doc (2026-12-14)**. Every source was checked against t
 ## E. Figures
 
 ### 17. Redraw the figures (exact changes in `DIAGRAM_CHANGES.md`, ask Fabio)
-Pending:
-- [ ] Fig 6 Architecture: **on hold** (Cristian, 2026-12-14)
+Status: **figures done** (Fabio, 2026-12-14). One clean-up left, below.
+- [x] Fig 6 Architecture: redrawn from the 3.4.1 text and placed in the Doc (Fabio, 2026-12-14); the draw.io source is with Fabio. Its "[Note for the team: check Figure 6…]" paragraph removed from 3.4.1.
+- [ ] Six "[Note for the team: check Figure N…]" paragraphs are still in the Doc, for Figures 7 and 8 (3.4.2), 9 (3.4.3), 10 (3.4.4), 14 (3.5.5) and 15 (3.6). Check each figure against its note, then delete the note. Figure 15 (Gantt, kept as it was) needs a real look: its note says it may still say "Firebase" and show dataset collection on local Bukidnon farms, which the text no longer says.
 - [x] Fig 10 ERD (was Fig 15): updated with diseaseReferences and verificationEvents, matching the 3.4.4 text (Cristian, 2026-12-14). Paste the new export into the manuscript if not done yet.
 
 Done (Cristian, 2026-12-14):
@@ -294,3 +295,4 @@ Status: **done** (Fabio, 2026-12-14). All in the Doc, read back after the edit.
 * 2026-12-14 (Fabio): item 12 done: the expert's field test was in the afternoon of 9 December (0.2.8.7). Item 13: F03 confirmed on 10 December; the slip is the "9 December" on F03's Forms A, B and C, to be corrected and initialled by the observer. The Doc needs no change. Progress 10 of 20.
 * 2026-12-14 (Fabio): item 13 done: F03's Forms A, B and C (observer) and Form E's signature date (expert) corrected and initialled on paper. Item 14 done: Dave checked the Bisaya summaries; 4.4.4 now says "in Bisaya". Item 15 done: the adviser approved the 100 MB limit verbally (D-21). Progress 13 of 20.
 * 2026-12-14 (Fabio): new item 21 (gaps found while checking defense readiness), done in the Doc: the descriptive-scale promise removed from 3.5.3; a two-version sentence added to 4.5.4; "planned ten, five took part" added to 4.4.1. Adding a List of Figures and List of Tables moved into item 20. Progress 14 of 21.
+* 2026-12-14 (Fabio): item 17, Fig 6 placed in the Doc and its team note removed. Item 17 stays open only for the six "[Note for the team…]" paragraphs of Figures 7–10, 14 and 15 (check each figure, then delete the note; look closely at the Gantt, Figure 15). Progress 14 of 21.

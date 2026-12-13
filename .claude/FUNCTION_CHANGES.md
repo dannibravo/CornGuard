@@ -26,6 +26,22 @@ Newest entry first.
 
 ---
 
+## [2026-12-14] - Checklist: item 17, Fig 6 in the Doc
+
+Docs only. No code, schema, API or model change.
+
+**Why:** Fabio placed the redrawn Figure 6 (System Architecture) in the manuscript. A read of the Doc
+found six other "[Note for the team: check Figure N…]" paragraphs still in place.
+
+### 1. File: `MANUSCRIPT_CHECKLIST.md`
+* Item 17: Fig 6 ticked; status "figures done"; a new open box for the six team notes (Figures 7–10,
+  14, 15), with a warning about the Gantt (Figure 15). Log line.
+
+**Unchanged:** in the Google Doc (not in the repository) only the Figure 6 note paragraph in 3.4.1
+was deleted; the other six notes are left for the team.
+
+---
+
 ## [2026-12-14] - Checklist: item 21 (manuscript gaps) done; List of Figures/Tables in item 20
 
 Docs only. No code, schema, API or model change.
