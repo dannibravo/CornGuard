@@ -20,7 +20,7 @@ What the capstone manuscript still needs before it matches the system (v0.2.8.9)
 * **[Team]**: anyone.
 * **[Claude]**: can be done with Claude Code.
 
-**Progress:** 9 of 20 items done.
+**Progress:** 10 of 20 items done.
 
 ---
 
@@ -159,14 +159,14 @@ Status: **done**. Decision: **keep them as historical results** (Cristian, 2026-
 ## C. Things to check or confirm
 
 ### 12. Review the suggestions in the Doc
-Status: **one question left**: the time of the 9 December field test (ask the observer)
+Status: **done** (Fabio, 2026-12-14)
 
 These are Fabio's 10 suggestions of 2026-12-14 in 4.1.6, 4.3.4, 4.4.4, 4.4.5, Table 4.15 and 5.1.
 - [x] Accept or reject each one. All accepted by 2026-12-14.
-- [ ] Resolve the [CHECK] markers (none is left in the Doc; one answer still needs confirming):
-  - [ ] app version used in the field test and the UAT, **from the APK file times** (Fabio's APK folder, 2026-12-14; replaces the earlier "local 0.2.8.8 build" answer, which those times rule out):
+- [x] Resolve the [CHECK] markers (none is left in the Doc):
+  - [x] app version used in the field test and the UAT, **from the APK file times** (Fabio's APK folder, 2026-12-14; replaces the earlier "local 0.2.8.8 build" answer, which those times rule out):
     - 9 December farmers (F01, F02): **0.2.8.6**, the newest APK then (file dated 7 December 23:13). 0.2.8.7 is dated 9 December 14:48 and 0.2.8.8 22:29, both after these sessions. F03 was on 10 December (item 13).
-    - 9 December field test (Form E): **0.2.8.7**. Leaf L010 was taken with "Take photo anyway", which 0.2.8.6 does not have, so the test must have run after 14:48. **Still open: the observer confirms the field test's time.**
+    - 9 December field test (Form E): **0.2.8.7**. Leaf L010 was taken with "Take photo anyway", which 0.2.8.6 does not have, so the test must have run after 14:48. Confirmed: the field test was in the afternoon (Fabio, 2026-12-14).
     - 10 December (F03, F04, F05, IT01): **0.2.8.8**. It differs from 0.2.8.7 only in the map-chip layout (`b0c3cc9`) and the version number.
     - In the Doc: the 4.4 introduction (F01, F02 on 9 December with 0.2.8.6; F03, F04, F05, IT01 on 10 December with 0.2.8.8) and the field test paragraph in 4.1 (0.2.8.7). Not 0.2.8.9, which was created on 14 December.
   - [x] how the farmers were selected: convenience sampling (Cristian, 2026-12-14). In 4.4.4.
@@ -178,11 +178,11 @@ These are Fabio's 10 suggestions of 2026-12-14 in 4.1.6, 4.3.4, 4.4.4, 4.4.5, Ta
 Status: **answered** (Fabio, 2026-12-14); two paper corrections left. A wrong date on a form is corrected only by the person who signed it, initialled. Never change a filled form, or its scan, to make it agree.
 - [x] Form A's "target: 10 farmers": not a date conflict; the target was 10 before the sessions. Five took part and the adviser approved 5 afterwards (item 6).
 - [x] F01 and F02: **9 December, version 0.2.8.6** (the newest APK then; neither needed "Take photo anyway").
-- [x] F03: **10 December, version 0.2.8.8**; consent and session on the same day. The consent date (10 December) is right; Form A's "9 December, 1 PM" is the slip. This also fits F03's "Take photo anyway" (4.4.4), which 0.2.8.6 does not have.
+- [x] F03: **10 December, version 0.2.8.8**; consent and session on the same day (confirmed again by Fabio, 2026-12-14). The consent date (10 December) is right; the "9 December" on F03's Forms A, B and C is the slip (Form A also says 1 PM). This also fits F03's "Take photo anyway" (4.4.4), which 0.2.8.6 does not have.
 - [x] Expert (Form E): signed on the session day, 9 December; the "8 December" signature date is a typo. The field test used 0.2.8.7 (item 12).
 - [x] The forms were filled in during the sessions, on the day.
 - [x] In the Doc: the 4.4 introduction says F01 and F02 on 9 December with 0.2.8.6, and F03, F04, F05 and IT01 on 10 December with 0.2.8.8. No [CHECK] marker is left in the Doc.
-- [ ] [Team] F03's Form A: the session date corrected to 10 December and initialled by the observer.
+- [ ] [Team] F03's Forms A, B and C: the date corrected to 10 December and initialled by the observer.
 - [ ] [Team] Form E: the signature date corrected to 9 December and initialled by the expert.
 
 ### 14. Check the English summaries of the farmers' Bisaya answers (Section 4.4.4)
@@ -275,3 +275,4 @@ Done: on `develop` as `25f2d41` (2026-12-14). The adviser's written confirmation
 * 2026-12-14 (Fabio): item 12 done. UAT and IT01 used 0.2.8.8 (on 9 December a local build made before the GitHub release); IT01 in Manolo Fortich; no farmer was in both the interviews and the UAT. All four [CHECK] markers replaced in the Doc (field test version, 4.4 introduction, Table 4.12, 4.4.5), and a version sentence added to the 4.4 introduction. No [CHECK] marker is left in the Doc. Progress 10 of 20.
 * 2026-12-14 (Fabio): item 12 reopened. The APK file times show 0.2.8.8 did not exist during the 9 December sessions: the 9 December farmers used 0.2.8.6, the field test 0.2.8.7 (needs "Take photo anyway"), 10 December 0.2.8.8. The Doc corrected to match. Open: the observer confirms the field test's time. Progress 9 of 20.
 * 2026-12-14 (Fabio): item 13 answered. F01, F02 on 9 December with 0.2.8.6; F03 on 10 December with 0.2.8.8 (Form A's "9 December" is the slip); Form E's "8 December" signature is a typo for 9 December; forms filled in on the day. The Doc's 4.4 introduction updated; no [CHECK] left. Left: the two initialled corrections on paper, and item 12's field test time.
+* 2026-12-14 (Fabio): item 12 done: the expert's field test was in the afternoon of 9 December (0.2.8.7). Item 13: F03 confirmed on 10 December; the slip is the "9 December" on F03's Forms A, B and C, to be corrected and initialled by the observer. The Doc needs no change. Progress 10 of 20.

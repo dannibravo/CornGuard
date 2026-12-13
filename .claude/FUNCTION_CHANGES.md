@@ -26,6 +26,22 @@ Newest entry first.
 
 ---
 
+## [2026-12-14] - Checklist: item 12 done; item 13 F03 forms
+
+Docs only. No code, schema, API or model change.
+
+**Why:** Fabio confirmed the expert's field test was in the afternoon of 9 December (so 0.2.8.7
+fits) and F03 was on 10 December. F03's Forms A, B and C all say 9 December, so the correction
+covers all three, not Form A alone.
+
+### 1. File: `MANUSCRIPT_CHECKLIST.md`
+* Item 12: status done; the field test time marked confirmed. Progress 10 of 20.
+* Item 13: F03's slip covers Forms A, B and C; the paper correction task names all three. Log line.
+
+**Unchanged:** the manuscript; it already says what these answers confirm.
+
+---
+
 ## [2026-12-14] - Checklist: item 13 answered (UAT session dates and versions)
 
 Docs only. No code, schema, API or model change.
