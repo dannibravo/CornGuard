@@ -41,9 +41,12 @@ diseases, or any class it was not trained on.
 ## User Roles
 1. **Farmer** (`farmer`): uses the Android app.
    - Scans leaves (offline), reads the result and the treatment guide, keeps local history.
-   - Registers farms (a map pin inside Bukidnon, optionally a GPS-walked boundary); up to 10 per account.
+   - Registers farms as a boundary inside Bukidnon, recorded one of three ways on the same screen
+     (`FarmBoundaryFragment`): Walk with GPS, Enter coordinates (`FarmCoordinatesFragment`) or Draw polygon
+     (tap the corners, `FarmSelectMapFragment`); up to 10 per account. A signed-in farmer needs at least one
+     farm with a boundary before the first scan. Older pin-only farms (no boundary) still exist in the data.
    - Shares a scan from a farm, posts and comments in the Feed (no verification needed, D-14), upvotes, reports posts.
-   - Sees the Outbreak Map (other farmers' walked farms filled by their verified reports, D-15) and receives
+   - Sees the Outbreak Map (other farmers' farms with a boundary, filled by their verified reports, D-15) and receives
      outbreak alerts when a farm of theirs is near the reports (2 km, or 5 km for Common Rust; without a recorded
      farm, for their barangay and the bordering ones) (D-16). Opening an alert zooms to the reports and shows the
      latest one's photo (D-17).
@@ -95,9 +98,10 @@ post or share, gets no alerts, and its scans stop counting.
 - **Outbreak Map.** Barangay heat colours, and a Farms view with demo farm areas (D-13, simulated,
   on by default) and impact circles of 500 m to 5 km.
 - **Farms and map privacy.** One owner per farm, many farms per farmer (D-03). Since December 2026
-  (agreed with the course instructor, `backend/convex/lib/mapPrivacy.ts`), a farm's **walked
-  outline** is shown to other signed-in farmers with the owner's profile name; pin-only farms and
-  owner-only fields stay private. A shared report shows at its exact location with the reporter's
+  (agreed with the course instructor, `backend/convex/lib/mapPrivacy.ts`), a farm's **boundary**
+  (walked, entered or drawn; the code and `mapPrivacy.ts` still call it the "walked outline") is shown
+  to other signed-in farmers with the owner's profile name; older pin-only farms and owner-only fields
+  stay private. A shared report shows at its exact location with the reporter's
   profile name. A boundary that overlaps another owner's farm is held for admin review, and its
   scans are held out of outbreak counts until it is cleared.
 
