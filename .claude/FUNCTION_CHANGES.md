@@ -26,6 +26,25 @@ Newest entry first.
 
 ---
 
+## [2026-12-14] - Checklist: Sections B and D; checked sources for the alert distances
+
+Docs only. No code, schema, API or model change.
+
+**Why:** Cristian asked for checklist Sections B and D to be done in the manuscript and recorded. Section B is now accepted in the Google Doc. The Section D citations are there as suggestions.
+
+### 1. File: `MANUSCRIPT_CHECKLIST.md`
+* Items 4, 5, 7, 8 and 9 ticked as accepted; progress 6 of 20.
+* Items 6, 10 and 11: done parts ticked; what is left is named (written approval, team decision, 4.2.5/4.3.3 rows).
+* Item 16: each citation listed with its source; boxes stay open until the suggestions are accepted.
+* Log entry added.
+
+### 2. File: `docs/OUTBREAK_DETECTION_METHOD.md`
+* Section 2.5, alert distance: the "[TODO: add checked citations]" replaced with the checked sources (Crop Protection Network 2018; Salgado, Schoenhals & Paul 2016; Rees & Jackson 2008) and the scaling to barangay size. The median barangay area (12.8 km², 464 barangays) was recomputed from the bundled boundary file.
+
+**Unchanged:** the alert distances themselves (`backend/convex/lib/alertDistance.ts`) and their status as development values awaiting expert approval.
+
+---
+
 ## [2026-12-14] - Checklist: item 7 suggested in the manuscript
 
 Docs only. No code, schema, API or model change.

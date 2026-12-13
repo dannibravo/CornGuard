@@ -20,7 +20,7 @@ What the capstone manuscript still needs before it matches the system (v0.2.8.8)
 * **[Team]**: anyone.
 * **[Claude]**: can be done with Claude Code.
 
-**Progress:** 1 of 20 items done.
+**Progress:** 6 of 20 items done.
 
 ---
 
@@ -83,39 +83,39 @@ Status: **waiting for items 1 and 2**
 ## B. Wrong or old text in the Doc
 
 ### 4. FR-01 still says "mobile number"
-Status: **suggested in the Doc (2026-12-14), waiting to be accepted**
-- [ ] Remove it. The app no longer collects a mobile number.
-- [ ] Add: reset a forgotten password with an emailed code.
+Status: **accepted in the Doc (2026-12-14)**
+- [x] Remove it. The app no longer collects a mobile number.
+- [x] Add: reset a forgotten password with an emailed code.
 
 ### 5. Section 3.4.4 says Room "holds two tables"
-Status: **suggested in the Doc (2026-12-14), waiting to be accepted**
-- [ ] Change to **three**: diagnosis_records, disease_references, farms.
+Status: **accepted in the Doc (2026-12-14)**
+- [x] Change to **three**: diagnosis_records, disease_references, farms.
 
 ### 6. Section 3.5.3 plans 10 farmers and "a minimum of three (3) IT evaluators"
-Status: **suggested in the Doc (2026-12-14), waiting to be accepted**. The same wording is also suggested in the abstract and in the introduction to the testing phase, where "which is planned" is suggested for removal.
-- [ ] Change to **5 farmers** and **1 IT evaluator**. The adviser approved this verbally (reported by Fabio, 2026-12-13).
-- [ ] Rewrite the "With 10 farmers…" sentence.
+Status: **text accepted in the Doc (2026-12-14)**, also in the abstract and the introduction to the testing phase. Only the written approval is left.
+- [x] Change to **5 farmers** and **1 IT evaluator**. The adviser approved this verbally (reported by Fabio, 2026-12-13).
+- [x] Rewrite the "With 10 farmers…" sentence.
 - [ ] [Fabio] Get the adviser's approval **in writing**. Date: ______
 
 ### 7. The 4.4 introduction and 4.4.1 describe only the earlier interviews
-Status: **suggested in the Doc (2026-12-14), waiting to be accepted**. The text of 4.4 and 4.4.1 already names them; the suggestion fills Table 4.12. IT01's location is still marked [CHECK].
-- [ ] Add F01–F05 and IT01 to the text and to Table 4.12.
+Status: **accepted in the Doc (2026-12-14)**. Two [CHECK] markers remain: IT01's location in Table 4.12, and whether any interview farmer (F1–F4) is also one of F01–F05.
+- [x] Add F01–F05 and IT01 to the text and to Table 4.12.
 
 ### 8. Section 4.5.4 says "limited to 10 farmers"
-Status: **suggested in the Doc (2026-12-14), waiting to be accepted**
-- [ ] Change to 5 farmers in 2 barangays and 1 IT evaluator.
+Status: **accepted in the Doc (2026-12-14)**
+- [x] Change to 5 farmers in 2 barangays and 1 IT evaluator.
 
 ### 9. Section 5.1 says "with the current 60% cut-off"
-Status: **suggested in the Doc (2026-12-14), waiting to be accepted**
-- [ ] Change to "the 60% cut-off used at the time (now 80%)".
+Status: **accepted in the Doc (2026-12-14)**
+- [x] Change to "the 60% cut-off used at the time (now 80%)".
 
 ### 10. Older Chapter IV tests still describe a gallery and barangay-based alerts (4.1.2, the FR-03 row of 4.2.2, 4.2.3, 4.3.1, 4.3.2)
 - [ ] [Team] Decide: keep them as historical results (recommended) or re-test.
-- [ ] Make sure each table caption says "tested on version 0.2.6.x".
+- [x] Make sure each table caption says "tested on version 0.2.6.x". Accepted 2026-12-14: Tables 4.2–4.5 (0.2.6.1) and 4.7–4.11 (0.2.6.4). Written for the recommended choice; change them if the team decides to re-test.
 
 ### 11. Table 4.15 (summary)
-- [ ] Accept Fabio's suggestion that lists 4 rows.
-- [ ] Copy the rows into the table: field test, expert review, SUS, IT expert.
+- [x] Accept Fabio's suggestion that lists 4 rows.
+- [x] Copy the rows into the table: field test, expert review, SUS, IT expert. Accepted 2026-12-14; the note below the table now asks only for the 4.2.5 and 4.3.3 rows.
 - [ ] Add the 4.2.5 and 4.3.3 rows after items 1 and 2.
 
 ---
@@ -145,10 +145,11 @@ The release build is 50,203,028 bytes = 50.2 MB, over the 50 MB limit by the pap
 ## D. Citations
 
 ### 16. Add sources to References, or keep [CITATION NEEDED]
-- [ ] Interpreting the SUS score (mean 79.5)
-- [ ] Why 5 farmers are enough
-- [ ] The alert distances (2 km / 5 km)
-- [ ] The 80% cut-off (Singh et al. 2026 and Hasani et al. 2026 are not in References)
+Status: **suggested in the Doc (2026-12-14), waiting to be accepted**. Every source was checked against the paper or page itself. Tick each box once its suggestion is accepted.
+- [ ] Interpreting the SUS score (mean 79.5): Bangor, Kortum & Miller (2009), Table 3 ("good" 71.4, "excellent" 85.5). Replaces the [CITATION NEEDED] in 4.4.4.
+- [ ] Why 5 farmers are enough: Virzi (1992); Nielsen & Landauer (1993); Faulkner (2003) as the counterpoint. Added to 3.5.3.
+- [ ] The alert distances (2 km / 5 km): Crop Protection Network (2018a–c); Rees & Jackson (2008); Salgado, Schoenhals & Paul (2016), with the scaling to barangay size (median 12.8 km², about 4 km across). No source gives a distance in kilometres; 3.4.5 now says so. Same reasoning in `docs/OUTBREAK_DETECTION_METHOD.md`.
+- [ ] The 80% cut-off: Singh et al. (2026), maize field app (0.6 for leaf blight lesions, 0.8 for fall armyworm vs Common Rust), added to References; Khan et al. (2023), maize (0.3), already there. Hasani et al. (2026) left out: not a corn study.
 
 ---
 
@@ -198,3 +199,5 @@ Done: on `develop` as `25f2d41` (2026-12-14). The adviser's written confirmation
   * Item 19: Dave approved D-19 verbally. The branch is on his PC, so he pushes it after changing it to 5 farmers and 1 IT expert.
   * Item 19: pushed to `develop` (`25f2d41`).
 * 2026-12-14 (Dave): items 4, 5, 6, 8 and 9 added to the Doc as suggestions. Tick them once accepted.
+* 2026-12-14 (Cristian): items 4–9 and 11 accepted in the Doc; items 4, 5, 7, 8 and 9 ticked. Item 6 waits for the written approval, item 10 for the team's decision, item 11 for the 4.2.5 and 4.3.3 rows.
+  * Item 16: the citations above added to the Doc as suggestions. Singh et al. (2026) and Khan et al. (2023), both maize studies, now support the 80% cut-off note; Hasani et al. (2026) was not used because it is not a corn study.
