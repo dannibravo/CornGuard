@@ -506,8 +506,9 @@
     <string name="result_saved_outside_farm_uploaded">Uploaded to your records only · not on the map or in Community (not taken at your farm)</string>
     <string name="result_saved_local">Saved on this phone · not shared</string>
     <!-- D-18: "Take photo anyway" and the corn gate found no corn leaf. -->
-    <string name="result_corn_unsure_title">Not sure this is a corn leaf.</string>
-    <string name="result_corn_unsure_body">The app couldn\'t confirm it\'s corn, so this result may be wrong. Retake the photo closer to one leaf, in good light.</string>
+    <string name="result_corn_unsure_label">Not sure this is a corn leaf</string>
+    <string name="result_corn_unsure_body">The app couldn\'t confirm this is a corn leaf, so it gives no result. Retake the photo closer to one leaf, in good light.</string>
+    <string name="history_corn_unsure_note">No result. Retake the photo closer to one leaf, in good light.</string>
     <string name="result_saved_corn_unsure">Saved on this phone only · can\'t be shared (not sure it\'s a corn leaf)</string>
     <string name="result_saved_waiting">Saved on this phone · waiting for internet to share</string>
     <string name="result_saved_shared">Saved on this phone · shared</string>

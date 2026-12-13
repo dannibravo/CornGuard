@@ -155,6 +155,7 @@
             tools:visibility="visible" />
 
         <com.google.android.material.card.MaterialCardView
+            android:id="@+id/resultTreatmentCard"
             style="@style/Widget.CornGuard.Card.Inset"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

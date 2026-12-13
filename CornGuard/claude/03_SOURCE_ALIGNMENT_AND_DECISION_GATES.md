@@ -563,6 +563,25 @@ data would be a guess.
   B1-8 asks for field leaves, whole-leaf images and the live camera), and record how often "Take
   photo anyway" is needed.
 
+### Amendment (2026-12-14): no disease result for a photo the gate rejects
+- **Source gap:** in the phone test of 2026-12-14 (v0.2.8.8), "Take photo anyway" photos that were
+  not corn leaves got a disease name and a percentage next to "Not sure this is a corn leaf": a
+  flower read "Common Rust 71.4%", another plant's leaf "Healthy 92.7% · High confidence". The disease
+  model has only the four classes, so it always names one; the number looked like a confident result.
+- **Decision:** item 4 above changes. A scan saved with `cornUnsure = 1` shows "Not sure this is a
+  corn leaf", the photo, "it gives no result" and Retake. It shows **no disease name, percentage,
+  confidence band or treatment** on the result sheet, in History or on the Home "Last scan" card, and
+  it does not count toward the farm's colour on the map. The disease model still runs and its label
+  stays in the record, unseen and never sent, so the team can later check how often the gate missed
+  a real corn leaf (the "Still open" item above). Items 1, 2, 3 and 5 are unchanged.
+- **Approved by:** Fabio Joseph Tugonon (developer), 2026-12-14. Adviser approval pending.
+- **Reason:** a farmer can't act on a disease name for a photo the app itself doubts is corn, and a
+  high percentage there reads as a confident diagnosis.
+- **Trade-off:** a real corn leaf the gate misses now gets no result, only a retake prompt.
+- **Files/contracts affected:** `ui/result/ResultBottomSheet.kt`, `sheet_result.xml`,
+  `ui/history/DiagnosisHistoryAdapter.kt`, `ui/home/HomeFragment.kt`, `ui/map/FarmMapEntries.kt`,
+  `strings.xml`; `09_ML_MODEL_CONTRACT.md`. No schema, API or model change. Released as v0.2.8.9.
+
 ---
 
 ## D-19: Farmer UAT With 5 Farmers and 1 IT Expert

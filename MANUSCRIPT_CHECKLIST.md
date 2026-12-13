@@ -1,6 +1,6 @@
 # Manuscript checklist (team)
 
-What the capstone manuscript still needs before it matches the system (v0.2.8.8) and the test results. Started 2026-12-14 by Fabio.
+What the capstone manuscript still needs before it matches the system (v0.2.8.9) and the test results. Started 2026-12-14 by Fabio.
 
 **How to use it**
 * Take an item, put your name next to it, tick boxes as you go, and push your update to `develop`. Docs-only changes go straight to `develop`.
@@ -34,14 +34,20 @@ Owner: **open, needs a volunteer** (handed off by Fabio on 2026-12-14: no phone 
 * Signed-out ("Not now") scan reached the in-app camera. Its "Looking for a corn leaf…", "Hold still" hint and "Take photo anyway" button all appeared.
 * The leaf used was a photo shown on a screen, so the run **does not count** for P2. Nothing else was tested.
 
+**Done so far (2026-12-14, Infinix X6886, Android 15, v0.2.8.8, signed in with a team account)**
+* P1: the app opened and signed in.
+* P3, partly: over three 90-second runs the app never took a photo of something that is not corn by itself (lens covered; flowers and leaves shown on a screen). The 6 photos of things that were not corn were all taken with "Take photo anyway", and all were marked "not sure it's corn" and not shareable. **Real objects (a table, a hand, a wall, a real plant) are not tested yet.**
+* Finding: those 6 photos still showed a disease and a percentage (a flower as "Common Rust 71.4%", another plant's leaf as "Healthy 92.7%"). Fixed in **v0.2.8.9** (D-18 amendment): such a scan now shows no disease result. Re-check the result screen on v0.2.8.9.
+* Finding: one close-up of a corn leaf on a screen was rejected by the corn check (the known gap D-18 is for).
+
 **How to do it with just your phone (no computer needed)**
-1. Get the APK named **v3** (CornGuard 0.2.8.8, build 27) from Fabio and install it. If an older CornGuard is installed and the install fails, uninstall the old one first.
+1. Get **CornGuard 0.2.8.9** (build 28) and install it over the old one. It must be built by whoever built v3 (0.2.8.8): the same signing key installs over it and keeps the phone's scans, and the build has the shared backend's address. If the install fails, the APK was signed with another key.
 2. Sign in with a team test account (ask Acenas), or tap **Not now** to scan without an account. Signed out, the scans are not saved: enough for P2, P3, P7 and P9, but not for P4–P6 and P8.
 3. Turn on your phone's **screen recorder** before scanning. It gives the scan times for P9 and the screenshots for Figure 19. Send the video to Fabio.
 4. Use **real corn leaves** in a field or garden, not photos on a screen.
 5. Fill in the table below and push it, or send it to Fabio.
 
-**Phone 1 (tester):** model ______, Android ______, mid-range? yes / no
+**Phone 1 (tester):** model Infinix X6886, Android 15, mid-range? yes (MediaTek MT6789, 8 GB RAM)
 **Phone 2 (wanted):** a phone on **Android 8.0**, the app's minimum. Model ______
 
 | # | Test | Who | Phone 1 | Phone 2 | Notes |
@@ -61,7 +67,7 @@ Owner: **open, needs a volunteer** (handed off by Fabio on 2026-12-14: no phone 
 - [ ] [Claude] Write Section 4.2.5 in the Doc (as a suggestion).
 - [ ] [Team] Accept it.
 
-### 2. Section 4.3.3: re-test the outbreak rule and alerts on v0.2.8.8
+### 2. Section 4.3.3: re-test the outbreak rule and alerts on v0.2.8.9
 Owner: Acenas or the shared deployment's owner. Status: **not started**
 - [ ] [Acenas] Set up test accounts:
   - farms **inside** and **outside** 2 km of the test reports (Northern Leaf Blight or Gray Leaf Spot)
@@ -204,3 +210,4 @@ Done: on `develop` as `25f2d41` (2026-12-14). The adviser's written confirmation
 * 2026-12-14 (Cristian): items 4–9 and 11 accepted in the Doc; items 4, 5, 7, 8 and 9 ticked. Item 6 waits for the written approval, item 10 for the team's decision, item 11 for the 4.2.5 and 4.3.3 rows.
   * Item 16: the citations above added to the Doc as suggestions. Singh et al. (2026) and Khan et al. (2023), both maize studies, now support the 80% cut-off note; Hasani et al. (2026) was not used because it is not a corn study.
 * 2026-12-14 (Fabio): item 18 marked tentative; the UAT accounts are to be deleted later.
+* 2026-12-14 (Fabio): item 1 on the Infinix X6886 (P1 passed, P3 partly). The app moves to **v0.2.8.9**: a "Take photo anyway" photo the corn check rejects now shows no disease result (D-18 amendment). The tests in the table are to be done on v0.2.8.9.

@@ -124,6 +124,15 @@ class FarmMapEntriesTest {
     }
 
     @Test
+    fun scansNotSureToBeCornDoNotCount() {
+        // D-18: a "Take photo anyway" photo the gate rejected keeps its hidden label; it must not colour the farm.
+        val records = listOf(scan("f1", DiseaseCode.COMMON_RUST).copy(cornUnsure = true), scan("f1", DiseaseCode.HEALTHY))
+        assertEquals(FarmScanStatus.CLEAR, farmScanStatus(farm(walked), records, now))
+        val onlyUnsure = listOf(scan("f1", DiseaseCode.HEALTHY).copy(cornUnsure = true))
+        assertEquals(FarmScanStatus.NONE, farmScanStatus(farm(walked), onlyUnsure, now))
+    }
+
+    @Test
     fun entriesCarryTheirStatus() {
         val entries = farmMapEntries(listOf(farm(walked)), listOf(scan("f1", DiseaseCode.HEALTHY)), now)
         assertEquals(FarmScanStatus.CLEAR, entries.single().status)

@@ -206,9 +206,14 @@ class HomeFragment : Fragment() {
         b.homeLastScanSection.visibility = if (record == null) View.GONE else View.VISIBLE
         if (record == null) return
         val context = requireContext()
-        b.homeLastScanTitle.text = getString(
-            R.string.home_last_scan_title, DiseaseStyle.label(record.diseaseCode), TimeFormat.percent(record.confidence)
-        )
+        // D-18 (amended 2026-12-14): no disease or percentage for a scan the gate couldn't confirm is corn.
+        b.homeLastScanTitle.text = if (record.cornUnsure) {
+            getString(R.string.result_corn_unsure_label)
+        } else {
+            getString(
+                R.string.home_last_scan_title, DiseaseStyle.label(record.diseaseCode), TimeFormat.percent(record.confidence)
+            )
+        }
         b.homeLastScanMeta.text = TimeFormat.dateTime(record.capturedAt)
         val (labelRes, textColor, bgColor) = when {
             record.isShareQueued -> Triple(
