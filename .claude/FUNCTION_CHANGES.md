@@ -26,6 +26,25 @@ Newest entry first.
 
 ---
 
+## [2026-12-14] - Checklist: item 21 (manuscript gaps) done; List of Figures/Tables in item 20
+
+Docs only. No code, schema, API or model change.
+
+**Why:** checking whether the paper is ready for the defense found four manuscript gaps not on the
+checklist. Fabio decided each: remove the descriptive-scale promise, add a two-version limitation
+sentence, add the "planned ten, five took part" sentence, and handle the missing List of Figures and
+List of Tables with the Table of Contents.
+
+### 1. File: `MANUSCRIPT_CHECKLIST.md`
+* New section G, item 21: the three Doc edits (3.5.3, 4.5.4, 4.4.1), ticked, with the reason the
+  removal is harmless.
+* Item 20: a sub-task to add a List of Figures and a List of Tables if the USTP format requires them.
+* Progress 14 of 21; log lines for items 13–15 (missed earlier) and item 21.
+
+**Unchanged:** the manuscript edits themselves are in the Google Doc, which is not in the repository.
+
+---
+
 ## [2026-12-14] - D-21 approved by the adviser; checklist item 15 done
 
 Docs only. No code, schema, API or model change.

@@ -20,7 +20,7 @@ What the capstone manuscript still needs before it matches the system (v0.2.8.9)
 * **[Team]**: anyone.
 * **[Claude]**: can be done with Claude Code.
 
-**Progress:** 13 of 20 items done.
+**Progress:** 14 of 21 items done.
 
 ---
 
@@ -247,6 +247,18 @@ Done: on `develop` as `25f2d41` (2026-12-14). The adviser's written confirmation
 
 ### 20. Rebuild the Table of Contents, last
 - [ ] Done
+- [ ] At the same time, add a **List of Figures** and a **List of Tables** after the Table of Contents, if the USTP format requires them. The Doc has neither (checked 2026-12-14). Google Docs cannot build them automatically, so type them with page numbers once all other edits are finished. Use the current numbers (Figures 1–19), not the old ones in `DIAGRAM_CHANGES.md`.
+
+---
+
+## G. Gaps found on 2026-12-14 (not in items 1–20)
+
+### 21. Manuscript gaps found while checking defense readiness
+Status: **done** (Fabio, 2026-12-14). All in the Doc, read back after the edit.
+- [x] 3.5.3 promised that results would be "interpreted against a descriptive scale", but no scale is defined. **Removed the promise** (Fabio's decision). Harmless: SUS is interpreted with Bangor et al. (2009), the IT ratings with Form D's own labels, and the farmers' Likert means are reported as numbers.
+- [x] 4.5.4 "Small usability sample": **one sentence added** that F01 and F02 used 0.2.8.6, which lacked open posting, the farm-colored map, alerts by distance, the reporter's name on shared reports and "Take photo anyway", so their ratings of these features (e.g. C12) rest on a version without them; the disease model was the same.
+- [x] 4.4.1: **one sentence added**: "The test was planned for ten farmers; five took part, and the research adviser approved this sample size." Explains Form A's "target: 10 farmers".
+- [x] List of Figures / List of Tables: the Doc has none, so there is nothing to renumber; adding them is now part of item 20.
 
 ---
 
@@ -280,3 +292,5 @@ Done: on `develop` as `25f2d41` (2026-12-14). The adviser's written confirmation
 * 2026-12-14 (Fabio): item 12 reopened. The APK file times show 0.2.8.8 did not exist during the 9 December sessions: the 9 December farmers used 0.2.8.6, the field test 0.2.8.7 (needs "Take photo anyway"), 10 December 0.2.8.8. The Doc corrected to match. Open: the observer confirms the field test's time. Progress 9 of 20.
 * 2026-12-14 (Fabio): item 13 answered. F01, F02 on 9 December with 0.2.8.6; F03 on 10 December with 0.2.8.8 (Form A's "9 December" is the slip); Form E's "8 December" signature is a typo for 9 December; forms filled in on the day. The Doc's 4.4 introduction updated; no [CHECK] left. Left: the two initialled corrections on paper, and item 12's field test time.
 * 2026-12-14 (Fabio): item 12 done: the expert's field test was in the afternoon of 9 December (0.2.8.7). Item 13: F03 confirmed on 10 December; the slip is the "9 December" on F03's Forms A, B and C, to be corrected and initialled by the observer. The Doc needs no change. Progress 10 of 20.
+* 2026-12-14 (Fabio): item 13 done: F03's Forms A, B and C (observer) and Form E's signature date (expert) corrected and initialled on paper. Item 14 done: Dave checked the Bisaya summaries; 4.4.4 now says "in Bisaya". Item 15 done: the adviser approved the 100 MB limit verbally (D-21). Progress 13 of 20.
+* 2026-12-14 (Fabio): new item 21 (gaps found while checking defense readiness), done in the Doc: the descriptive-scale promise removed from 3.5.3; a two-version sentence added to 4.5.4; "planned ten, five took part" added to 4.4.1. Adding a List of Figures and List of Tables moved into item 20. Progress 14 of 21.
