@@ -26,6 +26,25 @@ Newest entry first.
 
 ---
 
+## [2026-12-14] - Checklist: item 12 done (UAT app version, IT01 location, interview overlap)
+
+Docs only. No code, schema, API or model change.
+
+**Why:** Fabio: settle the [CHECK] markers left from the 14 December suggestions. Answers from Fabio:
+the UAT and IT01 used 0.2.8.8, which on 9 December was a local build made before the GitHub release
+commit `fa0d3c8` (9 Dec 22:29), the only reason the release history looked later than the 9 December
+sessions; IT01 is in Manolo Fortich; no farmer took part in both the interviews and the UAT.
+
+### 1. File: `MANUSCRIPT_CHECKLIST.md`
+* Item 12: status done; each [CHECK] sub-item answered and ticked, with the local-build note (the
+  9 December phones may not have had the map-chip fix `b0c3cc9`). Progress 10 of 20; log line added.
+
+**Unchanged:** the manuscript's two remaining markers (the interview overlap in the 4.4 introduction
+and IT01's location in Table 4.12) were replaced in the Google Doc itself, which is not in the
+repository. Items 13 to 15 are still open.
+
+---
+
 ## [2026-12-14] - Checklist: item 3 planned as the next step after testing
 
 Docs only. No code, schema, API or model change.
