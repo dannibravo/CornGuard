@@ -26,6 +26,30 @@ Newest entry first.
 
 ---
 
+## [2026-12-14] - Record the expert review of the outbreak values (D-07, D-16)
+
+Docs only. No code, schema, API or model change.
+
+**Why:** The agricultural technologist returned the signed review of the outbreak values (dated
+2026-12-08). Fabio decided to report it as "approved with recommended changes" and to keep the
+current values for now.
+
+### 1. File: `docs/OUTBREAK_DETECTION_METHOD.md`
+* Status note: records the review.
+  * Approved as set: the 7-day window and automatic verification at 80%.
+  * Change recommended: baseline, warm-up, Moderate, Severe, weights, alert distance and review periods.
+  * The changes are not applied.
+* §2.5: the alert-distance "Approved by" blank now records "not approved as fixed biological limits; change recommended".
+
+### 2. File: `CornGuard/claude/03_SOURCE_ALIGNMENT_AND_DECISION_GATES.md`
+* D-07: new "Expert review (2026-12-08)" section.
+* D-16: "Approved by" records the expert's result for the distances.
+
+**Unchanged:** every value in `backend/convex/lib/outbreakRules.ts`, `lib/scanReview.ts` and
+`lib/alertDistance.ts`. They remain development values.
+
+---
+
 ## [2026-12-09] - Release v0.2.8.8 (debug)
 
 Android version bump only. No schema, API or model change.

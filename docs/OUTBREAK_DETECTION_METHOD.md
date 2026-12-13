@@ -2,7 +2,22 @@
 
 This explains how CornGuard assigns a barangay's **outbreak level** for a corn disease, and what each part is based on. Code: [`backend/convex/lib/outbreakRules.ts`](../backend/convex/lib/outbreakRules.ts) (the rule) and [`backend/convex/barangayStats.ts`](../backend/convex/barangayStats.ts) (the counting). Tests: [`backend/scripts/outbreak-rules.test.mts`](../backend/scripts/outbreak-rules.test.mts) and the "Baseline monitoring" section of [`backend/scripts/smoke-test.mjs`](../backend/scripts/smoke-test.mjs).
 
-> **Status:** all numeric values are **development values awaiting expert approval** (decision gate D-07). Approved by: ____________________ (name, position, date).
+> **Status:** all numeric values are **development values** (decision gate D-07).
+> **Expert review:** Regner T. Pinohon, Agricultural Technologist, Municipal Agriculture Office of Manolo Fortich, 8 December 2026: **approved with recommended changes, not yet applied.**
+>
+> * **Approved as set:**
+>   * the current period (last 7 days)
+>   * automatic verification (80% confidence, a photo, at most 14 days old). It should only qualify a report for preliminary monitoring, never establish an outbreak on its own.
+> * **Change recommended (no replacement values given):**
+>   * baseline: account for the number of farms actively reporting
+>   * warm-up: needs reports from several farms
+>   * Moderate: one farm should trigger monitoring, not a warning
+>   * Severe: must not stop admins investigating below the numbers
+>   * confidence weights: do not count predictions below 60% at 0.3
+>   * alert distance (§2.5)
+>   * review periods: must not block a response to a worsening situation
+>
+> The values below are still the ones in the code.
 
 ## 1. Starting point
 
@@ -118,7 +133,7 @@ Once an admin confirms an outbreak, CornGuard alerts the farmers whose **farm** 
 - **Without a recorded farm**, a farmer is alerted by the earlier rule: their profile barangay is the outbreak's barangay or a bordering one.
 - The alert says how far the report is from the farmer's farm. Opening it zooms the map to the reports and shows the latest one's photo (D-17).
 
-The distances are development values pending expert approval, set in `backend/convex/lib/alertDistance.ts` and tested in `backend/scripts/alert-distance.test.mts`. Approved by: ____________________ (name, position, date).
+The distances are development values, set in `backend/convex/lib/alertDistance.ts` and tested in `backend/scripts/alert-distance.test.mts`. Expert review (Regner T. Pinohon, 8 December 2026): **not approved as fixed biological limits; change recommended** (spread depends on wind, rainfall and humidity). No replacement distance was given, and the change is not yet applied.
 
 ## 3. Each component and why
 

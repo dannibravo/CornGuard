@@ -196,6 +196,24 @@ Agricultural experts/adviser must approve parameters such as:
 ### Development approach
 Implement a configurable rule structure and use clearly marked development-only values for testing.
 
+### Expert review (2026-12-08)
+- **Reviewer:** Regner T. Pinohon, Agricultural Technologist, Municipal Agriculture Office of
+  Manolo Fortich. Signed review form dated 8 December 2026.
+- **Result:** **approved with recommended changes, not yet applied** (reported this way by decision
+  of Fabio Joseph Tugonon, 2026-12-14).
+- **Approved as set:**
+  - the 7-day current period
+  - automatic verification at 80% confidence (photo, at most 14 days old), as a step toward
+    preliminary monitoring only
+- **Change recommended, with no replacement values:**
+  - baseline
+  - warm-up
+  - Moderate and Severe levels
+  - confidence weights
+  - alert distance (D-16)
+  - review periods
+- **Status:** the values stay development values. Details: `docs/OUTBREAK_DETECTION_METHOD.md`.
+
 ---
 
 ## D-08 — Community Content Verification
@@ -448,8 +466,10 @@ file gives no number, and the median Bukidnon barangay is about 12.8 km² (about
   4. A farmer with no located farm falls back to the old rule (profile barangay or a bordering
      one). The same applies when no report behind the outbreak has a usable location.
   5. The alert says how far the report is from the farmer's farm, and names that farm.
-- **Approved by:** Fabio Joseph Tugonon (developer), 2026-12-08. The distances need an expert's
-  approval; record it in `docs/OUTBREAK_DETECTION_METHOD.md`.
+- **Approved by:** Fabio Joseph Tugonon (developer), 2026-12-08. Expert review: Regner T. Pinohon,
+  Agricultural Technologist, Municipal Agriculture Office of Manolo Fortich, 2026-12-08: **not
+  approved as fixed biological limits; change recommended**, with no replacement distance given and
+  not yet applied (see D-07, "Expert review").
 - **Reason:** Farmers far away inside a large barangay are no longer alerted, and nearby farms
   across a barangay line are.
 - **Files/contracts affected:** `backend/convex/lib/alertDistance.ts` (and its tests),
