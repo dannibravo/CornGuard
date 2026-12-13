@@ -20,7 +20,7 @@ What the capstone manuscript still needs before it matches the system (v0.2.8.9)
 * **[Team]**: anyone.
 * **[Claude]**: can be done with Claude Code.
 
-**Progress:** 10 of 20 items done.
+**Progress:** 9 of 20 items done.
 
 ---
 
@@ -159,12 +159,16 @@ Status: **done**. Decision: **keep them as historical results** (Cristian, 2026-
 ## C. Things to check or confirm
 
 ### 12. Review the suggestions in the Doc
-Status: **done** (Fabio, 2026-12-14)
+Status: **one question left**: the time of the 9 December field test (ask the observer)
 
 These are Fabio's 10 suggestions of 2026-12-14 in 4.1.6, 4.3.4, 4.4.4, 4.4.5, Table 4.15 and 5.1.
 - [x] Accept or reject each one. All accepted by 2026-12-14.
-- [x] Resolve the [CHECK] markers:
-  - [x] app version used in the field test and the UAT: **0.2.8.8** on both days (Fabio, 2026-12-14). On 9 December it was a **local build**, made before the GitHub release commit (`fa0d3c8`, 9 December 22:29), so the GitHub history does not show it; the 9 December phones may not have had Dave's map-chip fix (`b0c3cc9`, 17:24). Not 0.2.8.9, which was created on 14 December. In the Doc: the 4.4 introduction (all six participants used 0.2.8.8, with the 9 December build note) and the field test paragraph in 4.2.
+- [ ] Resolve the [CHECK] markers (none is left in the Doc; one answer still needs confirming):
+  - [ ] app version used in the field test and the UAT, **from the APK file times** (Fabio's APK folder, 2026-12-14; replaces the earlier "local 0.2.8.8 build" answer, which those times rule out):
+    - 9 December farmers (F01–F03, 9 AM–1 PM): **0.2.8.6**, the newest APK then (file dated 7 December 23:13). 0.2.8.7 is dated 9 December 14:48 and 0.2.8.8 22:29, both after these sessions.
+    - 9 December field test (Form E): **0.2.8.7**. Leaf L010 was taken with "Take photo anyway", which 0.2.8.6 does not have, so the test must have run after 14:48. **Still open: the observer confirms the field test's time.**
+    - 10 December (F04, F05, IT01): **0.2.8.8**. It differs from 0.2.8.7 only in the map-chip layout (`b0c3cc9`) and the version number.
+    - In the Doc: the 4.4 introduction (both versions) and the field test paragraph in 4.1 (0.2.8.7). Not 0.2.8.9, which was created on 14 December.
   - [x] how the farmers were selected: convenience sampling (Cristian, 2026-12-14). In 4.4.4.
   - [x] the version IT01 tested: **0.2.8.8**; "CornGuard Ver 3.0" on the form is `v3_release.apk` (Fabio, 2026-12-14). In the Doc: 4.4.5.
   - [x] IT01's location in Table 4.12: **Manolo Fortich** (Fabio, 2026-12-14). In the Doc.
@@ -261,3 +265,4 @@ Done: on `develop` as `25f2d41` (2026-12-14). The adviser's written confirmation
 * 2026-12-14 (Cristian): item 6 marked done (adviser's written approval); item 10 decided: keep the older Chapter IV tests as historical results. Progress 9 of 20.
 * 2026-12-14 (Cristian): item 17, Fig 10 ERD updated (diseaseReferences and verificationEvents added). Only Fig 6 (on hold) is left.
 * 2026-12-14 (Fabio): item 12 done. UAT and IT01 used 0.2.8.8 (on 9 December a local build made before the GitHub release); IT01 in Manolo Fortich; no farmer was in both the interviews and the UAT. All four [CHECK] markers replaced in the Doc (field test version, 4.4 introduction, Table 4.12, 4.4.5), and a version sentence added to the 4.4 introduction. No [CHECK] marker is left in the Doc. Progress 10 of 20.
+* 2026-12-14 (Fabio): item 12 reopened. The APK file times show 0.2.8.8 did not exist during the 9 December sessions: the 9 December farmers used 0.2.8.6, the field test 0.2.8.7 (needs "Take photo anyway"), 10 December 0.2.8.8. The Doc corrected to match. Open: the observer confirms the field test's time. Progress 9 of 20.

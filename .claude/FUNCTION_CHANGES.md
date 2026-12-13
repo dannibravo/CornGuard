@@ -26,6 +26,24 @@ Newest entry first.
 
 ---
 
+## [2026-12-14] - Checklist: item 12 reopened (UAT versions from the APK file times)
+
+Docs only. No code, schema, API or model change.
+
+**Why:** Fabio's APK folder shows 0.2.8.7 dated 9 Dec 14:48 and 0.2.8.8 dated 9 Dec 22:29, both
+after the 9 December sessions, so the earlier answer (a local 0.2.8.8 build on 9 December) does not
+hold. Fabio chose to follow the file times.
+
+### 1. File: `MANUSCRIPT_CHECKLIST.md`
+* Item 12: the version sub-item rewritten: 9 December farmers 0.2.8.6; 9 December field test
+  0.2.8.7 (Form E's L010 used "Take photo anyway", absent from 0.2.8.6); 10 December 0.2.8.8.
+  Item 12 reopened until the observer confirms the field test's time. Progress 9 of 20; log line.
+
+**Unchanged:** IT01's version (0.2.8.8), IT01's location and the interview overlap answers. The two
+version sentences were corrected in the Google Doc itself, which is not in the repository.
+
+---
+
 ## [2026-12-14] - Checklist: item 12 done (UAT app version, IT01 location, interview overlap)
 
 Docs only. No code, schema, API or model change.
