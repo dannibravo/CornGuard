@@ -20,7 +20,7 @@ What the capstone manuscript still needs before it matches the system (v0.2.8.9)
 * **[Team]**: anyone.
 * **[Claude]**: can be done with Claude Code.
 
-**Progress:** 6 of 20 items done.
+**Progress:** 7 of 20 items done.
 
 ---
 
@@ -151,11 +151,11 @@ The release build is 50,203,028 bytes = 50.2 MB, over the 50 MB limit by the pap
 ## D. Citations
 
 ### 16. Add sources to References, or keep [CITATION NEEDED]
-Status: **suggested in the Doc (2026-12-14), waiting to be accepted**. Every source was checked against the paper or page itself. Tick each box once its suggestion is accepted.
-- [ ] Interpreting the SUS score (mean 79.5): Bangor, Kortum & Miller (2009), Table 3 ("good" 71.4, "excellent" 85.5). Replaces the [CITATION NEEDED] in 4.4.4.
-- [ ] Why 5 farmers are enough: Virzi (1992); Nielsen & Landauer (1993); Faulkner (2003) as the counterpoint. Added to 3.5.3.
-- [ ] The alert distances (2 km / 5 km): Crop Protection Network (2018a–c); Rees & Jackson (2008); Salgado, Schoenhals & Paul (2016), with the scaling to barangay size (median 12.8 km², about 4 km across). No source gives a distance in kilometres; 3.4.5 now says so. Same reasoning in `docs/OUTBREAK_DETECTION_METHOD.md`.
-- [ ] The 80% cut-off: Singh et al. (2026), maize field app (0.6 for leaf blight lesions, 0.8 for fall armyworm vs Common Rust), added to References; Khan et al. (2023), maize (0.3), already there. Hasani et al. (2026) left out: not a corn study.
+Status: **accepted in the Doc (2026-12-14)**. Every source was checked against the paper or page itself.
+- [x] Interpreting the SUS score (mean 79.5): Bangor, Kortum & Miller (2009), Table 3 ("good" 71.4, "excellent" 85.5). Replaces the [CITATION NEEDED] in 4.4.4.
+- [x] Why 5 farmers are enough: Virzi (1992); Nielsen & Landauer (1993); Faulkner (2003) as the counterpoint. Added to 3.5.3.
+- [x] The alert distances (2 km / 5 km): Crop Protection Network (2018a–c); Rees & Jackson (2008); Salgado, Schoenhals & Paul (2016), with the scaling to barangay size (median 12.8 km², about 4 km across). No source gives a distance in kilometres; 3.4.5 now says so. Same reasoning in `docs/OUTBREAK_DETECTION_METHOD.md`.
+- [x] The 80% cut-off: Singh et al. (2026), maize field app (0.6 for leaf blight lesions, 0.8 for fall armyworm vs Common Rust), added to References; Khan et al. (2023), maize (0.3), already there. Hasani et al. (2026) left out: not a corn study.
 
 ---
 
@@ -210,4 +210,5 @@ Done: on `develop` as `25f2d41` (2026-12-14). The adviser's written confirmation
 * 2026-12-14 (Cristian): items 4–9 and 11 accepted in the Doc; items 4, 5, 7, 8 and 9 ticked. Item 6 waits for the written approval, item 10 for the team's decision, item 11 for the 4.2.5 and 4.3.3 rows.
   * Item 16: the citations above added to the Doc as suggestions. Singh et al. (2026) and Khan et al. (2023), both maize studies, now support the 80% cut-off note; Hasani et al. (2026) was not used because it is not a corn study.
 * 2026-12-14 (Fabio): item 18 marked tentative; the UAT accounts are to be deleted later.
+* 2026-12-14 (Cristian): item 16 accepted in the Doc and ticked.
 * 2026-12-14 (Fabio): item 1 on the Infinix X6886 (P1 passed, P3 partly). The app moves to **v0.2.8.9**: a "Take photo anyway" photo the corn check rejects now shows no disease result (D-18 amendment). The tests in the table are to be done on v0.2.8.9.
