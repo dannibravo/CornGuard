@@ -26,6 +26,19 @@ Newest entry first.
 
 ---
 
+## [2026-12-14] - Checklist: items 4, 5, 6, 8 and 9 suggested in the manuscript
+
+Docs only. No code, schema, API or model change.
+
+**Why:** Dave asked for the five wording fixes on the manuscript checklist. They are in the Google Doc as suggestions, so the team can accept or reject them.
+
+### 1. File: `MANUSCRIPT_CHECKLIST.md`
+* Items 4, 5, 6, 8 and 9: status line added; one log line.
+
+**Unchanged:** no box ticked and progress stays 1 of 20 until the suggestions are accepted.
+
+---
+
 ## [2026-12-14] - Checklist: D-19 pushed (item 19 done)
 
 Docs only. No code, schema, API or model change.

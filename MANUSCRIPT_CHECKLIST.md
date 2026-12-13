@@ -83,13 +83,16 @@ Status: **waiting for items 1 and 2**
 ## B. Wrong or old text in the Doc
 
 ### 4. FR-01 still says "mobile number"
+Status: **suggested in the Doc (2026-12-14), waiting to be accepted**
 - [ ] Remove it. The app no longer collects a mobile number.
 - [ ] Add: reset a forgotten password with an emailed code.
 
 ### 5. Section 3.4.4 says Room "holds two tables"
+Status: **suggested in the Doc (2026-12-14), waiting to be accepted**
 - [ ] Change to **three**: diagnosis_records, disease_references, farms.
 
 ### 6. Section 3.5.3 plans 10 farmers and "a minimum of three (3) IT evaluators"
+Status: **suggested in the Doc (2026-12-14), waiting to be accepted**. The abstract and the introduction to the testing phase still say "IT experts" and are not part of that suggestion.
 - [ ] Change to **5 farmers** and **1 IT evaluator**. The adviser approved this verbally (reported by Fabio, 2026-12-13).
 - [ ] Rewrite the "With 10 farmers…" sentence.
 - [ ] [Fabio] Get the adviser's approval **in writing**. Date: ______
@@ -98,9 +101,11 @@ Status: **waiting for items 1 and 2**
 - [ ] Add F01–F05 and IT01 to the text and to Table 4.12.
 
 ### 8. Section 4.5.4 says "limited to 10 farmers"
+Status: **suggested in the Doc (2026-12-14), waiting to be accepted**
 - [ ] Change to 5 farmers in 2 barangays and 1 IT evaluator.
 
 ### 9. Section 5.1 says "with the current 60% cut-off"
+Status: **suggested in the Doc (2026-12-14), waiting to be accepted**
 - [ ] Change to "the 60% cut-off used at the time (now 80%)".
 
 ### 10. Older Chapter IV tests still describe a gallery and barangay-based alerts (4.1.2, the FR-03 row of 4.2.2, 4.2.3, 4.3.1, 4.3.2)
@@ -191,3 +196,4 @@ Done: on `develop` as `25f2d41` (2026-12-14). The adviser's written confirmation
   * Item 1 handed off: no phone or real leaves on hand. A first run on a screen photo does not count.
   * Item 19: Dave approved D-19 verbally. The branch is on his PC, so he pushes it after changing it to 5 farmers and 1 IT expert.
   * Item 19: pushed to `develop` (`25f2d41`).
+* 2026-12-14 (Dave): items 4, 5, 6, 8 and 9 added to the Doc as suggestions. Tick them once accepted.
