@@ -26,6 +26,19 @@ Newest entry first.
 
 ---
 
+## [2026-12-14] - Checklist: item 17 status corrected
+
+Docs only. No code, schema, API or model change.
+
+**Why:** Cristian reported that the ERD (Fig 10) is still being updated, and that Figs 7, 8, 9, 11, 12, 13, 14 and 16 are done.
+
+### 1. File: `MANUSCRIPT_CHECKLIST.md`
+* Item 17: split into Pending (Figs 6 and 10) and Done (Figs 7, 8, 9, 11, 12, 13, 14, 15 kept, 16); log entry added.
+
+**Unchanged:** progress stays 7 of 20.
+
+---
+
 ## [2026-12-14] - Checklist: item 17 figures redrawn
 
 Docs only. No code, schema, API or model change.
