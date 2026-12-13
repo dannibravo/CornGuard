@@ -20,7 +20,7 @@ What the capstone manuscript still needs before it matches the system (v0.2.8.9)
 * **[Team]**: anyone.
 * **[Claude]**: can be done with Claude Code.
 
-**Progress:** 10 of 20 items done.
+**Progress:** 12 of 20 items done.
 
 ---
 
@@ -175,18 +175,22 @@ These are Fabio's 10 suggestions of 2026-12-14 in 4.1.6, 4.3.4, 4.4.4, 4.4.5, Ta
   - [x] whether any interview farmer (F1–F4) is also one of F01–F05: **no** (Fabio, 2026-12-14). In the 4.4 introduction.
 
 ### 13. Confirm the dates on the UAT forms with the observer
-Status: **answered** (Fabio, 2026-12-14); two paper corrections left. A wrong date on a form is corrected only by the person who signed it, initialled. Never change a filled form, or its scan, to make it agree.
+Status: **done** (Fabio, 2026-12-14); the paper corrections are initialled. A wrong date on a form is corrected only by the person who signed it, initialled. Never change a filled form, or its scan, to make it agree.
 - [x] Form A's "target: 10 farmers": not a date conflict; the target was 10 before the sessions. Five took part and the adviser approved 5 afterwards (item 6).
 - [x] F01 and F02: **9 December, version 0.2.8.6** (the newest APK then; neither needed "Take photo anyway").
 - [x] F03: **10 December, version 0.2.8.8**; consent and session on the same day (confirmed again by Fabio, 2026-12-14). The consent date (10 December) is right; the "9 December" on F03's Forms A, B and C is the slip (Form A also says 1 PM). This also fits F03's "Take photo anyway" (4.4.4), which 0.2.8.6 does not have.
 - [x] Expert (Form E): signed on the session day, 9 December; the "8 December" signature date is a typo. The field test used 0.2.8.7 (item 12).
 - [x] The forms were filled in during the sessions, on the day.
 - [x] In the Doc: the 4.4 introduction says F01 and F02 on 9 December with 0.2.8.6, and F03, F04, F05 and IT01 on 10 December with 0.2.8.8. No [CHECK] marker is left in the Doc.
-- [ ] [Team] F03's Forms A, B and C: the date corrected to 10 December and initialled by the observer.
-- [ ] [Team] Form E: the signature date corrected to 9 December and initialled by the expert.
+- [x] [Team] F03's Forms A, B and C: the date corrected to 10 December and initialled by the observer (reported by Fabio, 2026-12-14).
+- [x] [Team] Form E: the signature date corrected to 9 December and initialled by the expert (reported by Fabio, 2026-12-14).
 
 ### 14. Check the English summaries of the farmers' Bisaya answers (Section 4.4.4)
-- [ ] Checked by ______
+Status: **done** (2026-12-14)
+- [x] Checked by **Dave** (2026-12-14), against Form C questions 1–3 for F01–F05: the summaries are faithful; no change.
+- [x] 4.4.4 now says the answers were "in Bisaya" (was "in Cebuano"), as the farmers themselves call it (Fabio, 2026-12-14).
+- [x] Two points not in the 4.4.4 summary sentence (F03: disease information hard to understand; F04: clearer notices) left out on purpose: the sentence is a summary, not a full list (Fabio, 2026-12-14).
+- Still says "Cebuano": 4.4.1, about the earlier interviews (F1–F4). Change it too if the team wants one term throughout.
 
 ### 15. App size, NFR-05
 The release build is 50,203,028 bytes = 50.2 MB, over the 50 MB limit by the paper's own counting.

@@ -26,6 +26,37 @@ Newest entry first.
 
 ---
 
+## [2026-12-14] - Checklist: item 14 done (Bisaya summaries checked)
+
+Docs only. No code, schema, API or model change.
+
+**Why:** Dave checked the English summaries of the farmers' Bisaya answers (Form C, Q1–Q3) against
+the originals and found them faithful. Fabio chose "Bisaya" over "Cebuano" in 4.4.4 and to keep the
+summary sentence as it is.
+
+### 1. File: `MANUSCRIPT_CHECKLIST.md`
+* Item 14: status done; checker, language word and the two points left out on purpose recorded; a
+  note that 4.4.1 still says "Cebuano" for the earlier interviews. Progress 12 of 20.
+
+**Unchanged:** the summaries themselves. In the Google Doc (not in the repository) only 4.4.4's
+"answered in Cebuano" became "answered in Bisaya".
+
+---
+
+## [2026-12-14] - Checklist: item 13 done
+
+Docs only. No code, schema, API or model change.
+
+**Why:** Fabio reported the paper corrections made and initialled: F03's Forms A, B and C (date
+to 10 December, by the observer) and Form E (signature date to 9 December, by the expert).
+
+### 1. File: `MANUSCRIPT_CHECKLIST.md`
+* Item 13: status done; both paper correction tasks ticked. Progress 11 of 20; log line.
+
+**Unchanged:** the manuscript; it already matched.
+
+---
+
 ## [2026-12-14] - Checklist: item 12 done; item 13 F03 forms
 
 Docs only. No code, schema, API or model change.
