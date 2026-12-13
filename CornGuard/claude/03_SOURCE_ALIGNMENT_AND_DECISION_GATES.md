@@ -629,6 +629,67 @@ December 2026.
 
 ---
 
+## D-20: No Level 2 DFDs and No Swimlane Diagram
+
+### Status
+**Approved by the adviser, Archie O. Pachica, DIT, reported by Cristian A. Aton on 2026-12-14.**
+Whether the approval is verbal or written is not recorded.
+
+### Source gap
+The proposal-defense panel (2025-12-04, correction 8 in `.claude/Initial Documentations.md`) asked
+the team to add Level 2 DFDs for disease detection, disease management and community management.
+The manuscript had four Level 2 DFDs (Figures 9 to 12: processes 1.0, 3.0, 4.0 and 6.0) and a
+swimlane diagram (Figure 13), but by 2026-12-14 their images and captions were no longer in the
+manuscript, and only a sentence in Section 3.4.2 and a reference in Chapter 1 still mentioned them.
+
+### Decision (Decision Log Template)
+- **Decision ID:** D-20
+- **Date:** 2026-12-14
+- **Decision:**
+  1. The manuscript has no Level 2 DFDs and no swimlane diagram. The data flows are described by the
+     Context Diagram (Level 0, Figure 7) and the Level 1 DFD (Figure 8), with a paragraph for each
+     Level 1 process.
+  2. The figures after Figure 8 are renumbered: the use case diagram becomes Figure 9, the ERD
+     Figure 10, and so on to Figure 19.
+- **Approved by:** the adviser, reported by Cristian A. Aton, 2026-12-14. The team decided the Level 2
+  diagrams are no longer needed.
+- **Reason:** the team's decision; the Level 1 text already describes each process's inputs, outputs
+  and data stores.
+- **Files/contracts affected:** manuscript Section 3.4.2 (introduction sentence), Chapter 1 (the
+  "forum data flows ... (Figure 12)" reference, now Figure 8, process 6.0), every figure number from
+  14 to 24, the List of Figures; `MANUSCRIPT_CHECKLIST.md` item 17.
+- **Migration or refactor required:** none; no code change.
+- **Note:** this goes against a panel correction. If the panel asks at the final defense, point to
+  this entry and the adviser's approval.
+
+---
+
+## D-21: NFR-05 App Size Limit Raised to 100 MB
+
+### Status
+**Decided by the team, reported by Cristian A. Aton on 2026-12-14.** Adviser approval is not
+recorded.
+
+### Source gap
+NFR-05 said the APK "shall not exceed 50 MB". The release build measured in Chapter 4 (version
+0.2.6.4) was 49.4 MB, and a later release build was 50,203,028 bytes (50.2 MB), over the limit.
+
+### Decision (Decision Log Template)
+- **Decision ID:** D-21
+- **Date:** 2026-12-14
+- **Decision:** NFR-05 becomes "The installation package (APK) shall not exceed 100 MB". Table 4.9's
+  requirement column and its sentence on the APK size follow; the measured 49.4 MB is unchanged.
+- **Approved by:** the team, reported by Cristian A. Aton, 2026-12-14.
+- **Reason:** the team chose to change the limit over shrinking the app or reporting the requirement
+  as not met. Most of the APK is native libraries for every phone CPU type; the two models are about
+  11.7 MB.
+- **Files/contracts affected:** manuscript Section 3.3.2 (NFR-05) and Table 4.9;
+  `MANUSCRIPT_CHECKLIST.md` item 15.
+- **Migration or refactor required:** none.
+- **Still open:** adviser approval, since this changes an approved requirement.
+
+---
+
 ## Decision Log Template
 
 Record every resolved item using:

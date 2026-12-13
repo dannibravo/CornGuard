@@ -26,6 +26,30 @@ Newest entry first.
 
 ---
 
+## [2026-12-14] - Decision gates D-20 and D-21; checklist Part C and figures
+
+Docs only. No code, schema, API or model change.
+
+**Why:** Cristian asked to proceed with checklist Part C and reported two team decisions: the Level 2
+DFDs (and the swimlane) are removed with the adviser's approval, and the NFR-05 app-size limit becomes
+100 MB.
+
+### 1. File: `CornGuard/claude/03_SOURCE_ALIGNMENT_AND_DECISION_GATES.md`
+* D-20: no Level 2 DFDs and no swimlane; figures after Figure 8 renumbered. Notes that the panel had
+  asked for Level 2 DFDs.
+* D-21: NFR-05 limit raised from 50 MB to 100 MB; adviser approval still open.
+
+### 2. File: `MANUSCRIPT_CHECKLIST.md`
+* Item 12: suggestions-accepted box ticked; farmer selection answered; the version checks note that
+  0.2.8.9 postdates the UAT.
+* Item 15: decision recorded; adviser approval added as an open box.
+* Item 17: Level 2 DFD and swimlane entries removed; remaining figures listed with their new numbers.
+* Log entry added.
+
+**Unchanged:** `DIAGRAM_CHANGES.md` (not in the repository), progress count (7 of 20).
+
+---
+
 ## [2026-12-14] - Checklist: item 10 waits for the rebuild
 
 Docs only. No code, schema, API or model change.
