@@ -26,6 +26,19 @@ Newest entry first.
 
 ---
 
+## [2026-12-14] - Checklist: Part C and figure changes final in the Doc
+
+Docs only. No code, schema, API or model change.
+
+**Why:** Cristian asked for the suggested Part C and figure changes to be applied. They were written into the Google Doc directly, with the captions' original formatting kept.
+
+### 1. File: `MANUSCRIPT_CHECKLIST.md`
+* Items 12, 15 and 17: "suggested" wording changed to say the text is in the Doc; log entry added.
+
+**Unchanged:** no box ticked; progress stays 7 of 20.
+
+---
+
 ## [2026-12-14] - Decision gates D-20 and D-21; checklist Part C and figures
 
 Docs only. No code, schema, API or model change.

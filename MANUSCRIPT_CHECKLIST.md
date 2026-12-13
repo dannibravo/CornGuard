@@ -134,7 +134,7 @@ These are Fabio's 10 suggestions of 2026-12-14 in 4.1.6, 4.3.4, 4.4.4, 4.4.5, Ta
 - [x] Accept or reject each one. All accepted by 2026-12-14.
 - [ ] Resolve the [CHECK] markers:
   - app version used in the field test and the UAT ______ (Cristian named `CornGuard-0.2.8.9-debug.apk`, but 0.2.8.9 was created on 2026-12-14 01:46, after the UAT on 9 and 10 December; the newest build then was 0.2.8.8, released 9 December 22:29. Confirm with Fabio or the observer.)
-  - [x] how the farmers were selected: convenience sampling (Cristian, 2026-12-14). Suggested in 4.4.4.
+  - [x] how the farmers were selected: convenience sampling (Cristian, 2026-12-14). In 4.4.4.
   - the version IT01 tested ______ ("CornGuard Ver 3.0" on the form; same question as above)
   - IT01's location in Table 4.12 ______
   - whether any interview farmer (F1–F4) is also one of F01–F05 ______
@@ -147,7 +147,7 @@ These are Fabio's 10 suggestions of 2026-12-14 in 4.1.6, 4.3.4, 4.4.4, 4.4.5, Ta
 
 ### 15. App size, NFR-05
 The release build is 50,203,028 bytes = 50.2 MB, over the 50 MB limit by the paper's own counting.
-- [x] Decide: shrink the app / change the limit / report "not met". Decision: **change the limit to 100 MB** (team, 2026-12-14; decision gate D-21). Suggested in the Doc: NFR-05 in 3.3.2 and Table 4.9.
+- [x] Decide: shrink the app / change the limit / report "not met". Decision: **change the limit to 100 MB** (team, 2026-12-14; decision gate D-21). In the Doc: NFR-05 in 3.3.2 and Table 4.9.
 - [ ] Adviser approval of the new limit (it changes an approved requirement).
 
 ---
@@ -175,7 +175,7 @@ Status: **accepted in the Doc (2026-12-14)**. Every source was checked against t
 - [ ] Fig 14 Screens (was Fig 19). Use the screenshots from item 1, P11.
 - [ ] Fig 15 Gantt (was Fig 20)
 
-Removed (decision gate D-20, adviser approved, 2026-12-14): the Level 2 DFDs (old Figs 9–12), the swimlane (old Fig 13) and the optional Level 2 DFD for 5.0. The renumbering is suggested in the Doc; `DIAGRAM_CHANGES.md` still uses the old numbers.
+Removed (decision gate D-20, adviser approved, 2026-12-14): the Level 2 DFDs (old Figs 9–12), the swimlane (old Fig 13) and the optional Level 2 DFD for 5.0. The Doc is renumbered (Figures 1–19, no gaps); `DIAGRAM_CHANGES.md` and the List of Figures still use the old numbers.
 
 ---
 
@@ -218,3 +218,4 @@ Done: on `develop` as `25f2d41` (2026-12-14). The adviser's written confirmation
   * Item 15: limit changed to 100 MB (D-21), suggested in the Doc; adviser approval pending.
   * Item 17: Level 2 DFDs and swimlane removed with the adviser's approval (D-20). Figures renumbered 1–19 in the Doc as suggestions.
   * Items 13 and 14 need Fabio's forms and the Bisaya originals.
+* 2026-12-14 (Cristian): the Part C and figure suggestions are now final in the Doc (written in directly at Cristian's request); caption formatting checked.
