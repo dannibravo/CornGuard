@@ -1,0 +1,178 @@
+# Manuscript checklist (team)
+
+What the capstone manuscript still needs before it matches the system (v0.2.8.8) and the test results. Started 2026-12-14 by Fabio.
+
+**How to use it**
+* Take an item, put your name next to it, tick boxes as you go, and push your update to `develop`. Docs-only changes go straight to `develop`.
+* **The repository is public.** Never put any of these here:
+  * farmers' names, phone numbers, signatures or consent forms
+  * the manuscript's Google Doc link
+  * any other personal data
+* Use the respondent codes (F01–F05, IT01) only.
+
+**Where things are**
+* **Manuscript:** the team's Google Doc "In_Revision CORNGUARD_Real-Time_Corn_Disease_Detection." (link in the team chat). Fabio's changes are made there as **suggestions**: accept or reject them under Tools → Review suggested edits.
+* **Filled UAT forms and the tally:** with Fabio, kept outside the repository.
+* **Exact figure changes:** `DIAGRAM_CHANGES.md`, with Fabio.
+
+**Who**
+* **[Fabio]**, **[Acenas]**: as named.
+* **[Team]**: anyone.
+* **[Claude]**: can be done with Claude Code.
+
+**Progress:** 0 of 20 items done.
+
+---
+
+## A. Tests not yet done
+
+### 1. Section 4.2.5: testing on the team's phones
+Owner: Fabio. Status: **in progress** (phone 1 connected 2026-12-14)
+
+**Phone 1:** realme RMX3890, Android 15 (API 35), 8 GB RAM, SM6225, mid-range. It still had CornGuard 0.2.5.2 installed; it must be updated to v0.2.8.8.
+
+**Phone 2 (wanted):** a phone on **Android 8.0**, the app's minimum. Model ______
+
+| # | Test | Who | Phone 1 | Phone 2 | Notes |
+|---|---|---|---|---|---|
+| P1 | App opens, sign in with a test account | tester taps | ☐ | ☐ | |
+| P2 | In-app camera on 5 real corn leaves: box shown, "Corn leaf detected", photo taken by itself | tester | ☐ | ☐ | accepted __/5; "Take photo anyway" needed __ |
+| P3 | Camera pointed at something that is not corn: nothing is taken | tester | ☐ | ☐ | |
+| P4 | Record a farm by **walking it with GPS** | tester walks | ☐ | ☐ | |
+| P5 | Record a farm by **entering corners** | tester | ☐ | ☐ | |
+| P6 | Record a farm by **drawing it on the map** | tester | ☐ | ☐ | |
+| P7 | Airplane mode: scan a leaf, the result appears | tester + adb | ☐ | ☐ | |
+| P8 | Airplane mode: share the scan, internet back on: the share is sent | tester + adb | ☐ | ☐ | |
+| P9 | Scan time over 10 scans (median, longest) | adb logcat | ☐ | ☐ | median __ s, longest __ s |
+| P10 | A push notification arrives | needs a backend with FCM | ☐ | ☐ | |
+| P11 | Screenshots for Figure 19 | adb screencap | ☐ | – | |
+
+- [ ] [Claude] Write Section 4.2.5 in the Doc (as a suggestion).
+- [ ] [Team] Accept it.
+
+### 2. Section 4.3.3: re-test the outbreak rule and alerts on v0.2.8.8
+Owner: Acenas or the shared deployment's owner. Status: **not started**
+- [ ] [Acenas] Set up test accounts:
+  - farms **inside** and **outside** 2 km of the test reports (Northern Leaf Blight or Gray Leaf Spot)
+  - one Common Rust case at 5 km
+  - one account with **no farm** (should fall back to its barangay and the bordering ones)
+- [ ] [Acenas] Run the scenario tests (Table 4.10). The smoke-test and alert scripts are on the "do not run" list for the shared backend (`CornGuard/backend/CONVEX_SETUP_TEAMMATE.md`), so only the deployment owner runs them.
+- [ ] [Team] Confirm the outbreak on the admin website.
+- [ ] [Team] Record: who got the alert, the time from confirmation to the phone, and whether it was sent only once.
+- [ ] [Team] Record: whether tapping the alert opened the reports on the map with the latest photo.
+- [ ] Record the app version ______ and backend commit ______.
+- [ ] [Claude] Write Section 4.3.3 in the Doc.
+
+### 3. Abstract "key results" and the 5.1 alerting conclusion
+Status: **waiting for items 1 and 2**
+- [ ] [Claude] Write both once items 1 and 2 are done.
+
+---
+
+## B. Wrong or old text in the Doc
+
+### 4. FR-01 still says "mobile number"
+- [ ] Remove it. The app no longer collects a mobile number.
+- [ ] Add: reset a forgotten password with an emailed code.
+
+### 5. Section 3.4.4 says Room "holds two tables"
+- [ ] Change to **three**: diagnosis_records, disease_references, farms.
+
+### 6. Section 3.5.3 plans 10 farmers and "a minimum of three (3) IT evaluators"
+- [ ] Change to **5 farmers** and **1 IT evaluator**. The adviser approved this verbally (reported by Fabio, 2026-12-13).
+- [ ] Rewrite the "With 10 farmers…" sentence.
+- [ ] [Fabio] Get the adviser's approval **in writing**. Date: ______
+
+### 7. The 4.4 introduction and 4.4.1 describe only the earlier interviews
+- [ ] Add F01–F05 and IT01 to the text and to Table 4.12.
+
+### 8. Section 4.5.4 says "limited to 10 farmers"
+- [ ] Change to 5 farmers in 2 barangays and 1 IT evaluator.
+
+### 9. Section 5.1 says "with the current 60% cut-off"
+- [ ] Change to "the 60% cut-off used at the time (now 80%)".
+
+### 10. Older Chapter IV tests still describe a gallery and barangay-based alerts (4.1.2, the FR-03 row of 4.2.2, 4.2.3, 4.3.1, 4.3.2)
+- [ ] [Team] Decide: keep them as historical results (recommended) or re-test.
+- [ ] Make sure each table caption says "tested on version 0.2.6.x".
+
+### 11. Table 4.15 (summary)
+- [ ] Accept Fabio's suggestion that lists 4 rows.
+- [ ] Copy the rows into the table: field test, expert review, SUS, IT expert.
+- [ ] Add the 4.2.5 and 4.3.3 rows after items 1 and 2.
+
+---
+
+## C. Things to check or confirm
+
+### 12. Review the suggestions in the Doc
+These are Fabio's 10 suggestions of 2026-12-14 in 4.1.6, 4.3.4, 4.4.4, 4.4.5, Table 4.15 and 5.1.
+- [ ] Accept or reject each one.
+- [ ] Resolve the [CHECK] markers:
+  - app version used in the field test and the UAT ______
+  - how the farmers were selected ______
+  - the version IT01 tested ______
+
+### 13. Confirm the dates on the UAT forms with the observer
+- [ ] Some session, consent and signature dates disagree with each other. Fabio has the list. Correct the forms or record the real dates before the results are final.
+
+### 14. Check the English summaries of the farmers' Bisaya answers (Section 4.4.4)
+- [ ] Checked by ______
+
+### 15. App size, NFR-05
+The release build is 50,203,028 bytes = 50.2 MB, over the 50 MB limit by the paper's own counting.
+- [ ] Decide: shrink the app / change the limit / report "not met". Decision: ______
+
+---
+
+## D. Citations
+
+### 16. Add sources to References, or keep [CITATION NEEDED]
+- [ ] Interpreting the SUS score (mean 79.5)
+- [ ] Why 5 farmers are enough
+- [ ] The alert distances (2 km / 5 km)
+- [ ] The 80% cut-off (Singh et al. 2026 and Hasani et al. 2026 are not in References)
+
+---
+
+## E. Figures
+
+### 17. Redraw the figures (exact changes in `DIAGRAM_CHANGES.md`, ask Fabio)
+- [ ] Fig 6 Architecture
+- [ ] Fig 7 Level 0 DFD
+- [ ] Fig 8 Level 1 DFD
+- [ ] Fig 9 Level 2 DFD 1.0 (replace)
+- [ ] Fig 10 Level 2 DFD 3.0
+- [ ] Fig 11 Level 2 DFD 4.0
+- [ ] Fig 12 Level 2 DFD 6.0
+- [ ] Fig 13 Swimlane
+- [ ] Fig 14 Use case
+- [ ] Fig 15 ERD. Decide the tables first. Recommended: add farmOverlaps and verificationEvents; leave out demoFarmAreas and devAuthCodes.
+- [ ] Fig 18 Flowchart (2 boxes)
+- [ ] Fig 19 Screens. Use the screenshots from item 1, P11.
+- [ ] Fig 20 Gantt
+- [ ] Optional: new Level 2 DFD for 5.0. Decide the figure numbering first.
+
+---
+
+## F. Housekeeping
+
+### 18. Delete the UAT test accounts by 18 Dec 2026, as the consent form promises
+- [ ] Deleted on ______ by ______
+
+### 19. Push D-19 (UAT sample: 5 farmers, 1 IT expert)
+It is on a local branch, `fix/uat-sample-size`.
+- [ ] Dave approved
+- [ ] Pushed
+
+### 20. Rebuild the Table of Contents, last
+- [ ] Done
+
+---
+
+## Log
+* 2026-12-14 (Fabio): checklist created.
+  * UAT tallied.
+  * 10 suggestions added to the Doc.
+  * Expert review recorded on `develop` (`a255a30`).
+  * Phone 1 connected for item 1.

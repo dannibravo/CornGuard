@@ -26,6 +26,26 @@ Newest entry first.
 
 ---
 
+## [2026-12-14] - Team checklist for the manuscript
+
+Docs only. No code, schema, API or model change.
+
+**Why:** Fabio wants the remaining manuscript work tracked where every member can pick up and tick
+off items.
+
+### 1. File: `MANUSCRIPT_CHECKLIST.md` (new, repository root)
+* 20 items:
+  * tests still to run: the team's phones, the retest on v0.2.8.8
+  * text in the manuscript to correct
+  * checks, citations and figures
+  * housekeeping
+* Each item has steps, an owner and a status.
+* It holds no personal data and no link to the manuscript; the repository is public.
+
+**Unchanged:** everything else.
+
+---
+
 ## [2026-12-14] - Record the expert review of the outbreak values (D-07, D-16)
 
 Docs only. No code, schema, API or model change.
