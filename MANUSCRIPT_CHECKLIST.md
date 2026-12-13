@@ -176,6 +176,8 @@ Status: **suggested in the Doc (2026-12-14), waiting to be accepted**. Every sou
 ## F. Housekeeping
 
 ### 18. Delete the UAT test accounts by 18 Dec 2026, as the consent form promises
+Status: **tentative, to be deleted later** (Fabio, 2026-12-14). The accounts are kept for now. The new date is still open; the consent form promises 18 Dec 2026.
+- [ ] New deletion date agreed: ______
 - [ ] Deleted on ______ by ______
 
 ### 19. Push D-19 (UAT sample: 5 farmers, 1 IT expert)
@@ -201,3 +203,4 @@ Done: on `develop` as `25f2d41` (2026-12-14). The adviser's written confirmation
 * 2026-12-14 (Dave): items 4, 5, 6, 8 and 9 added to the Doc as suggestions. Tick them once accepted.
 * 2026-12-14 (Cristian): items 4–9 and 11 accepted in the Doc; items 4, 5, 7, 8 and 9 ticked. Item 6 waits for the written approval, item 10 for the team's decision, item 11 for the 4.2.5 and 4.3.3 rows.
   * Item 16: the citations above added to the Doc as suggestions. Singh et al. (2026) and Khan et al. (2023), both maize studies, now support the 80% cut-off note; Hasani et al. (2026) was not used because it is not a corn study.
+* 2026-12-14 (Fabio): item 18 marked tentative; the UAT accounts are to be deleted later.

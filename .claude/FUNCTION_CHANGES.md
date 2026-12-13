@@ -26,6 +26,19 @@ Newest entry first.
 
 ---
 
+## [2026-12-14] - Checklist: item 18 (delete UAT accounts) marked tentative
+
+Docs only. No code, schema, API or model change.
+
+**Why:** The team decided to delete the UAT test accounts later, not now.
+
+### 1. File: `MANUSCRIPT_CHECKLIST.md`
+* Item 18: status "tentative, to be deleted later", plus a box for the new deletion date; one log line.
+
+**Unchanged:** the other 19 items. The consent form still promises deletion by 18 Dec 2026, and no new date is set.
+
+---
+
 ## [2026-12-14] - Checklist: Sections B and D; checked sources for the alert distances
 
 Docs only. No code, schema, API or model change.
