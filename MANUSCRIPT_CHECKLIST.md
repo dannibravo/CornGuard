@@ -91,8 +91,27 @@ Owner: Acenas or the shared deployment's owner. Status: **not started**
 - [ ] [Claude] Write Section 4.3.3 in the Doc.
 
 ### 3. Abstract "key results" and the 5.1 alerting conclusion
-Status: **waiting for items 1 and 2**
-- [ ] [Claude] Write both once items 1 and 2 are done.
+Status: **next, after the testing (items 1 and 2) is finished** (Fabio, 2026-12-14). Check the current wording in the Doc first: the plan below was made from the 11 December PDF.
+
+**A. Abstract: add the key results** (2–4 sentences before "CORNGUARD aims to…"; keep it to one page)
+- [ ] Replace "An automatic notification mechanism informs farmers in affected and neighboring barangays…": a rise starts an admin review and only a confirmed outbreak is announced, to farms within 2 km of the reports (Northern Leaf Blight, Gray Leaf Spot) or 5 km (Common Rust); farmers with no recorded farm fall back to their own and bordering barangays (D-16). Does not need new tests.
+- [ ] Model result: 95.9% test accuracy, and on field photos the result depends on framing (Chapter IV). Does not need new tests.
+- [ ] User evaluation: 5 farmers and 1 IT expert, SUS and feedback (Section 4.4). Does not need new tests.
+- [ ] Phone result: works offline, median scan time, the corn check on real objects and real leaves. **Needs item 1** (P2 counts, P9 times).
+- [ ] Alert result: confirmed outbreak, who received it, how fast, sent once. **Needs item 2.**
+
+**B. Section 5.1, "Alerting (RQ4)"** (it still reports the v0.2.6.4 automatic alerts to affected and bordering barangays). Rewrite from item 2's results on v0.2.8.9. **Needs item 2.**
+- [ ] Alerts go out only after an admin confirms the outbreak.
+- [ ] Who got it: farms inside the distance yes, outside no; the 5 km Common Rust case; the account with no farm fell back to its barangays.
+- [ ] Time from confirmation to the phone, and sent only once.
+- [ ] Tapping the alert opened the map at the reports with the latest photo.
+- [ ] One honest limit (for example how many phones were tested).
+- [ ] Same section: the RQ2 paragraph still says privacy "needs a decision" (D-17 decided it), and the "Overall" paragraph must agree with item 2.
+
+**How**
+1. [Claude] Draft the parts marked "does not need new tests" (needs the Doc link or the current text).
+2. [Claude] Add the item 1 and item 2 results once those are done.
+3. Put the text in the Doc as suggestions; [Team] accept them; tick this item.
 
 ---
 

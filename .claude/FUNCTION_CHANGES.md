@@ -26,6 +26,23 @@ Newest entry first.
 
 ---
 
+## [2026-12-14] - Checklist: item 3 planned as the next step after testing
+
+Docs only. No code, schema, API or model change.
+
+**Why:** Fabio: mark the abstract and 5.1 work as the thing to do next once items 1 and 2 (testing)
+are finished, with what to write and how.
+
+### 1. File: `MANUSCRIPT_CHECKLIST.md`
+* Item 3: status "next, after the testing"; sub-tasks for the abstract (alert sentence, model, user
+  evaluation, phone and alert results) and for 5.1 "Alerting (RQ4)" (admin confirmation, recipients
+  by distance, time, sent once, tap opens the map, a limit, the RQ2 privacy line); each marked with
+  whether it needs item 1, item 2 or no new tests; a three-step "How".
+
+**Unchanged:** no box ticked; progress stays 9 of 20.
+
+---
+
 ## [2026-12-14] - Checklist: item 1 phone run on v0.2.8.9
 
 Docs only. No code, schema, API or model change.
