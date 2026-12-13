@@ -46,6 +46,82 @@ not finished).
 
 ---
 
+## [2026-12-14] - Checklist: item 17 status corrected
+
+Docs only. No code, schema, API or model change.
+
+**Why:** Cristian reported that the ERD (Fig 10) is still being updated, and that Figs 7, 8, 9, 11, 12, 13, 14 and 16 are done.
+
+### 1. File: `MANUSCRIPT_CHECKLIST.md`
+* Item 17: split into Pending (Figs 6 and 10) and Done (Figs 7, 8, 9, 11, 12, 13, 14, 15 kept, 16); log entry added.
+
+**Unchanged:** progress stays 7 of 20.
+
+---
+
+## [2026-12-14] - Checklist: item 17 figures redrawn
+
+Docs only. No code, schema, API or model change.
+
+**Why:** Cristian reported the figures redrawn and pasted into the manuscript, the Gantt chart kept as it is, and the architecture figure on hold.
+
+### 1. File: `MANUSCRIPT_CHECKLIST.md`
+* Item 17: Figs 7, 8, 9, 10, 13, 14 ticked; Fig 15 (Gantt) ticked as kept; Fig 6 marked on hold. Noted that the ERD lacks verificationEvents, which the 3.4.4 text describes. Log entry added.
+
+**Unchanged:** progress stays 7 of 20 (item 17 waits for Fig 6).
+
+---
+
+## [2026-12-14] - Checklist: Part C and figure changes final in the Doc
+
+Docs only. No code, schema, API or model change.
+
+**Why:** Cristian asked for the suggested Part C and figure changes to be applied. They were written into the Google Doc directly, with the captions' original formatting kept.
+
+### 1. File: `MANUSCRIPT_CHECKLIST.md`
+* Items 12, 15 and 17: "suggested" wording changed to say the text is in the Doc; log entry added.
+
+**Unchanged:** no box ticked; progress stays 7 of 20.
+
+---
+
+## [2026-12-14] - Decision gates D-20 and D-21; checklist Part C and figures
+
+Docs only. No code, schema, API or model change.
+
+**Why:** Cristian asked to proceed with checklist Part C and reported two team decisions: the Level 2
+DFDs (and the swimlane) are removed with the adviser's approval, and the NFR-05 app-size limit becomes
+100 MB.
+
+### 1. File: `CornGuard/claude/03_SOURCE_ALIGNMENT_AND_DECISION_GATES.md`
+* D-20: no Level 2 DFDs and no swimlane; figures after Figure 8 renumbered. Notes that the panel had
+  asked for Level 2 DFDs.
+* D-21: NFR-05 limit raised from 50 MB to 100 MB; adviser approval still open.
+
+### 2. File: `MANUSCRIPT_CHECKLIST.md`
+* Item 12: suggestions-accepted box ticked; farmer selection answered; the version checks note that
+  0.2.8.9 postdates the UAT.
+* Item 15: decision recorded; adviser approval added as an open box.
+* Item 17: Level 2 DFD and swimlane entries removed; remaining figures listed with their new numbers.
+* Log entry added.
+
+**Unchanged:** `DIAGRAM_CHANGES.md` (not in the repository), progress count (7 of 20).
+
+---
+
+## [2026-12-14] - Checklist: item 10 waits for the rebuild
+
+Docs only. No code, schema, API or model change.
+
+**Why:** Cristian said the decision on the older Chapter IV tests waits for the new version to be rebuilt.
+
+### 1. File: `MANUSCRIPT_CHECKLIST.md`
+* Item 10: status line added; log entry added.
+
+**Unchanged:** no box ticked; progress stays 7 of 20.
+
+---
+
 ## [2026-12-14] - Release v0.2.8.9 (debug)
 
 Android version bump only. No schema, API or model change.

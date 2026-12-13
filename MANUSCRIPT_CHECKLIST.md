@@ -126,6 +126,7 @@ Status: **accepted in the Doc (2026-12-14)**
 - [x] Change to "the 60% cut-off used at the time (now 80%)".
 
 ### 10. Older Chapter IV tests still describe a gallery and barangay-based alerts (4.1.2, the FR-03 row of 4.2.2, 4.2.3, 4.3.1, 4.3.2)
+Status: **waiting for the new version to be rebuilt** (Cristian, 2026-12-14). Decide keep or re-test once the new build is out.
 - [ ] [Team] Decide: keep them as historical results (recommended) or re-test.
 - [x] Make sure each table caption says "tested on version 0.2.6.x". Accepted 2026-12-14: Tables 4.2–4.5 (0.2.6.1) and 4.7–4.11 (0.2.6.4). Written for the recommended choice; change them if the team decides to re-test.
 
@@ -140,11 +141,13 @@ Status: **accepted in the Doc (2026-12-14)**
 
 ### 12. Review the suggestions in the Doc
 These are Fabio's 10 suggestions of 2026-12-14 in 4.1.6, 4.3.4, 4.4.4, 4.4.5, Table 4.15 and 5.1.
-- [ ] Accept or reject each one.
+- [x] Accept or reject each one. All accepted by 2026-12-14.
 - [ ] Resolve the [CHECK] markers:
-  - app version used in the field test and the UAT ______
-  - how the farmers were selected ______
-  - the version IT01 tested ______
+  - app version used in the field test and the UAT ______ (Cristian named `CornGuard-0.2.8.9-debug.apk`, but 0.2.8.9 was created on 2026-12-14 01:46, after the UAT on 9 and 10 December; the newest build then was 0.2.8.8, released 9 December 22:29. Confirm with Fabio or the observer.)
+  - [x] how the farmers were selected: convenience sampling (Cristian, 2026-12-14). In 4.4.4.
+  - the version IT01 tested ______ ("CornGuard Ver 3.0" on the form; same question as above)
+  - IT01's location in Table 4.12 ______
+  - whether any interview farmer (F1–F4) is also one of F01–F05 ______
 
 ### 13. Confirm the dates on the UAT forms with the observer
 - [ ] Some session, consent and signature dates disagree with each other. Fabio has the list. Correct the forms or record the real dates before the results are final.
@@ -154,7 +157,8 @@ These are Fabio's 10 suggestions of 2026-12-14 in 4.1.6, 4.3.4, 4.4.4, 4.4.5, Ta
 
 ### 15. App size, NFR-05
 The release build is 50,203,028 bytes = 50.2 MB, over the 50 MB limit by the paper's own counting.
-- [ ] Decide: shrink the app / change the limit / report "not met". Decision: ______
+- [x] Decide: shrink the app / change the limit / report "not met". Decision: **change the limit to 100 MB** (team, 2026-12-14; decision gate D-21). In the Doc: NFR-05 in 3.3.2 and Table 4.9.
+- [ ] Adviser approval of the new limit (it changes an approved requirement).
 
 ---
 
@@ -172,20 +176,22 @@ Status: **accepted in the Doc (2026-12-14)**. Every source was checked against t
 ## E. Figures
 
 ### 17. Redraw the figures (exact changes in `DIAGRAM_CHANGES.md`, ask Fabio)
-- [ ] Fig 6 Architecture
-- [ ] Fig 7 Level 0 DFD
-- [ ] Fig 8 Level 1 DFD
-- [ ] Fig 9 Level 2 DFD 1.0 (replace)
-- [ ] Fig 10 Level 2 DFD 3.0
-- [ ] Fig 11 Level 2 DFD 4.0
-- [ ] Fig 12 Level 2 DFD 6.0
-- [ ] Fig 13 Swimlane
-- [ ] Fig 14 Use case
-- [ ] Fig 15 ERD. Decide the tables first. Recommended: add farmOverlaps and verificationEvents; leave out demoFarmAreas and devAuthCodes.
-- [ ] Fig 18 Flowchart (2 boxes)
-- [ ] Fig 19 Screens. Use the screenshots from item 1, P11.
-- [ ] Fig 20 Gantt
-- [ ] Optional: new Level 2 DFD for 5.0. Decide the figure numbering first.
+Pending:
+- [ ] Fig 6 Architecture: **on hold** (Cristian, 2026-12-14)
+- [ ] Fig 10 ERD (was Fig 15): **being updated** (Cristian, 2026-12-14). The current image has no verificationEvents, although the ERD text in 3.4.4 describes it; add it or drop it from the text.
+
+Done (Cristian, 2026-12-14):
+- [x] Fig 7 Level 0 DFD
+- [x] Fig 8 Level 1 DFD
+- [x] Fig 9 Use case (was Fig 14)
+- [x] Fig 11 MobileNetV2-based model (was Fig 16)
+- [x] Fig 12 CNN architecture (was Fig 17)
+- [x] Fig 13 Flowchart (was Fig 18)
+- [x] Fig 14 Screens (was Fig 19)
+- [x] Fig 15 Gantt (was Fig 20): not redrawn; the team keeps it as it is
+- [x] Fig 16 Corn probability of the field photographs (was Fig 21)
+
+Removed (decision gate D-20, adviser approved, 2026-12-14): the Level 2 DFDs (old Figs 9–12), the swimlane (old Fig 13) and the optional Level 2 DFD for 5.0. The Doc is renumbered (Figures 1–19, no gaps); `DIAGRAM_CHANGES.md` and the List of Figures still use the old numbers.
 
 ---
 
@@ -222,3 +228,12 @@ Done: on `develop` as `25f2d41` (2026-12-14). The adviser's written confirmation
 * 2026-12-14 (Fabio): item 18 marked tentative; the UAT accounts are to be deleted later.
 * 2026-12-14 (Cristian): item 16 accepted in the Doc and ticked.
 * 2026-12-14 (Fabio): item 1 on the Infinix X6886 (P1 passed, P3 partly). The app moves to **v0.2.8.9**: a "Take photo anyway" photo the corn check rejects now shows no disease result (D-18 amendment). The tests in the table are to be done on v0.2.8.9.
+* 2026-12-14 (Cristian): item 10 waits for the new version to be rebuilt before the keep-or-re-test decision.
+* 2026-12-14 (Cristian): Part C and figures.
+  * Item 12: all suggestions accepted; farmer selection answered (convenience sampling). The version [CHECK]s stay open: 0.2.8.9 did not exist yet at the UAT.
+  * Item 15: limit changed to 100 MB (D-21), suggested in the Doc; adviser approval pending.
+  * Item 17: Level 2 DFDs and swimlane removed with the adviser's approval (D-20). Figures renumbered 1–19 in the Doc as suggestions.
+  * Items 13 and 14 need Fabio's forms and the Bisaya originals.
+* 2026-12-14 (Cristian): the Part C and figure suggestions are now final in the Doc (written in directly at Cristian's request); caption formatting checked.
+* 2026-12-14 (Cristian): item 17. Figures 7–10, 13 and 14 redrawn and pasted into the Doc (source: the team's draw.io file "Diagrams" on Drive for 7, 8, 10 and 13). Gantt kept as it is. Architecture (Fig 6) on hold, so item 17 stays open.
+* 2026-12-14 (Cristian): item 17 corrected: Fig 10 ERD is being updated (pending, with Fig 6 on hold); Figs 7, 8, 9, 11, 12, 13, 14 and 16 done.
