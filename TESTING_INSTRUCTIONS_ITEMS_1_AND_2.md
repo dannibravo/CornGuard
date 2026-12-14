@@ -10,7 +10,7 @@ For items 1 and 2 of [MANUSCRIPT_CHECKLIST.md](MANUSCRIPT_CHECKLIST.md). App ver
 Read only your own part. You need each other twice:
 
 * **Before Part 1:** Acenas gives Ligue a test account.
-* **During Part 2:** Acenas needs 3 phones. Ligue's phone can be one of them, which also finishes test P10 of Part 1.
+* **During Part 2:** Acenas needs 3 phones. Ligue's phone can be one of them. Test P10 (the push notification) is done there, in Part 2 Step 6.
 
 **This repository is public.** Never push names of people, faces, phone numbers, the school's or house's location, or videos. Send videos and screenshots to Fabio privately.
 
@@ -259,11 +259,9 @@ Press **Power + Volume down** together on each of these screens:
 
 Fabio already has the other screens. Screens with a confirmed outbreak are taken in Part 2.
 
-## Step 14. Test P10: the alert
+## Step 14. P10 is now in Part 2
 
-You cannot do this alone. Bring your phone to Acenas's test (Part 2), or keep it near you with internet on while Acenas runs it. Acenas will tell you which account to sign in with.
-
-Mark P10: ☐ pass ☐ fail
+The push-notification test (P10) moved to item 2, because it needs the outbreak that Acenas confirms there. If you can, bring your phone to Acenas's test (Part 2), or keep it near you with internet on while Acenas runs it. Acenas will tell you which account to sign in with.
 
 ## Step 15. Clean up
 
@@ -276,9 +274,9 @@ Do this after Step 12 is finished:
 ## Step 16. Send the results
 
 1. Send the videos, screenshots and filled tables to **Fabio** (private message, not GitHub).
-2. Fill in the item 1 table in [MANUSCRIPT_CHECKLIST.md](MANUSCRIPT_CHECKLIST.md): your phone's model and Android version, pass or fail for P1 to P11, and the P2 and P9 numbers. Write "plucked leaves, at home/school" in the notes. Or ask Fabio to do it.
+2. Fill in the item 1 table in [MANUSCRIPT_CHECKLIST.md](MANUSCRIPT_CHECKLIST.md): your phone's model and Android version, pass or fail for P1 to P9 and P11, and the P2 and P9 numbers. Write "plucked leaves, at home/school" in the notes. Or ask Fabio to do it.
 
-**Part 1 is done when** P1 to P11 each have a pass or a fail, and P9 has 10 times.
+**Part 1 is done when** P1 to P9 and P11 each have a pass or a fail, and P9 has 10 times. (P10 is in Part 2.)
 
 Still wanted, if anyone has one: the same test on a phone with **Android 8.0**, the oldest version the app supports.
 
@@ -410,6 +408,11 @@ Password for all: `demo1234`
 
 9. Refresh the review page. **Farmers notified** should say **2**. It says: ____
    If it is more than 2, someone else was alerted. Write it down and tell the team.
+10. **Test P10 (moved here from Part 1): the push notification.** On phone A or C, the alert must appear as a phone notification (in the notification shade, also with the app closed), not only inside the app. If Ligue's phone is one of the 3, use it.
+
+    Phone used (model and Android version): ____________
+
+    Mark P10: ☐ pass ☐ fail
 
 ## Step 7. Tap the alert
 
@@ -463,7 +466,7 @@ Sent only once: ☐ yes ☐ no
 
 **Farmers notified** (expected 2): ____
 
-If Ligue's phone was B or C and got the alert, test P10 of Part 1 passes.
+If P10 was not marked in Step 6, mark it here with phone B or C.
 
 ## Step 10. The rule scenarios (Table 4.10)
 
@@ -607,7 +610,7 @@ Then do Step 11 again for Omonay.
 2. Send this, the filled tables, the screenshots and the video to **Fabio**.
 3. Tick the item 2 boxes in [MANUSCRIPT_CHECKLIST.md](MANUSCRIPT_CHECKLIST.md), or ask Fabio to do it.
 
-**Part 2 is done when** both alert rounds and the 5 scenarios are filled in, "sent only once" is answered, and the clean-up check shows no test reports.
+**Part 2 is done when** both alert rounds, P10 and the 5 scenarios are filled in, "sent only once" is answered, and the clean-up check shows no test reports.
 
 ---
 

@@ -27,7 +27,7 @@ What the capstone manuscript still needs before it matches the system (v0.2.8.9)
 ## A. Tests not yet done
 
 ### 1. Section 4.2.5: testing on the team's phones
-Owner: **Ligue** (handed off by Fabio on 2026-12-14). Step-by-step guide: [TESTING_INSTRUCTIONS_ITEMS_1_AND_2.md](TESTING_INSTRUCTIONS_ITEMS_1_AND_2.md), Part 1. To be done at home or school with plucked corn leaves, so it is a phone test, not a field test. Status: **partly done** (P1, P3 and P7 passed on v0.2.8.9; P11 partly; everything that needs real corn leaves is still open)
+Owner: **Ligue** (handed off by Fabio on 2026-12-14). Step-by-step guide: [TESTING_INSTRUCTIONS_ITEMS_1_AND_2.md](TESTING_INSTRUCTIONS_ITEMS_1_AND_2.md), Part 1. To be done at home or school with plucked corn leaves, so it is a phone test, not a field test. Status: **mostly done** (P1, P2, P3 and P9 passed on v0.2.8.9; one farm saved by P5 or P6; P7 and P11 partly; P4, P8 and the Android 8.0 phone still open). P10 moved to item 2.
 
 **Done so far (2026-12-14, Fabio's realme RMX3890, Android 15)**
 * v0.2.8.8 (`v3_release.apk`, build 27, shared backend) installed and opened.
@@ -48,7 +48,26 @@ Owner: **Ligue** (handed off by Fabio on 2026-12-14). Step-by-step guide: [TESTI
 * P7, with a limit: in airplane mode (no network at all) the app showed its offline banner, the camera and corn check ran, and the result sheet appeared and stayed open. No corn leaf was at hand, so the photo was of the table and the result was "Not sure this is a corn leaf". It shows the scan path works offline; an offline scan of a real corn leaf (with a disease result) is still to do.
 * P11, partly: 10 of the Figure 19 screens are taken on v0.2.8.9 (Home; camera looking and with "Take photo anyway"; Full Details; Map Farms view and a demo farm card; Create post; History, two views; Verified Farmer status and form). Kept with Fabio, outside the repository. Still to take: 2b and 3 (need a real corn leaf; the result sheet taken was of a screen photo, placeholder only), 5a with heat and 5c and 10 (need item 2's confirmed outbreak), 6 (the Feed had no posts), 8 (taken, but it shows the phone's live position on a street map: blur it or retake elsewhere), 11 (optional; needs signing out).
 * Seen once: after "Take photo anyway" the result sheet closed about a second after opening while the phone was being held. Not seen again in later scans, most likely a touch. Note it if it happens again.
-* Not done: P2, P4, P8 and P9 (need real corn leaves or a farm walk), P5 and P6 (each saves a farm on the shared backend), P10 (needs item 2).
+* Not done: P2, P4, P8 and P9 (need real corn leaves or a farm walk), P5 and P6 (each saves a farm on the shared backend), P10 (needs item 2; now part of item 2).
+
+**Done so far (2026-12-14, Ligue's Galaxy A03, Android 13, v0.2.8.9, team test account, on mobile data)**
+Evidence: Ligue's testing report (PDF, 3 pages) and a 5 min 44 s screen recording, both with Fabio, outside the repository. Checked by Fabio with Claude.
+* Done **in a corn field in Damilag** on leaves still on the plant. That is stronger evidence than plucked leaves, but 4.2.5 must say "in the field, leaves on the plant", not "plucked leaves at home/school".
+* P1: signed in with the team test account.
+* P2: every corn leaf was taken by itself ("Corn leaf detected. Hold still…", then "Taking the photo…"). "Take photo anyway" was never needed. The report lists 10 scans; the recording has **13**.
+* P9: the report's 10 scans took 1 to 5 s; mean 2.9 s, **median 3 s, longest 5 s**. Timed from the recording, not with adb logcat.
+* P5 or P6: one farm saved (Farm 1, 1.97 ha, 4 corners). The recording shows the corners drawn on the map and then the same corners on the typed-corners screen, so it is unclear which method saved it. Ask Ligue.
+* P4: the Walk with GPS screen was only opened.
+* P7: the offline banner shows once, while the camera is on soil; every corn result came while online. Still to do: a corn leaf scanned in airplane mode.
+* P8: one scan (Healthy 62.7%) was shared **online** and shows "Shared". The offline queue (Waiting to share, then Shared) is still to do.
+* P11: the recording has result sheets of real corn leaves (screens 2b and 3). The opening frames show personal data (an email address, a chat bubble with names) and the street map shows the phone's live position: do not use those frames.
+* Results (no confirmed diagnosis of any leaf, so this is not accuracy): Healthy 6, Common Rust 3, Gray Leaf Spot 1 of the report's 10. Mean confidence 61.48%. 5 of the 10 are under 60% and marked low confidence, including all three Common Rust (42.5–55.3%) and the Gray Leaf Spot (49.0%).
+* **Fix in the report before 4.2.5 is written:**
+  - [ ] Include the 3 scans left out (Healthy 74.1%, Common Rust 37.3%, Healthy 62.7%, the shared one), or say why only the first 10 are used.
+  - [ ] "Ten plucked corn leaf samples": the leaves were on the plants.
+  - [ ] Say how the processing time was measured (from what moment to what moment, and with what).
+  - [ ] Typos: "Android !3", "1 seconds".
+* **Clean-up still due** (guide Step 15): the test account's Farm 1 in Damilag is on the shared backend's map, and so is the scan shared at 11:19 on 14 Dec.
 
 **How to do it with just your phone (no computer needed)**
 1. Get **CornGuard 0.2.8.9** (build 28) and install it over the old one. It must be built by whoever built v3 (0.2.8.8): the same signing key installs over it and keeps the phone's scans, and the build has the shared backend's address. If the install fails, the APK was signed with another key.
@@ -58,21 +77,23 @@ Owner: **Ligue** (handed off by Fabio on 2026-12-14). Step-by-step guide: [TESTI
 5. Fill in the table below and push it, or send it to Fabio.
 
 **Phone 1 (tester):** model Infinix X6886, Android 15, mid-range? yes (MediaTek MT6789, 8 GB RAM)
-**Phone 2 (wanted):** a phone on **Android 8.0**, the app's minimum. Model ______
+**Phone 2 (Ligue):** Samsung Galaxy A03, Android 13, 4 GB RAM (entry-level)
+**Still wanted:** a phone on **Android 8.0**, the app's minimum. Model ______
 
 | # | Test | Who | Phone 1 | Phone 2 | Notes |
 |---|---|---|---|---|---|
-| P1 | App opens, sign in with a test account | tester taps | ☑ | ☐ | v0.2.8.8 and v0.2.8.9 |
-| P2 | In-app camera on 5 real corn leaves: box shown, "Corn leaf detected", photo taken by itself | tester | ☐ | ☐ | accepted __/5; "Take photo anyway" needed __ |
+| P1 | App opens, sign in with a test account | tester taps | ☑ | ☑ | v0.2.8.8 and v0.2.8.9 |
+| P2 | In-app camera on 5 real corn leaves: box shown, "Corn leaf detected", photo taken by itself | tester | ☐ | ☑ | Phone 2: accepted 13/13 (report lists 10); "Take photo anyway" needed 0; in the field, leaves on the plant |
 | P3 | Camera pointed at something that is not corn: nothing is taken | tester | ☑ | ☐ | real table, 90 s, v0.2.8.9; forced photo gives no result |
-| P4 | Record a farm by **walking it with GPS** | tester walks | ☐ | ☐ | |
-| P5 | Record a farm by **entering corners** | tester | ☐ | ☐ | |
-| P6 | Record a farm by **drawing it on the map** | tester | ☐ | ☐ | |
+| P4 | Record a farm by **walking it with GPS** | tester walks | ☐ | ☐ | Phone 2: screen only opened |
+| P5 | Record a farm by **entering corners** | tester | ☐ | ☑ one of P5/P6 | Phone 2: Farm 1, 1.97 ha saved; which method is unclear, ask Ligue |
+| P6 | Record a farm by **drawing it on the map** | tester | ☐ | ☑ one of P5/P6 | see P5 |
 | P7 | Airplane mode: scan a leaf, the result appears | tester + adb | ☑ partly | ☐ | works offline, but scanned a table ("not sure"); redo with a corn leaf |
-| P8 | Airplane mode: share the scan, internet back on: the share is sent | tester + adb | ☐ | ☐ | |
-| P9 | Scan time over 10 scans (median, longest) | adb logcat | ☐ | ☐ | median __ s, longest __ s |
-| P10 | A push notification arrives | needs a backend with FCM | ☐ | ☐ | |
-| P11 | Screenshots for Figure 19 | adb screencap | ☑ partly | – | 10 screens taken on v0.2.8.9; see "still to take" above |
+| P8 | Airplane mode: share the scan, internet back on: the share is sent | tester + adb | ☐ | ☐ | Phone 2: one scan shared online only |
+| P9 | Scan time over 10 scans (median, longest) | adb logcat | ☐ | ☑ | Phone 2: median 3 s, longest 5 s (mean 2.9 s), timed from the recording |
+| P11 | Screenshots for Figure 19 | adb screencap | ☑ partly | ☑ partly | 10 screens taken on v0.2.8.9; Phone 2's recording adds 2b and 3 |
+
+P10 (a push notification arrives) moved to item 2: it needs the confirmed outbreak of item 2.
 
 - [ ] [Claude] Write Section 4.2.5 in the Doc (as a suggestion).
 - [ ] [Team] Accept it.
@@ -87,6 +108,7 @@ Owner: **Acenas** (has admin access). Step-by-step guide: [TESTING_INSTRUCTIONS_
 - [ ] [Team] Confirm the outbreak on the admin website.
 - [ ] [Team] Record: who got the alert, the time from confirmation to the phone, and whether it was sent only once.
 - [ ] [Team] Record: whether tapping the alert opened the reports on the map with the latest photo.
+- [ ] [Acenas] **P10** (moved from item 1): a push notification arrives on a phone as a system notification, not only inside the app. Write the phone's model and Android version. If Ligue's phone is one of the 3 phones, use it.
 - [ ] Record the app version ______ and backend commit ______.
 - [ ] [Claude] Write Section 4.3.3 in the Doc.
 
@@ -301,3 +323,4 @@ Status: **done** (Fabio, 2026-12-14). All in the Doc, read back after the edit.
 * 2026-12-14 (Fabio): item 17, Fig 6 placed in the Doc and its team note removed. Item 17 stays open only for the six "[Note for the team…]" paragraphs of Figures 7–10, 14 and 15 (check each figure, then delete the note; look closely at the Gantt, Figure 15). Progress 14 of 21.
 * 2026-12-14 (Fabio): item 17 corrected after checking every figure in the Doc's PDF export: Figs 7, 8 and 10 match the text; Figs 6, 9, 14 and 15 still need work (see item 17).
 * 2026-12-14 (Fabio): items 1 and 2 have owners (Ligue for item 1, Acenas for item 2) and a step-by-step guide, `TESTING_INSTRUCTIONS_ITEMS_1_AND_2.md`. Item 1 will use plucked corn leaves at home or school. No test result changed; progress stays 14 of 21.
+* 2026-12-14 (Fabio): item 1 on Ligue's Galaxy A03 (Android 13, v0.2.8.9), from Ligue's report and screen recording: P1, P2 and P9 passed, one farm saved (P5 or P6), P7 and P8 still open, P11 has screens 2b and 3. The report needs fixes before 4.2.5 (listed under item 1). **P10 moved to item 2**, where the confirmed outbreak sends the push.

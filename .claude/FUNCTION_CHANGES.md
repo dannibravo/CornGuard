@@ -26,6 +26,30 @@ Newest entry first.
 
 ---
 
+## [2026-12-14] - Item 1 results from Ligue's phone; P10 moved to item 2
+
+Docs only. No code, schema, API or model change.
+
+**Why:** Ligue finished a phone test on a Galaxy A03 (testing report PDF and a screen recording, both
+kept outside the repository). Fabio asked to record it and to move P10 (push notification) to item 2,
+since it needs item 2's confirmed outbreak.
+
+### 1. File: `MANUSCRIPT_CHECKLIST.md`
+* Item 1: status, a "Done so far" block for the Galaxy A03 run (P1, P2, P9 passed; one farm saved by
+  P5 or P6; P4, P7, P8 open), the fixes the report needs before 4.2.5, and the clean-up still due.
+* Item 1 table: Phone 2 is now the Galaxy A03; the Android 8.0 phone is still wanted; the P10 row is
+  removed.
+* Item 2: a P10 box.
+* Log: one entry.
+
+### 2. File: `TESTING_INSTRUCTIONS_ITEMS_1_AND_2.md`
+* Part 1 Step 14 now points to Part 2; "done when" lists P1 to P9 and P11.
+* Part 2 Step 6: new sub-step 10, Test P10; Step 9 and "Part 2 is done when" follow.
+
+**Unchanged:** the progress count (14 of 21); item 1 is not ticked. The PDF and video are not committed.
+
+---
+
 ## [2026-12-14] - Step-by-step testing guide for checklist items 1 and 2
 
 Docs only. No code, schema, API or model change.
