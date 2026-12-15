@@ -26,6 +26,22 @@ Newest entry first.
 
 ---
 
+## [2026-12-16] - Defense demo plan
+
+Docs only. No code, schema, API or model change.
+
+**Why:** Fabio asked for a plan to demonstrate the whole system to the panel: a farmer registered near
+the venue, real leaves scanned, the diseased scan shared, and an outbreak confirmed by the admin.
+
+### 1. File: `DEFENSE_DEMO_PLAN.md` (new)
+* Setup, timed script, what to do when something fails, the reset after a rehearsal, and likely panel
+  questions. Proposed; not rehearsed yet. Venue, date and roles are still to be filled in.
+
+**Unchanged:** the outbreak rule and `scripts/alert-scenarios.mjs`. The photo change the plan describes
+is made locally on the day and is not committed.
+
+---
+
 ## [2026-12-15] - Manuscript: model test tables added; Chapter IV tables renumbered
 
 Docs only. No code, schema, API or model change.
