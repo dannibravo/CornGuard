@@ -26,6 +26,71 @@ Newest entry first.
 
 ---
 
+## [2026-12-15] - Manuscript: model test tables added; Chapter IV tables renumbered
+
+Docs only. No code, schema, API or model change.
+
+**Why:** a review of the manuscript found that RQ1, Objective 7 and Section 3.5.1 promise a confusion
+matrix, precision, recall and F1-score, but Chapter IV showed only accuracy for the disease classifier
+and only recall and specificity for the corn-leaf check. The counts were not in the repository because
+`CornGuard/ml/artifacts/` is gitignored; they come from the v5 training log (`train_run_log.txt`) and the
+corn-leaf check report (`gate_evaluation.json`) on Dave's laptop.
+
+### 1. File: `MANUSCRIPT_CHECKLIST.md`
+* New TO DO 17: review the suggestions in the Doc. New Tables 4.2–4.4; the old Tables 4.2–4.11 become
+  4.5–4.14; Table 4.1 corrected from 95.0% to 94.9%; the field part of RQ1 and Objective 7 reworded.
+* Item 20: the List of Tables uses Tables 4.1–4.14 once those suggestions are accepted.
+* Introduction to the TO DO list: suggestions are waiting for review again.
+
+**Unchanged:** the models were not retrained or run again. The Doc changes are suggestions, not yet
+accepted. Finished items and older log entries keep the table numbers used when they were written.
+
+---
+
+## [2026-12-15] - Manuscript: 30 November field test removed from the paper
+
+Docs only. No code, schema, API or model change.
+
+**Why:** Fabio asked to remove the old and obsolete test from Chapter IV, with the team's agreement:
+the 30 November field test (121 photographs, 101 corn leaves) ran on version 0.2.6.1 with the gallery
+and the movable frame, which the app no longer has. It is removed with no note in its place, and the
+sentences in other chapters that cite it are changed too. This replaces the 2026-12-14 decision
+(item 10) to keep every older test.
+
+### 1. File: `MANUSCRIPT_CHECKLIST.md`
+* Item 10: the new decision and the full list of what was deleted, renumbered and reworded in the Doc.
+* TO DO 16: accept those suggestions before the contents and the lists are rebuilt.
+* Item 20: the paper now has Figures 1–15 and Tables 4.1–4.11.
+
+**Unchanged:** the 0.2.6.4 system and outbreak tests, the expert's ten-leaf test (now 4.1.2) and the
+1.3 objectives. The Doc changes were made as suggestions and accepted by Fabio on 2026-12-15.
+
+---
+
+## [2026-12-14] - Manuscript: item 2 results, 4.2.5 written, TO DO list before printing
+
+Docs only. No code, schema, API or model change.
+
+**Why:** Acenas finished the alert and rule tests (item 2), so the last empty parts of the manuscript
+could be filled. Fabio asked to complete the paper, make it ready for printing and the defense, and
+list what is left.
+
+### 1. File: `MANUSCRIPT_CHECKLIST.md`
+* New section "TO DO before printing" at the top: 15 steps and the likely panel questions.
+* Item 1: 4.2.5 is in the Doc; P6 passed, P5 open; P9 is now a median of 1.6 s, timed from the
+  recording (photo to result). What is still wrong in the report is listed apart.
+* Item 2: results table; only the models of phones B and C are missing. Two app bugs noted.
+* Items 3 and 11: done. Item 17: Figures 6 and 9 fixed, three images left to swap. Item 20: refreshed,
+  to be refreshed again.
+* Under item 21: the citations, references and old statements corrected in the Doc.
+* The Android 8.0 test is dropped: no phone that old is available.
+* Progress: 16 of 21.
+
+**Unchanged:** the two app bugs are only recorded; no app or backend code was changed. The images, the
+sorted references and the test evidence stay outside the repository.
+
+---
+
 ## [2026-12-14] - Item 1 results from Ligue's phone; P10 moved to item 2
 
 Docs only. No code, schema, API or model change.
