@@ -26,6 +26,23 @@ Newest entry first.
 
 ---
 
+## [2026-12-16] - Defense demo: step-by-step guide
+
+Docs only. No code, schema, API or model change.
+
+**Why:** the team needs one document to follow while running the demo, including how to connect to the backend, how to
+practise on a local one, and how to reset between runs.
+
+### 1. File: `DEFENSE_DEMO_STEP_BY_STEP.md` (new)
+* Connecting to the local or the shared backend (also from a new PC), preparing the data, the 13 timed demo steps, and
+  the reset. The appendix holds `local-auth.mjs`, which sets the sign-in keys on a local backend only.
+* The data commands, outbreak, admin approval and local reset were tested on a local backend. The demo with phones and
+  the shared connection steps have not been run from start to end.
+
+**Unchanged:** `DEFENSE_DEMO_PLAN.md`, the backend code and `scripts/alert-scenarios.mjs`.
+
+---
+
 ## [2026-12-16] - Defense demo plan
 
 Docs only. No code, schema, API or model change.
