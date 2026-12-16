@@ -35,6 +35,7 @@ Docs only. No code, schema, API or model change.
 ### 1. File: `DEMO_DAY_GUIDE.md`
 * Ligue now does both jobs on phone 2: adds a new farm live (step 3), then shows the alert (step 9). Phone 3 is removed.
 * Explains why Ligue has two farms: one is saved beforehand, so the alert works even if the live walk fails.
+* Presenter: Dave Panes. Admin and operator: Alvin Tinoy.
 
 **Unchanged:** Marc's live scan, the admin steps and the clean-up commands.
 

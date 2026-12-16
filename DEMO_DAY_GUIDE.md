@@ -19,11 +19,11 @@ Follow Parts 1 to 4. The reasons are in [Simple explanations](#simple-explanatio
 
 | Role | Person | Device |
 |---|---|---|
-| Presenter | [TODO: name] | None |
+| Presenter | Dave Panes | None. Keep your own phone on silent: it may get the alert too |
 | Live farmer | Marc | Phone 1, shown on the projector |
 | Nearby farmer: adds a new farm, then gets the alert | Ligue | Phone 2, facing the panel |
-| Admin | Alvin, on the ADY-117 laptop | Admin website |
-| Operator | [TODO: name] | ADY-117, PowerShell. Keep this window off the projector |
+| Admin | Alvin Tinoy | ADY-117 laptop, admin website on the projector |
+| Operator | Alvin Tinoy | ADY-117 laptop, PowerShell. Keep this window off the projector |
 
 Account emails and passwords are **not** in this file, because the repository is public. Ask Marc.
 
@@ -287,7 +287,7 @@ login and the photo `demo-common_rust.jpg`. It is not in this repository, so the
 
 - [ ] Full rehearsal with the live scan, the confirmation and the alerts, recorded as the backup video
 - [ ] **First:** Ligue's farm and App push on phone 2
-- [ ] Presenter and operator names, and the date and time of the defense
+- [ ] Date and time of the defense
 - [ ] Source of the rust photo on the two simulated reports, and someone to confirm that it shows common rust
 
 More detail: [DEFENSE_DEMO_PLAN.md](DEFENSE_DEMO_PLAN.md), and [DEFENSE_DEMO_STEP_BY_STEP.md](DEFENSE_DEMO_STEP_BY_STEP.md)
