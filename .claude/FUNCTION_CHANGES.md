@@ -26,6 +26,23 @@ Newest entry first.
 
 ---
 
+## [2026-12-16] - Handoff: outbreak simulation in Cagayan de Oro
+
+Docs only. No code, schema, API or model change.
+
+**Why:** Marc paused the outbreak simulation for the night and wants the team to be able to continue it on 2026-12-17.
+
+### 1. File: `HANDOFF_DEFENSE_DEMO_CDO.md` (new)
+* The site, area, phones and simulated farms, what is done, the next steps, and the reset. The simulated data has not been
+  added yet, and no outbreak or notification has been tested.
+* Records an app problem: on Enter coordinates and Draw polygon, Save farm does nothing when the place lookup finds no
+  barangay. Not fixed.
+
+**Unchanged:** `DEFENSE_DEMO_PLAN.md`, `DEFENSE_DEMO_STEP_BY_STEP.md`, the app and the backend. The setup script
+`cdo-demo.mjs` is local to one laptop and is not in the repository.
+
+---
+
 ## [2026-12-16] - Defense demo: step-by-step guide
 
 Docs only. No code, schema, API or model change.
