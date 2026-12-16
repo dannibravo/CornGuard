@@ -26,6 +26,24 @@ Newest entry first.
 
 ---
 
+## [2026-12-17] - Demo day guide for the team
+
+Docs only. No code, schema, API or model change.
+
+**Why:** Marc asked for one easy guide that every member can follow to demonstrate the app, with the steps first and short
+explanations below.
+
+### 1. File: `DEMO_DAY_GUIDE.md` (new)
+* Roles, checks before the demo, the 10 demo steps with what to do and say, fixes, the backup without a leaf, the clean-up,
+  simple explanations and panel questions. The live scan, the confirmation and the alerts are not tested yet.
+
+### 2. File: `HANDOFF_DEFENSE_DEMO_CDO.md`
+* Marked as replaced by the new guide. The disease is now common rust, and the diseased farms changed.
+
+**Unchanged:** the app and the backend. The script `cdo-demo.mjs` is still local to one laptop.
+
+---
+
 ## [2026-12-16] - Handoff: outbreak simulation in Cagayan de Oro
 
 Docs only. No code, schema, API or model change.

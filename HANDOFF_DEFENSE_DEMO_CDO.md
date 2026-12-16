@@ -4,8 +4,8 @@
 |---|---|
 | For | The CornGuard team |
 | Written | 2026-12-16, about 23:00 |
-| Status | **Paused. Continues 2026-12-17.** Phones and farms are ready. The simulated data has not been added, and no outbreak or notification has been tested yet. |
-| Next step | Marc gives the go-ahead for the setup on the `ADY-117` laptop |
+| Status | **Replaced on 2026-12-17 by [DEMO_DAY_GUIDE.md](DEMO_DAY_GUIDE.md).** Kept as a record of the first plan; do not follow the steps below. |
+| What changed | The disease is common rust, the diseased farms are "atonity" and "Malasab", and the script commands are different |
 
 This covers one run of the defense demo at a site **outside Bukidnon**. The general plan, the script for the presenter
 and the panel questions are in [DEFENSE_DEMO_PLAN.md](DEFENSE_DEMO_PLAN.md) and
