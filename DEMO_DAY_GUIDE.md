@@ -21,8 +21,7 @@ Follow Parts 1 to 4. The reasons are in [Simple explanations](#simple-explanatio
 |---|---|---|
 | Presenter | [TODO: name] | None |
 | Live farmer | Marc | Phone 1, shown on the projector |
-| Nearby farmer, gets the alert | Ligue | Phone 2, facing the panel |
-| Adds a new farm | [TODO: name and account] | Phone 3 |
+| Nearby farmer: adds a new farm, then gets the alert | Ligue | Phone 2, facing the panel |
 | Admin | Alvin, on the ADY-117 laptop | Admin website |
 | Operator | [TODO: name] | ADY-117, PowerShell. Keep this window off the projector |
 
@@ -59,11 +58,11 @@ Account emails and passwords are **not** in this file, because the repository is
 1. Collect common rust leaves. Bring several, and keep them dry.
 2. Scan each one in the app. **Do not share.** Keep the leaves that read **Common Rust**.
 3. Tell Dave and Fabio that a test alert may arrive.
-4. **Phone 3:** at the site, choose open ground for the new farm. Marc's farm is only about 50 m from the site, so keep
+4. **Phone 2:** at the site, choose open ground for the farm that Ligue will walk live. Marc's farm is only about 50 m from the site, so keep
    clear of it and of the other farms. Practise the walk, but do not save it.
 
 ### One hour before
-1. **Phone 1:** sign in as Marc. **Phone 2:** Ligue. **Phone 3:** the third account. Use a different phone for each.
+1. **Phone 1:** sign in as Marc. **Phone 2:** sign in as Ligue. Use two separate phones.
 2. On each phone, turn on internet, location and notifications. Turn the volume up.
 3. **Phone 2:** check that Ligue's farm is under **My Farms** and is not **Pending review**.
 4. **Admin website → Users:** check that **App push** says **Yes** for Marc and Ligue.
@@ -89,7 +88,7 @@ Account emails and passwords are **not** in this file, because the repository is
 - **Do:** open **Map** and choose the **Farms** view. Show the two diseased farms and Marc's farm, "damang".
 - **Say:** "Two farms have reported common rust. That is not enough to flag an outbreak."
 
-### 3. Add a new farm (Phone 3)
+### 3. Add a new farm (Ligue, phone 2)
 - **Do:** open **My Farms → Add farm → Walk with GPS**. Tap **Start**, walk around the edge, then tap **Stop**.
 - **Do:** check the green shape. If the area is empty, type the barangay, municipality and province. Name the farm, then
   tap **Save farm**.
@@ -174,11 +173,11 @@ Do this after the rehearsal too. Otherwise the next run will not raise a new out
    node scripts/cdo-demo.mjs revert "Barangay 26 (Pob.)" "City of Cagayan De Oro" --include-live --go
    ```
 
-The accounts and their farms stay, including the farm added on phone 3. To show that step again, first remove it in
+The accounts and their farms stay, including the farm Ligue walked. To show that step again, first remove it in
 **My Farms → Remove**. Alerts already on the phones cannot be taken back.
 
-If someone shared a scan from Ligue's farm or the phone 3 farm, add this to both commands, with that farm's name at the
-end: `--live-farms=damang,rocky,atonity,Malasab,FARM_NAME`
+If someone shared a scan from one of Ligue's farms, add this to both commands, with that farm's name at the end:
+`--live-farms=damang,rocky,atonity,Malasab,FARM_NAME`
 
 ### Set up again
 
@@ -237,7 +236,7 @@ Farmers with a farm near a report, with the app signed in and notifications on:
 | Common rust | 5 km |
 | Northern Leaf Blight, Gray Leaf Spot | 2 km |
 
-Marc's own phone gets it too, because "damang" is in range. So may phone 3, Fabio, Dave and the two test accounts.
+Marc's own phone gets it too, because "damang" is in range. So may Fabio, Dave and the two test accounts.
 
 **Why Barangay 26 in Cagayan de Oro?**
 It is where the demo is held. The study covers Bukidnon, so tell the panel this place is for simulation only. The map has
@@ -253,6 +252,10 @@ The admins may get an email each time an outbreak opens for review.
 | Marc's scan and diagnosis | The reports of "atonity" and "Malasab" |
 | The outbreak rule and the admin's decision | The 12 past healthy scans |
 | The alert on the phones | All farm boundaries |
+
+**Why does Ligue have two farms?**
+The first one is saved before the demo, so the alert works even if the live walk fails. The second shows the panel how a
+farm is added.
 
 **Why walk around the farm?**
 The app needs to know where the farm is. It files each scan under a farm and finds which farmers are near a report.
@@ -284,7 +287,6 @@ login and the photo `demo-common_rust.jpg`. It is not in this repository, so the
 
 - [ ] Full rehearsal with the live scan, the confirmation and the alerts, recorded as the backup video
 - [ ] **First:** Ligue's farm and App push on phone 2
-- [ ] Who uses phone 3, and with which account
 - [ ] Presenter and operator names, and the date and time of the defense
 - [ ] Source of the rust photo on the two simulated reports, and someone to confirm that it shows common rust
 

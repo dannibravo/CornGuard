@@ -26,6 +26,20 @@ Newest entry first.
 
 ---
 
+## [2026-12-17] - Demo day guide: two phones instead of three
+
+Docs only. No code, schema, API or model change.
+
+**Why:** Marc decided that phone 3 is the same as phone 2.
+
+### 1. File: `DEMO_DAY_GUIDE.md`
+* Ligue now does both jobs on phone 2: adds a new farm live (step 3), then shows the alert (step 9). Phone 3 is removed.
+* Explains why Ligue has two farms: one is saved beforehand, so the alert works even if the live walk fails.
+
+**Unchanged:** Marc's live scan, the admin steps and the clean-up commands.
+
+---
+
 ## [2026-12-17] - Demo day guide for the team
 
 Docs only. No code, schema, API or model change.
