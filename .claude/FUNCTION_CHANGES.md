@@ -26,6 +26,19 @@ Newest entry first.
 
 ---
 
+## [2026-12-17] - Demo day guide: clear farm labels
+
+Docs only. No code, schema, API or model change.
+
+**Why:** Marc found the farm names vague, because members could not tell that they were farms.
+
+### 1. File: `DEMO_DAY_GUIDE.md`
+* The farms are now called Farm 1 (atonity), Farm 2 (Malasab) and Farm 3 (damang), with a table of what each one is for.
+
+**Unchanged:** the farm names in the app and in the commands.
+
+---
+
 ## [2026-12-17] - Demo day guide: two phones instead of three
 
 Docs only. No code, schema, API or model change.
