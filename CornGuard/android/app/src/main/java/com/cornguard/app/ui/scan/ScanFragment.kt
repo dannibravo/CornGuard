@@ -23,6 +23,7 @@ import com.cornguard.app.data.model.Farm
 import com.cornguard.app.databinding.FragmentScanBinding
 import com.cornguard.app.di.ServiceLocator
 import com.cornguard.app.location.GeoPoint
+import com.cornguard.app.location.ScanLocationTracker
 import com.cornguard.app.model.CornGateResult
 import com.cornguard.app.model.DetectionResult
 import com.cornguard.app.model.ModelNotReadyException
@@ -49,8 +50,8 @@ import kotlinx.coroutines.withContext
  *
  * Photos come from the camera only (no gallery), so every saved scan has a real time and place:
  *  - A signed-in farmer must have recorded at least one farm by walking its boundary
- *    (FarmBoundaryFragment), and every photo needs a fresh GPS fix ([ServiceLocator.locationHelper],
- *    GPS works offline). No fix = the photo is refused. The time is the moment the photo came back
+ *    (FarmBoundaryFragment), and every photo needs a fresh GPS fix ([ScanLocationTracker],
+ *    looking since the camera opened; GPS works offline). No fix = the photo is refused. The time is the moment the photo came back
  *    from the camera.
  *  - Within [NEAR_FARM_M] of a farm's boundary (fields aren't always walkable, so the farmer can stand
  *    at the edge), the scan is filed at that farm. Farther than that, it is still analysed and kept
@@ -97,6 +98,10 @@ class ScanFragment : Fragment() {
     /** The in-app camera; null until first opened, or if its config can't be read (then: fallback). */
     private var camera: LeafCameraController? = null
     private var captureConfig: CaptureConfig? = null
+
+    /** Looks for the scan's location from the moment the camera opens (signed in only). */
+    private val scanLocation by lazy { ScanLocationTracker(ServiceLocator.locationHelper) }
+
     private var autoCapture: AutoCapture? = null
     /** When to show "Take photo anyway" (D-18): the corn gate has found no corn leaf for a while. */
     private var manualOffer: ManualCaptureOffer? = null
@@ -134,7 +139,7 @@ class ScanFragment : Fragment() {
     private val takePictureLauncher =
         registerForActivityResult(ActivityResultContracts.TakePicture()) { success ->
             val uri = pendingCameraUri
-            if (success && uri != null) handlePhotoTaken(uri, System.currentTimeMillis())
+            if (success && uri != null) handlePhotoTaken(uri, System.currentTimeMillis()) else scanLocation.stop()
         }
 
     override fun onCreateView(
@@ -198,7 +203,7 @@ class ScanFragment : Fragment() {
                 showError(getString(R.string.scan_location_off))
                 return@launch
             }
-            openCameraIfAllowed()
+            if (openCameraIfAllowed()) scanLocation.start(viewLifecycleOwner.lifecycleScope)
         }
     }
 
@@ -211,12 +216,14 @@ class ScanFragment : Fragment() {
             .show()
     }
 
-    private fun openCameraIfAllowed() {
-        if (ServiceLocator.permissionManager.isGranted(AppPermission.CAMERA)) {
-            openLiveCamera()
-        } else {
+    /** False = the camera permission is asked for first; its answer comes back to [onCameraClicked]. */
+    private fun openCameraIfAllowed(): Boolean {
+        if (!ServiceLocator.permissionManager.isGranted(AppPermission.CAMERA)) {
             cameraPermissionLauncher.launch(AppPermission.CAMERA.manifestPermissions.first())
+            return false
         }
+        openLiveCamera()
+        return true
     }
 
     /** Opens the in-app camera, or the phone's camera app if it can't be used. */
@@ -301,8 +308,10 @@ class ScanFragment : Fragment() {
         b.scanCameraManualButton.visibility = visibility
     }
 
-    private fun closeLiveCamera() {
+    /** [keepLocation] = a photo was taken and still needs its place; [resolveCapture] then stops the search. */
+    private fun closeLiveCamera(keepLocation: Boolean = false) {
         camera?.stop()
+        if (!keepLocation) scanLocation.stop()
         showManualCapture(false)
         val b = _binding ?: return
         b.scanCameraLayer.visibility = View.GONE
@@ -367,7 +376,7 @@ class ScanFragment : Fragment() {
                 resumeLiveCamera()
                 return@launch
             }
-            closeLiveCamera()
+            closeLiveCamera(keepLocation = true)
             setProcessing(false)
             val taken = resolveCapture(takenAt) ?: return@launch
             analyze(gateViews = emptyList(), leaf = leaf, taken = taken, cornUnsure = !isCorn)
@@ -429,7 +438,11 @@ class ScanFragment : Fragment() {
         val user = ServiceLocator.authRepository.getCurrentUser()
             ?: return Capture(takenAt, position = null, accuracyM = null, farm = null, distanceM = null)
         setProcessing(true, R.string.scan_getting_location)
-        val fix = runCatchingCancellable { ServiceLocator.locationHelper.getLastKnownLocation() }.getOrNull()
+        val fix = try {
+            runCatchingCancellable { scanLocation.await(viewLifecycleOwner.lifecycleScope) }.getOrNull()
+        } finally {
+            scanLocation.stop()
+        }
         if (fix == null) {
             setProcessing(false)
             showError(getString(R.string.scan_no_gps))
@@ -643,6 +656,7 @@ class ScanFragment : Fragment() {
 
     override fun onDestroyView() {
         super.onDestroyView()
+        scanLocation.stop()
         camera?.release()
         camera = null
         framingPhoto = null

@@ -30,20 +30,18 @@ import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.coroutines.resume
 
 /**
- * Best-effort, permission-agnostic location lookup for optionally geotagging a scan
- * (claude/04_DEVELOPMENT_RULES.md #9 — location is optional metadata, denial must degrade
- * gracefully, never block scanning). GPS needs no internet, so this works offline. No Play
- * Services Location dependency needed.
+ * The phone's location. [gpsUpdates] is the live stream, for walking a farm boundary and for scans
+ * ([ScanLocationTracker]). [getLastKnownLocation] is a one-shot lookup without Play services: where
+ * the map picker starts, and a scan's last resort. GPS needs no internet, so both work offline.
  *
- * A fix is only used if it is provably recent: its age, measured on the boot clock
+ * In the one-shot lookup, a fix is only used if it is provably recent: its age, measured on the boot clock
  * ([Location.getElapsedRealtimeNanos]), must be between 0 and [MAX_FIX_AGE_MS]. Within
  * [FRESH_FIX_TIMEOUT_MS] in total it tries, in order:
  *  1. the platform's current location per provider (often answered instantly from its cache);
  *  2. if that answer is missing or not provably recent, a live update — the provider is switched on
  *     and the first fix that arrives after the request is taken.
  * Otherwise it returns null rather than a stale fix: a scan tagged with where the farmer was hours
- * ago, or in another field, is worse than none (the scan then falls back to its barangay's interior
- * point, see [BarangayResolver.placeScan]).
+ * ago, or in another field, is worse than none (the photo is then refused).
  *
  * Step 2 exists because a cached fix with a bogus timestamp can look "fresh" forever. The API 30
  * emulator stamps GPS fixes with wall-clock time instead of boot time, so the platform kept
@@ -88,7 +86,8 @@ class LocationHelper(private val appContext: Context) {
     }
 
     /**
-     * Live fixes for walking a farm boundary (FarmBoundaryFragment), about one a second. Works offline.
+     * Live fixes for walking a farm boundary (FarmBoundaryFragment) and for scans
+     * ([ScanLocationTracker]), about one a second. Works offline.
      *
      * With Google Play services (almost every phone): Google's fused location at high accuracy. It
      * runs satellite GPS and blends in Wi-Fi/cell data, so it locks faster and updates steadily, as in

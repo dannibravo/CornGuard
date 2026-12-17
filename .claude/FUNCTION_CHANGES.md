@@ -26,6 +26,28 @@ Newest entry first.
 
 ---
 
+## [2026-12-18] - Scans find the location the same way as walking a farm
+
+Android. No schema, API or model change. The app version stays 0.2.8.9.
+
+**Why:** a farmer near the demo site could add a farm, but scans could not find the location. Walking a farm has used Google's fused location since 2026-12-05, but scans still tried the phone's basic location sources one by one, for about 8 seconds in total.
+
+### 1. File: `CornGuard/android/app/src/main/java/com/cornguard/app/location/ScanLocationTracker.kt` (new)
+* `ScanLocationTracker`: collects `LocationHelper.gpsUpdates()` from the moment the camera opens. `await()` returns a good fix at once, or waits up to 15 seconds, then uses a recent rough fix, then the old one-shot lookup.
+
+### 2. File: `CornGuard/android/app/src/main/java/com/cornguard/app/location/ScanFixRules.kt` (new, with `ScanFixRulesTest`)
+* Which fix is used: good means within 50 m, and nothing older than 2 minutes is used.
+
+### 3. File: `CornGuard/android/app/src/main/java/com/cornguard/app/ui/scan/ScanFragment.kt`
+* `onCameraClicked`, `openCameraIfAllowed`, `closeLiveCamera`, `resolveCapture`, `onDestroyView`: start the tracker with the camera, use it for the photo's place, and stop it afterwards.
+
+### 4. File: `CornGuard/android/app/src/main/java/com/cornguard/app/location/LocationHelper.kt`
+* Comments only.
+
+**Unchanged:** the 100 m rule, refusing a photo with no recent location, guest scans, farm walking, and the map picker's starting point.
+
+---
+
 ## [2026-12-17] - Wording matched to the current paper
 
 Admin web text and docs. No rule, schema, API or app behaviour change.
