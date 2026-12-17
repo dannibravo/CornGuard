@@ -26,6 +26,17 @@ Newest entry first.
 
 ---
 
+## [2026-12-18] - Handoff: build the app with the scan location fix
+
+Docs only.
+
+**Why:** the app is built on ADY-117, which has the shared Convex setup.
+
+### 1. File: `HANDOFF_SCAN_LOCATION_APK.md` (new)
+* Build, signature check and phone test steps for the scan location fix below.
+
+---
+
 ## [2026-12-18] - Scans find the location the same way as walking a farm
 
 Android. No schema, API or model change. The app version stays 0.2.8.9.
