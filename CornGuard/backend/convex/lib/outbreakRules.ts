@@ -34,9 +34,11 @@ export const OUTBREAK_RULES = {
   minSevereFarms: 5,
   /**
    * ...from at least this many different farmers (accounts). Farms are counted per farm (farmUnit),
-   * so without this one farmer with several farms could raise a level alone.
+   * so without this one farmer with several farms could raise a level alone. Moderate was 2 until
+   * 2026-12-17: the expert advised 3, because farms with one owner share seed, fertilizer and care,
+   * so they are not independent evidence (D-07; signed form still to be filed).
    */
-  minModerateFarmers: 2,
+  minModerateFarmers: 3,
   minSevereFarmers: 3,
   /** Weighted score needed (sum of the confidence weights below). */
   moderateScore: 2,

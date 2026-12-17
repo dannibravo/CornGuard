@@ -73,13 +73,14 @@ export default function DashboardPage() {
             </li>
             <li>
               After that, the farms reporting a disease in the last 7 days are compared with the barangay's own baseline
-              (verified scans only; see the <Link to="/map">Map</Link> page for the thresholds), and alerts are
-              sent <strong>automatically</strong> when the level goes up.
+              (verified scans only; see the <Link to="/map">Map</Link> page for the thresholds). When the level
+              goes up, it waits under Outbreaks as a potential outbreak. Farmers are alerted <strong>only after an admin confirms it</strong>.
             </li>
             <li>
-              Reaching <strong>Moderate</strong> (2× the baseline) sends an awareness notice; reaching <strong>Severe</strong> (3×)
-              sends a potential-outbreak warning. Farmers in that barangay and the ones bordering it (including in
-              neighbouring towns) are notified, and the same level isn't repeated there within 14 days.
+              A confirmed <strong>Moderate</strong> (2× the baseline) sends an awareness notice; a confirmed <strong>Severe</strong> (3×)
+              sends a potential-outbreak warning. Farmers with a farm within 2 km of the reports (5 km for Common Rust) are
+              notified. Farmers with no recorded farm are notified if they live in that barangay or one bordering it. The same
+              level isn't repeated there within 14 days.
             </li>
             <li>
               Every alert is listed under <Link to="/outbreaks">Outbreaks</Link>, where you can mark a false alarm.

@@ -46,12 +46,12 @@ A barangay still collecting 4 weeks after its first disease report may borrow it
 
 | Level | Farms needed | Farmers needed | Weighted score needed |
 |---|---|---|---|
-| **Moderate** (2× baseline) | at least 3 and at least 2× baseline | at least 2 | at least 2 |
+| **Moderate** (2× baseline) | at least 3 and at least 2× baseline | at least 3 | at least 2 |
 | **Severe** (3× baseline) | at least 5 and at least 3× baseline | at least 3 | at least 4 |
 
 Farms needed = `max(minimum farms, ceil(ratio × baseline))`. If the status is still collecting, the result is always Mild.
 
-Example: a barangay averages 1 farm per week. Moderate needs 3 farms (the minimum), 2 farmers and a score of 2. Three farms reporting with confidence 0.8 or higher, from two farmers, is enough.
+Example: a barangay averages 1 farm per week. Moderate needs 3 farms (the minimum), 3 farmers and a score of 2. Three farms reporting with confidence 0.8 or higher, from three farmers, is enough.
 
 ### 6. A review is opened (`outbreakAlerts.raisePending`)
 
@@ -90,8 +90,8 @@ This runs once per outbreak (guarded by `announcedAt`).
 - **Message:** says how far the report is from the farmer's nearest farm and names it ("1.2 km from your farm (Lower field)"), or "in or near your barangay" under the old rule.
 - **Opening it (D-17):** the notification carries the outbreak's id (`outbreakId`, push field `outbreak_id`). The app selects the disease and the barangay, zooms to the verified reports, pulses the latest one and opens its card with the photo (`alertFocus.forOutbreak`, signed-in users, confirmed outbreaks only).
 - **Moderate** → type `disease_awareness`, title "Confirmed: … cases rising in …".
-- **Severe** → type `outbreak_alert`, title "Confirmed outbreak: … in …".
-- **Message body:** the template, the confirmation date, "Tap to see the reports on the map.", and the first sentences of the disease's prevention steps, unless the admin wrote a custom message.
+- **Severe** → type `outbreak_alert`, title "Potential outbreak: … in …". The body says the reports were checked by CornGuard admins and that it is not an official DA declaration.
+- **Message body:** the template, the date the admin confirmed it, "Tap to see the reports on the map.", and the first sentences of the disease's prevention steps, unless the admin wrote a custom message.
 
 Each notification is stored and then sent through `push.sendNotification`.
 
@@ -107,7 +107,7 @@ All values are in `OUTBREAK_RULES` (`lib/outbreakRules.ts`). They are developmen
 | `warmupMinScans` | 10 |
 | `moderateRatio` / `severeRatio` | 2 / 3 |
 | `minModerateFarms` / `minSevereFarms` | 3 / 5 |
-| `minModerateFarmers` / `minSevereFarmers` | 2 / 3 |
+| `minModerateFarmers` / `minSevereFarmers` | 3 / 3 |
 | `moderateScore` / `severeScore` | 2 / 4 |
 | Confirmation window | 14 days |
 | Rejection hold | 14 days |

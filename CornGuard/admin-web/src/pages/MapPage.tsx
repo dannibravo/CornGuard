@@ -1506,12 +1506,12 @@ export default function MapPage() {
             <li>
               <strong>Severe</strong> — at least <strong>3×</strong> the
               baseline and at least 5 distinct farms from at least 3 different farmers, weighted score &ge; 4.0. Sends a potential-outbreak warning
-              automatically.
+              after an admin confirms it.
             </li>
             <li>
               <strong>Moderate</strong> — at least <strong>2×</strong> the
-              baseline and at least 3 distinct farms from at least 2 different farmers, weighted score &ge; 2.0. Sends an awareness notice
-              automatically. The distinct-farm minimums stop a single user's repeat scans, or a tiny baseline,
+              baseline and at least 3 distinct farms from at least 3 different farmers, weighted score &ge; 2.0. Sends an awareness notice
+              after an admin confirms it. The distinct-farm minimums stop a single user's repeat scans, or a tiny baseline,
               from raising the level.
             </li>
             <li>

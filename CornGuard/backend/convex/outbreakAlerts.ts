@@ -47,24 +47,28 @@ export type { AlertLevel };
 /**
  * The fixed message for each level; disease, place, how close it is to the farmer, confirmation date
  * and precautions are filled in. `near` is "1.2 km from your farm (North field)" or, for a farmer with
- * no located farm, "in or near your barangay".
+ * no located farm, "in or near your barangay". SEVERE says "potential outbreak": an admin has checked
+ * the reports, but an official declaration belongs to the Department of Agriculture.
  */
 const TEMPLATES: Record<AlertLevel, {
   type: string;
   title: (disease: string, barangay: string) => string;
   message: (disease: string, area: string, near: string) => string;
+  reviewed: (date: string) => string;
 }> = {
   moderate: {
     type: "disease_awareness",
     title: (disease, barangay) => `Confirmed: ${disease} cases rising in ${barangay}`,
     message: (disease, area, near) =>
       `More corn farms than usual in ${area} have reported ${disease}, ${near}. Check your field.`,
+    reviewed: (date) => `Confirmed by CornGuard admins on ${date}.`,
   },
   severe: {
     type: "outbreak_alert",
-    title: (disease, barangay) => `Confirmed outbreak: ${disease} in ${barangay}`,
+    title: (disease, barangay) => `Potential outbreak: ${disease} in ${barangay}`,
     message: (disease, area, near) =>
-      `A ${disease} outbreak in ${area} was confirmed, ${near}. Inspect your crops and take precautions.`,
+      `A potential ${disease} outbreak was found in ${area}, ${near}. Inspect your crops and take precautions.`,
+    reviewed: (date) => `Reports checked by CornGuard admins on ${date}. Not an official DA declaration.`,
   },
 };
 
@@ -302,7 +306,7 @@ export const sendOutbreak = internalMutation({
     const precautions = await precautionsFor(ctx, diseaseCode);
     const messageFor = (reason: AlertReason) => outbreak.message?.trim() || [
       template.message(disease, area, nearText(reason)),
-      `Confirmed by CornGuard admins on ${phDate(outbreak.confirmedAt ?? Date.now())}.`,
+      template.reviewed(phDate(outbreak.confirmedAt ?? Date.now())),
       "Tap to see the reports on the map.",
       precautions ? `Precautions: ${precautions}` : null,
       "Open CornGuard > Guides for the full steps.",

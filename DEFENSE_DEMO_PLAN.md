@@ -19,7 +19,7 @@ potential outbreak. The admin reviews the evidence and confirms it. A neighbouri
 | The rule needs | Who provides it |
 |---|---|
 | 4 weeks or more of history and at least 10 past scans in the barangay | Script, before the demo |
-| 3 farms with the same disease in 7 days, from at least 2 farmers | 2 by script, **the 3rd is the live scan** |
+| 3 farms with the same disease in 7 days, from at least 3 farmers | 2 by script, **the 3rd is the live scan** |
 | An evidence score of at least 2 | The 2 scripted reports give 2.0; the live scan adds 0.3 to 1.0 |
 
 The live scan therefore completes the count even when its confidence is low.
@@ -211,5 +211,5 @@ Never use `resetMapData` or `purgeTestData`. They delete much more than the demo
 - **"Are the thresholds approved?"** Not all of them. The expert review approved the 7-day window and the 80%
   auto-verify level as set, and asked for changes to others. Do not say "approved" about the rest.
 - **"Is the data real?"** The live farmer, farm and scans are. The neighbours, their reports and the history are not.
-- **"Can one farmer trigger an outbreak?"** No. It takes at least 3 farms and 2 farmers, and then an admin.
+- **"Can one farmer trigger an outbreak?"** No. It takes at least 3 farms and 3 farmers, and then an admin.
 - **"What if the model is wrong?"** Scans below 80% wait for a person, and every outbreak is reviewed before an alert.

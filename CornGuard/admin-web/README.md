@@ -45,4 +45,5 @@ npm run build      # type-check + production build in dist/
 - a wrong password shows an error
 - a non-admin is refused
 - the admin dashboard, scan, post, comment and user lists, and the map all load
-- a barangay reaching Moderate, then Severe, sends one automatic push each to the emulator
+- a barangay reaching Moderate, then Severe, sends one automatic push each to the emulator (an earlier version; an admin
+  must now confirm each one first)

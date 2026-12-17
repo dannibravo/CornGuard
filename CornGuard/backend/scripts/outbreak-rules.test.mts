@@ -167,8 +167,9 @@ test("farmers: one farmer can't raise a level, however many farms", () => {
   const level = (farms: number, farmers: number) =>
     classifyOutbreak({ farms, farmers, score: farms, baseline: 2.5, status: "provisional" }).tier;
   assert.equal(level(10, 1), "mild"); // one farmer, 10 farms
-  assert.equal(level(5, 2), "moderate"); // 2 farmers, 5 farms: Moderate (5) but not Severe (needs 3 farmers)
-  assert.equal(level(8, 2), "moderate");
+  assert.equal(level(5, 2), "mild"); // enough farms for Moderate (5), but it needs 3 farmers
+  assert.equal(level(8, 2), "mild"); // enough farms for Severe (8), still only 2 farmers
+  assert.equal(level(5, 3), "moderate");
   assert.equal(level(8, 3), "severe");
   assert.equal(level(4, 4), "mild"); // enough farmers, too few farms (Moderate at 5)
 });

@@ -26,6 +26,67 @@ Newest entry first.
 
 ---
 
+## [2026-12-17] - Wording matched to the current paper
+
+Admin web text and docs. No rule, schema, API or app behaviour change.
+
+**Why:** a check of the paper's requirements (3.3) and alert rules (3.4.5) against the code found text that still described automatic alerts, a limit of 5 farms and no password reset.
+
+### 1. Files: `CornGuard/admin-web/src/pages/DashboardPage.tsx`, `MapPage.tsx`, `LoginPage.tsx`, `src/components/Layout.tsx`
+* Say that a rise is detected automatically, but farmers are alerted only after an admin confirms it, and by distance from the reports.
+
+### 2. Docs
+* `CornGuard/README.md`, `CornGuard/admin-web/README.md`, `docs/TESTING_GUIDE.md`: the admin confirmation step. The guide also has the new alert text and farmer minimums.
+* `docs/OUTBREAK_DETECTION_METHOD.md`: up to 10 farms per account.
+* `.claude/API_CONTRACT.md`, `.claude/CLAUDE.md`: password reset by emailed code is built.
+
+**Unchanged:** the outbreak rules, alert distances, farm limit and sign-in code.
+
+---
+
+## [2026-12-17] - Moderate needs 3 different farmers
+
+Backend, admin web text and docs. No schema or API change. Takes effect only after the backend is deployed.
+
+**Why:** the expert (Regner T. Pinohon) advised 3 farmers instead of 2, because farms with one owner are not independent evidence. Answers received online; the signed form is expected on 18 December 2026.
+
+### 1. File: `CornGuard/backend/convex/lib/outbreakRules.ts`
+* `OUTBREAK_RULES.minModerateFarmers`: 2 is now 3.
+
+### 2. File: `CornGuard/backend/scripts/outbreak-rules.test.mts`
+* The farmer-minimum test expects Mild with 2 farmers and Moderate with 3.
+
+### 3. File: `CornGuard/admin-web/src/pages/MapPage.tsx`
+* The Moderate rule text says 3 farmers.
+
+### 4. Docs
+* `docs/OUTBREAK_DETECTION_METHOD.md`, `docs/OUTBREAK_ALERT_TRIGGER.md`, `OUTBREAK_THRESHOLD_AND_DURATION.md`, `.claude/MASTER_DEVELOPMENT_CONTEXT.md`, the two demo guides and decision gate D-07: the new rule, marked as awaiting signature.
+
+**Unchanged:** Severe, the 2x and 3x ratios, the farm minimums, scores, warm-up, baseline, alert distances and review periods.
+
+---
+
+## [2026-12-17] - Severe alert says "Potential outbreak"
+
+Backend. No schema, API or model change. Takes effect only after the backend is deployed.
+
+**Why:** "Confirmed outbreak" sounded like an official declaration, which belongs to the Department of Agriculture. Requested by the team.
+
+### 1. File: `CornGuard/backend/convex/outbreakAlerts.ts`
+* `TEMPLATES.severe`: the title is now "Potential outbreak: {disease} in {barangay}", and the message says a potential outbreak was found.
+* `TEMPLATES`: new `reviewed` line for each level. Severe says "Reports checked by CornGuard admins on {date}. Not an official DA declaration."
+* `sendOutbreak`: uses the level's `reviewed` line.
+
+### 2. File: `CornGuard/backend/scripts/smoke-test.mjs`
+* The Severe alert check expects the new title.
+
+### 3. File: `docs/OUTBREAK_ALERT_TRIGGER.md`
+* The new title and message.
+
+**Unchanged:** the Moderate alert, the thresholds, the admin review, who is alerted, and alerts already sent.
+
+---
+
 ## [2026-12-17] - Demo day guide: clear farm labels
 
 Docs only. No code, schema, API or model change.

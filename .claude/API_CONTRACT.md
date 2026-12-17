@@ -22,8 +22,8 @@ the tables are in `backend/convex/schema.ts`.
 - **Errors:** functions throw `ConvexError` with a message for the client to show.
 - **HTTP routes:** only Convex Auth's (`http.ts`: `auth.addHttpRoutes`).
 - **Authentication:** Convex Auth, Password provider; sign-up sends a 6-digit email code
-  (`emailOtp.ts`, 15 minutes, single use). Passwords at least 8 characters. Password reset is not
-  configured.
+  (`emailOtp.ts`, 15 minutes, single use). Passwords at least 8 characters. Password reset
+  emails the same kind of code (`flow: "reset"`, then `"reset-verification"`).
 - **Access guards** (`lib/access.ts`), called at the top of each handler:
   - `currentUserId`: reads who is signed in; these queries return an empty or null result when signed out.
   - `requireUser`: must be signed in.

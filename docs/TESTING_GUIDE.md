@@ -821,19 +821,19 @@ The result sheet slides up after every scan, and when a History item is tapped.
 
 ### 3.10 Notifications
 
-#### M-NOTIF-01 · Automatic alerts: Moderate (awareness) and Severe (potential-outbreak warning)
+#### M-NOTIF-01 · Alerts after admin confirmation: Moderate (awareness) and Severe (potential-outbreak warning)
 **Platform:** 📱 Mobile app + 💻 Web
 **Steps:**
 1. On the phone, sign in as the demo farmer (profile barangay Poblacion, Valencia), then go to the phone's home screen.
 2. Give Poblacion past data (section 2.5): `node scripts/alert-scenarios.mjs history Poblacion "City of Valencia"` (6 weeks of healthy scans: baseline 0 for every disease).
-3. Share confident (80%+) scans of one disease in Poblacion from **three** demo accounts (`scan 1`, `scan 3`, `scan 4` …), so the barangay reaches **Moderate**. Wait about a minute and check the phone.
-4. Share from **two more** accounts (five farms in total) so it reaches **Severe**. Wait about a minute and check the phone again.
+3. Share confident (80%+) scans of one disease in Poblacion from **three** demo accounts (`scan 1`, `scan 3`, `scan 4` …), so the barangay reaches **Moderate**. On the website, open **Outbreaks**, review it and confirm it. Wait about a minute and check the phone.
+4. Share from **two more** accounts (five farms in total) so it reaches **Severe**. Confirm it on the website too. Wait about a minute and check the phone again.
 5. Tap each notification.
 **Expected result:**
-- After step 3: "Northern Leaf Blight cases rising in Poblacion — More corn farms than usual in Poblacion, City of Valencia, near you, have reported Northern Leaf Blight this week. Check your field and the outbreak map." It uses the "Disease Awareness" channel (normal priority, amber).
-- After step 4: "Potential outbreak: Northern Leaf Blight near you — Reports of Northern Leaf Blight in Poblacion, City of Valencia, close to your farm, are far above the usual level for this area. Inspect your crops and take precautions. See the outbreak map for details." It pops up (high priority, red, "Outbreak Alerts" channel).
+- After step 3: "Confirmed: Northern Leaf Blight cases rising in Poblacion — More corn farms than usual in Poblacion, City of Valencia have reported Northern Leaf Blight, [distance from the farm, or 'in or near your barangay']. Check your field." It uses the "Disease Awareness" channel (normal priority, amber).
+- After step 4: "Potential outbreak: Northern Leaf Blight in Poblacion — A potential Northern Leaf Blight outbreak was found in Poblacion, City of Valencia, [distance]. Inspect your crops and take precautions. Reports checked by CornGuard admins on [date]. Not an official DA declaration." It pops up (high priority, red, "Outbreak Alerts" channel).
 - Tapping either opens CornGuard on the Outbreak Map. In the app's notification inbox the awareness notice has an amber warning icon and the warning a red one.
-**Explanation:** Alerts are sent automatically, with no admin step, once the barangay has a baseline. Only verified scans count toward a level, so the evidence is checked before the level is reached.
+**Explanation:** A rise is detected automatically once the barangay has a baseline, but no farmer is alerted until an admin confirms it. Only verified scans count toward a level, so the evidence is checked before the level is reached.
 **Error/edge cases:**
 - **Without step 2** (a barangay with no history), the same scans leave its outbreak status **Undetermined** and **no notification** is sent (M-NOTIF-04).
 - Where a disease is normally reported, more farms are needed: with a baseline of 2 farms a week, Moderate needs 4 farms and Severe 6.
@@ -942,7 +942,7 @@ The result sheet slides up after every scan, and when a History item is tapped.
 #### W-DASH-02 · "How alerts work" box
 **Platform:** 💻 Web
 **Steps:** 1. Read the "How alerts work" box. 2. Click the "Outbreaks" and "Review" links in it.
-**Expected result:** It explains that alerts go out automatically (Moderate = awareness notice, Severe = outbreak warning) to farmers in the barangay and the bordering ones, and that a level isn't repeated within 14 days. The links open those pages.
+**Expected result:** It explains that alerts go out only after an admin confirms the outbreak (Moderate = awareness notice, Severe = potential-outbreak warning) to farmers near the reports, and that a level isn't repeated within 14 days. The links open those pages.
 **Result:** ☐ Pass ☐ Fail — Notes: ____________
 
 ---
@@ -1107,17 +1107,17 @@ The result sheet slides up after every scan, and when a History item is tapped.
 
 ## 5. End-to-end scenarios 📱 + 💻
 
-#### E-01 · From scans to automatic alerts
+#### E-01 · From scans to confirmed alerts
 **Platform:** 📱 Mobile app + 💻 Web
 **Steps:**
 1. Phone: sign in as `demo@cornguard.app`, stay signed in, leave the phone on the home screen.
 2. Website or app: open the map popup for Poblacion, City of Valencia. If it has no history yet, its status is "Undetermined · Collecting data". Give it past data: `node scripts/alert-scenarios.mjs history Poblacion "City of Valencia"`. The popup now shows a level; on the website the disease line reads "N farm(s) reported it in the last 7 days. Normal: less than 1 a week."
-3. From three demo accounts (demo2, demo3, demo4), share one confident (80%+) scan each of the same disease in Poblacion. Wait about a minute. Phone: the awareness notice arrives ("… cases rising in Poblacion").
-4. From two more accounts (demo5, demo6), share one more each (five farms in total). Wait about a minute. (Shortcut for steps 2–4: run `node scripts/seed-map-demo.mjs`; it may send only the Severe warning if the level jumps straight from Mild.)
+3. From three demo accounts (demo2, demo3, demo4), share one confident (80%+) scan each of the same disease in Poblacion. Website: confirm the pending outbreak under **Outbreaks**. Wait about a minute. Phone: the awareness notice arrives ("… cases rising in Poblacion").
+4. From two more accounts (demo5, demo6), share one more each (five farms in total). Website: confirm it again at the Severe level. Wait about a minute. (Shortcut for steps 2–4: run `node scripts/seed-map-demo.mjs`; it may send only the Severe warning if the level jumps straight from Mild.)
 5. Phone: the potential-outbreak warning arrives; tap it. The Outbreak Map shows red, softly pulsing "B" markers in Valencia.
 6. Website: Outbreaks lists a MODERATE and a SEVERE alert for Poblacion, both SENT, and the Dashboard's "Alerts sent (14 days)" counts them.
-**Expected result:** Each step behaves as described. Nobody had to approve anything on the website.
-**Explanation:** This is the core flow: history → baseline → verified scans this week compared with it → automatic alerts to farmers nearby.
+**Expected result:** Each step behaves as described. No farmer is alerted before an admin confirms.
+**Explanation:** This is the core flow: history → baseline → verified scans this week compared with it → admin review → alerts to farmers nearby.
 **Result:** ☐ Pass ☐ Fail — Notes: ____________
 
 #### E-02 · Moderation round trip
@@ -1180,8 +1180,8 @@ Method and sources: [OUTBREAK_DETECTION_METHOD.md](OUTBREAK_DETECTION_METHOD.md)
 
 | Level | Rule | Map dot |
 |---|---|---|
-| **Severe** | At least **3×** the baseline **and** at least 5 different farms, weighted score 4 or more | Large red marker, softly pulsing — reaching it sends an automatic potential-outbreak warning |
-| **Moderate** | At least **2×** the baseline **and** at least 3 different farms, weighted score 2 or more | Medium amber marker — reaching it sends an automatic awareness notice |
+| **Severe** | At least **3×** the baseline **and** at least 5 different farms from 3 farmers, weighted score 4 or more | Large red marker, softly pulsing, once an admin confirms it; a potential-outbreak warning is then sent |
+| **Moderate** | At least **2×** the baseline **and** at least 3 different farms from 3 farmers, weighted score 2 or more | Medium amber marker, once an admin confirms it; an awareness notice is then sent |
 | **Mild** | Verified reports below those levels | Small green marker |
 | **Undetermined** | The barangay is still collecting data | Small green marker; popup says "Outbreak status: UNDETERMINED" |
 | *(1–4 weeks old)* | No longer counted | Small faded grey marker; gone after 4 weeks |
@@ -1194,7 +1194,7 @@ Method and sources: [OUTBREAK_DETECTION_METHOD.md](OUTBREAK_DETECTION_METHOD.md)
 One farmer's repeat scans can never raise the level, because Moderate and Severe both need several farms.
 
 Marker shape and letter show the disease: circle "B" Northern Leaf Blight, square "R" Common Rust, diamond "G" Gray Leaf Spot. Healthy scans and scans from suspended accounts never count and are never shown.
-Alerts are sent automatically when a level goes **up** (Moderate → awareness notice, Severe → potential-outbreak warning), never while a barangay is collecting data, to farmers in that barangay and the ones bordering it, and the same level isn't repeated there for that disease within 14 days. There is no manual alert. These thresholds are development values, pending validation by agricultural experts (D-07).
+When a level goes **up**, an admin reviews it. Once confirmed, alerts are sent (Moderate → awareness notice, Severe → potential-outbreak warning), never while a barangay is collecting data, to farmers with a farm within 2 km of the reports (5 km for Common Rust) or, with no recorded farm, in that barangay and the ones bordering it, and the same level isn't repeated there for that disease within 14 days. There is no manual alert. These thresholds are development values, pending validation by agricultural experts (D-07).
 
 ### 6.3 Glossary
 

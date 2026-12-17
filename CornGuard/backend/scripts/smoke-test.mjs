@@ -386,7 +386,7 @@ if (pendingId) {
     spikeStat?.severityTier === "severe" && spikeStat?.validation === "confirmed" && spikeStat?.isActiveOutbreak, statText(spikeStat));
   const sent = await outbreakTitles();
   check("each farmer alert sent is a confirmed one (test barangays may have no recipients)",
-    sent.length === (blight[0]?.recipientsNotified ?? 0) && sent.every((n) => n.title.startsWith("Confirmed outbreak")),
+    sent.length === (blight[0]?.recipientsNotified ?? 0) && sent.every((n) => n.title.startsWith("Potential outbreak")),
     `${sent.length} sent: ${sent.map((n) => n.title).join(" | ") || "none"}`);
   await expectError("a confirmed outbreak can't be decided again (no duplicate alert)",
     () => admin.mutation(api.admin.approveOutbreak, { outbreakId: pendingId }));

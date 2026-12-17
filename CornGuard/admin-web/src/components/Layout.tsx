@@ -11,7 +11,7 @@ const DRAWER_QUERY = '(max-width: 1023.98px)';
 
 const PAGE_META: Record<string, { title: string; subtitle: string }> = {
   '/': { title: 'Dashboard', subtitle: 'What needs your attention across CornGuard' },
-  '/outbreaks': { title: 'Outbreak Alerts', subtitle: 'Automatic disease alerts and their push delivery' },
+  '/outbreaks': { title: 'Outbreak Alerts', subtitle: 'Review potential outbreaks and track alert delivery' },
   '/moderation': { title: 'Review & Moderation', subtitle: 'Verify leaf scans and moderate community content' },
   '/users': { title: 'User Management', subtitle: 'Farmer and admin accounts' },
   '/map': { title: 'Outbreak Map', subtitle: 'Verified reports and outbreak levels across Bukidnon' },

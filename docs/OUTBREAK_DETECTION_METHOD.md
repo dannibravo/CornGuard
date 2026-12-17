@@ -17,7 +17,14 @@ This explains how CornGuard assigns a barangay's **outbreak level** for a corn d
 >   * alert distance (§2.5)
 >   * review periods: must not block a response to a worsening situation
 >
-> The values below are still the ones in the code.
+> **Expert follow-up (answers received online; signature expected 18 December 2026, not yet signed):** same reviewer, on the farm and farmer minimums only.
+>
+> * **Moderate:** 3 farms and 2 times the usual are fine, but from **3 different farmers** instead of 2. Farms with one owner share the same seed, fertilizer and care, so they are not independent evidence. **Applied in the code on 2026-12-17, not yet deployed.**
+> * **Severe:** agreed as set (5 farms, 3 farmers, 3 times the usual).
+> * **Basis given:** field experience and MAO practice. The MAO has no formal number for an outbreak, so this is expert judgment, not field data.
+> * **Concerns raised:** how 3 times is computed when the usual number is zero or very small (the minimum farm counts then decide), and that rust and leaf blight rise every year at the start of the rainy season (not solved, see §4).
+>
+> The other recommended changes above have no replacement values and are not applied. The values below are the ones in the code.
 
 ## 1. Starting point
 
@@ -37,7 +44,7 @@ For one barangay and one disease:
 
 1. **What counts.** Only **verified** scans count: confident scans with a photo (auto-verified) or scans an admin verified. Scans from suspended accounts never count. A scan counts in the barangay of the **farm it was shared from** (My Farms), or else in the farmer's Settings barangay.
    - **Farms:** the number of different **farms** that reported the disease. A scan shared from a My Farms farm counts as that farm; a scan without a farm counts as the farmer's account. A farmer with three farms in different places counts three times; repeat scans from one farm count once (since 2026-12-02; before that each account counted once).
-   - **Farmers:** the number of different farmers (accounts) behind those farms. Moderate needs at least **2** and Severe at least **3**, so one farmer can never raise a level alone, however many farms they have. The app shares a scan only from one of the farmer's registered farms (My Farms, at most 5 per account); a share without a farm (older app versions) counts as the farmer's account.
+   - **Farmers:** the number of different farmers (accounts) behind those farms. Moderate and Severe both need at least **3**, so one or two farmers can never raise a level alone, however many farms they have. The app shares a scan only from one of the farmer's registered farms (My Farms, at most 10 per account); a share without a farm (older app versions) counts as the farmer's account.
    - **Score:** each scan adds a weight from the model's confidence: 80%+ = 1.0, 60–79% = 0.6, below 60% = 0.3.
 2. **Collecting data (warm-up).** Detection starts only when the barangay has **both**:
    - at least **4 weeks** since its first verified scan, and
@@ -56,7 +63,7 @@ For one barangay and one disease:
 | Level | Rule | Notification (after admin confirmation, §2.1) |
 |---|---|---|
 | **Severe** | farms ≥ **3 × baseline** and ≥ **5 farms** from ≥ **3 farmers**, score ≥ 4 | Potential-outbreak warning |
-| **Moderate** | farms ≥ **2 × baseline** and ≥ **3 farms** from ≥ **2 farmers**, score ≥ 2 | Awareness notice |
+| **Moderate** | farms ≥ **2 × baseline** and ≥ **3 farms** from ≥ **3 farmers**, score ≥ 2 | Awareness notice |
 | **Mild** | verified reports below those levels | none |
 | **Undetermined** | still collecting data | none |
 
@@ -94,7 +101,7 @@ The panel asked whether 60% is the outbreak threshold. It is not. Three differen
 |---|---|---|---|
 | **60%** | The AI's confidence in **one photo** | Below 60% the app asks the farmer to retake the photo. A shared scan at 60–79% weighs 0.6 in the score, below 60% only 0.3. | `ConfidenceBand.kt` (`RETAKE_BELOW`), `OUTBREAK_RULES` weights |
 | **80%** | The AI's confidence in **one photo** | A shared scan with a photo at 80% or higher is verified automatically; below that, an admin verifies it before it counts. | `ConfidenceBand.kt` (`AUTO_VERIFY_AT`), `diagnosisRecords.ts` |
-| **2× / 3× the baseline, with at least 3 / 5 farms from 2 / 3 farmers** | How many **farms** in a barangay reported a disease this week, compared with that barangay's normal week | Moderate / Severe: opens an admin review; once confirmed, it is shown on the map and nearby farmers are alerted. | `OUTBREAK_RULES` (`lib/outbreakRules.ts`) |
+| **2× / 3× the baseline, with at least 3 / 5 farms from at least 3 farmers** | How many **farms** in a barangay reported a disease this week, compared with that barangay's normal week | Moderate / Severe: opens an admin review; once confirmed, it is shown on the map and nearby farmers are alerted. | `OUTBREAK_RULES` (`lib/outbreakRules.ts`) |
 
 So a single photo at 95% never makes an outbreak by itself, and an outbreak never depends on one photo's percentage. The first two numbers decide whether a **report** can be trusted; the third decides whether **many trusted reports** are more than usual.
 
@@ -111,7 +118,7 @@ Example: Barangay A, Common Rust, earlier weeks (farms reporting rust):
 1. Week 4 had no scans of any kind, so it is missing data and left out. Week 7 had scans but no rust, so it is a real 0.
 2. Plain average of the 7 weeks: (2+1+2+3+2+0+2) / 7 = 12 / 7 ≈ **1.7 farms per week**.
 3. Outbreak weeks are left out: a week is one if it had at least 2 × 1.7 = 3.4 farms and at least 3 farms. None did, so the baseline stays **1.7**.
-4. This week, Moderate needs at least 2 × 1.7 = 3.4, so **4 farms** (from at least 2 farmers), and Severe needs at least 3 × 1.7 = 5.1, so **6 farms** (from at least 3 farmers).
+4. This week, Moderate needs at least 2 × 1.7 = 3.4, so **4 farms** (from at least 3 farmers), and Severe needs at least 3 × 1.7 = 5.1, so **6 farms** (from at least 3 farmers).
 5. 3 farms report rust this week → **Mild** (normal for this barangay). 4 farms → **Moderate**, held as *Under review* until an admin confirms it.
 
 A barangay where rust is usually rare (baseline 0) reaches Moderate at the minimum of 3 farms, because 2 × 0 would otherwise make any single report an outbreak.
@@ -148,7 +155,7 @@ The distances are development values, set in `backend/convex/lib/alertDistance.t
 | **Outbreak weeks left out** of the baseline | **Added** | The normal level is estimated from non-epidemic weeks only (Serfling 1963), and past outbreaks are kept from inflating the expected level (Farrington et al. 1996; Noufaily et al. 2013 show that outbreaks left in the baseline reduce the detection of later ones). CornGuard uses the simplest form: leave out weeks that were at least Moderate, in one pass. Without this the baseline "creeps" up after every outbreak. |
 | **2× / 3× the baseline** | **Revised** from a Poisson test | Simple to explain and audit: "reports at least twice / three times the usual weekly level". Development values (D-07). |
 | **Farm as the counting unit** (a scan's My Farms farm, else its account) | **Revised** from one per account (2026-12-02) | Plant-health surveillance surveys a place of production or production site (IPPC ISPM 5 glossary, "survey"; ISPM 10, pest-free place of production / production site as separate units), and plant-disease prevalence is the share of affected plots or fields (Nutter et al. glossary). WOAH's "epidemiological unit" is a group with the same chance of exposure, typically a herd or flock, not its owner. A farmer's farms in different places are exposed separately, so each is its own unit. |
-| **Minimum different farmers** 2 / 3 | **Added** (2026-12-02) | Farms are counted per farm, so a level also needs independent reporters: one person's reports are not independent evidence (Brown et al. 2020 on validating citizen reports). Moderate needs 2 farmers, Severe 3. |
+| **Minimum different farmers** 3 / 3 | **Added** (2026-12-02), Moderate **revised** from 2 to 3 (2026-12-17) | Farms are counted per farm, so a level also needs independent reporters: one person's reports are not independent evidence (Brown et al. 2020 on validating citizen reports). Moderate and Severe both need 3 farmers. The expert advised 3 for Moderate, because farms with one owner share seed, fertilizer and care (follow-up form, awaiting signature). |
 | **Minimum farms** 3 / 5 | Kept (raised) | Several **independent** reporters are needed, so one farmer can't raise an alert, and a tiny or zero baseline can't make 1–2 reports look like a 200% increase. Standard implementations also use a minimum-count guard (R `surveillance`, `algo.farrington`). |
 | **Confidence weights** 1.0 / 0.6 / 0.3 and **score** ≥ 2 / ≥ 4 | Kept | They measure the **strength of evidence**, like the *confirmed / probable / suspected* case classification used in disease surveillance. Calibrated to the model's confidence range (its top score is near 92.5%). Development values (D-07). |
 | **Admin approval** before farmers are alerted | **Kept** (restored 12-03) | Alerts were briefly automatic. On the instructor's later feedback, a potential outbreak is now confirmed by an admin before it is shown in orange/red or alerted (§2.1). Automatic detection still finds it within one scan; the admin checks the evidence, so a misclassified photo or a single burst of reports can't alarm a whole barangay. The cost is a delay until an admin reviews it; admins are emailed at once. |
@@ -161,12 +168,13 @@ The distances are development values, set in `backend/convex/lib/alertDistance.t
 
 1. **No outbreak alerts in the first weeks.** Every barangay starts in "collecting data", so for about the first 4 weeks after launch (and after a new barangay's first scan) no alerts are sent there, even if there is a real spike.
 2. **App growth can look like disease growth.** As more farmers install the app, more reports come in. The minimum farm counts limit this; comparing the *share* of scans that show a disease would remove it, and is a possible improvement.
-3. **Short, provisional baselines.** 4–12 weeks can't represent Bukidnon's cropping seasons. Once there are 2 or more years of data, the baseline should come from the same weeks of earlier years (Farrington et al. 1996). A starting baseline from MAO / DA-RCPC records would also help.
-4. **Reports are voluntary.** Farmers choose which leaves to scan and share. The level is an indication to investigate, not a measured prevalence.
-5. **Outbreak weeks are judged against the plain average.** A long outbreak (more than about a third of the 12 weeks) raises that average enough that some of its weeks may not be flagged. The statistical methods above handle this with models; CornGuard keeps the one-pass rule because it is easy to explain.
-6. **Borrowed baselines are less specific.** A barangay may differ from its neighbours (more or less corn, different varieties). Neighbour data is picked up when the barangay recomputes (with its own scans, and nightly), so it can be up to a day behind.
-7. **Model errors.** Misclassified scans that are confident enough to auto-verify are only caught when an admin reviews them.
-8. **All numbers are development values** (warm-up weeks and scans, 7-day window, 12 baseline weeks, 2× / 3×, minimum farms, weights, scores) until a plant pathologist or a DA-BPI / MAO crop protection officer approves them (D-07). They are all set in one place (`OUTBREAK_RULES`).
+3. **Yearly seasonal rises.** Rust and leaf blight rise every year at the start of the rainy season (expert follow-up). A 12-week baseline does not know this, so it may flag the usual yearly rise. The admin review is the only check on this for now.
+4. **Short, provisional baselines.** 4–12 weeks can't represent Bukidnon's cropping seasons. Once there are 2 or more years of data, the baseline should come from the same weeks of earlier years (Farrington et al. 1996). A starting baseline from MAO / DA-RCPC records would also help.
+5. **Reports are voluntary.** Farmers choose which leaves to scan and share. The level is an indication to investigate, not a measured prevalence.
+6. **Outbreak weeks are judged against the plain average.** A long outbreak (more than about a third of the 12 weeks) raises that average enough that some of its weeks may not be flagged. The statistical methods above handle this with models; CornGuard keeps the one-pass rule because it is easy to explain.
+7. **Borrowed baselines are less specific.** A barangay may differ from its neighbours (more or less corn, different varieties). Neighbour data is picked up when the barangay recomputes (with its own scans, and nightly), so it can be up to a day behind.
+8. **Model errors.** Misclassified scans that are confident enough to auto-verify are only caught when an admin reviews them.
+9. **All numbers are development values** (warm-up weeks and scans, 7-day window, 12 baseline weeks, 2× / 3×, minimum farms, weights, scores) until a plant pathologist or a DA-BPI / MAO crop protection officer approves them (D-07). They are all set in one place (`OUTBREAK_RULES`).
 
 ## 5. Sources
 

@@ -114,7 +114,7 @@ Keep the current numbers and name the two levels clearly.
 
 | Name | All of these, in one barangay, for one disease, in 7 days | Who decides | Farmers get |
 |---|---|---|---|
-| **Alert** (Moderate) | ≥ 2 × usual, ≥ 3 farms, ≥ 2 farmers, score ≥ 2 | Admin confirms | Awareness notice |
+| **Alert** (Moderate) | ≥ 2 × usual, ≥ 3 farms, ≥ 3 farmers, score ≥ 2 | Admin confirms | Awareness notice |
 | **Outbreak** (Severe) | ≥ 3 × usual, ≥ 5 farms, ≥ 3 farmers, score ≥ 4 | Admin confirms | Outbreak warning |
 
 Only verified scans count, and an area still collecting data cannot be declared (unchanged).
@@ -244,12 +244,12 @@ confirmed in week 4 and records no end.
 
 | # | Question | Our proposal | Answer |
 |---|---|---|---|
-| 1 | Is 3 times the usual number, with at least 5 farms from 3 farmers in 7 days, reasonable for an outbreak? | Yes | |
-| 2 | Is 2 times the usual number, with at least 3 farms from 2 farmers, reasonable for an alert? | Yes | |
+| 1 | Is 3 times the usual number, with at least 5 farms from 3 farmers in 7 days, reasonable for an outbreak? | Yes | Yes (follow-up, awaiting signature) |
+| 2 | Is 2 times the usual number, with at least 3 farms from 2 farmers, reasonable for an alert? | Yes | Change to 3 farmers (follow-up, awaiting signature) |
 | 3 | How many days does one infection cycle take in Bukidnon conditions, at most, for each disease? | Common Rust: 14. Northern Leaf Blight: ? Gray Leaf Spot: ? | |
 | 4 | Is 4 quiet weeks enough before calling an outbreak over? Should it differ by disease? | 4 weeks for all, unless answer 3 is above 14 days | |
 | 5 | Should someone inspect a field before an outbreak is closed? | Only when there are few or no scans | |
-| 6 | Does the Municipal Agriculture Office or RCPC already use an outbreak threshold for corn? | If yes, use theirs | |
+| 6 | Does the Municipal Agriculture Office or RCPC already use an outbreak threshold for corn? | If yes, use theirs | The MAO has no formal number (follow-up, awaiting signature) |
 
 **Approval**
 

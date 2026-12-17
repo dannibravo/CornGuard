@@ -62,7 +62,7 @@ Two domains, plus the admin website. The offline domain never calls the online o
   any kind. With fewer than 12 data weeks it is `provisional`. A barangay still collecting may
   borrow its neighbours' baseline after its warm-up.
 - **Evidence weight** of a scan from model confidence: 1.0 at 80% or more, 0.6 at 60-80%, 0.3 below.
-- **Moderate:** at least 2x the baseline, at least 3 farms from at least 2 farmers, weighted score at least 2.
+- **Moderate:** at least 2x the baseline, at least 3 farms from at least 3 farmers, weighted score at least 2.
 - **Severe:** at least 3x the baseline, at least 5 farms from at least 3 farmers, weighted score at least 4.
 - **Review:** a rejection holds the same or a lower level for 14 days unless more farms report.
 - **Not built:** a rule for when an outbreak is over (`OUTBREAK_THRESHOLD_AND_DURATION.md`, proposed).

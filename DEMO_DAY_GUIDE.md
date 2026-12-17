@@ -229,7 +229,8 @@ Only for another run. Run one line at a time. The real emails are on ADY-117.
 
 **Why three farms?**
 One sick plant is not an outbreak. The system waits for at least 3 farms with the same disease in 7 days, from at least
-2 farmers.
+3 different farmers. (The live backend still accepts 2 farmers until the 17 December change is deployed. The demo uses 3
+accounts, so it works either way.)
 
 **Why simulated past scans?**
 The system must know what is normal for a barangay before it can say "too many". It needs at least 4 weeks and 10 scans.
@@ -284,7 +285,7 @@ login and the photo `demo-common_rust.jpg`. It is not in this repository, so the
 | Question | Short answer |
 |---|---|
 | Did you declare an outbreak? | No. An admin confirmed a potential outbreak. Official declaration belongs to the government. |
-| Can one farmer trigger it? | No. It takes 3 farms, 2 farmers and an admin. |
+| Can one farmer trigger it? | No. It takes 3 farms, 3 farmers and an admin. |
 | Does it work offline? | Scanning does. Sharing and alerts need internet. |
 | Do you send SMS? | No. Alerts are app notifications. |
 | Are the limits and distances final? | No. The expert approved the 7-day window and the 80% level as set, and asked for changes to other values. |

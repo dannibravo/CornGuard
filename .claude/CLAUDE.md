@@ -108,15 +108,11 @@ Full roster: [.claude/TEAM.md](TEAM.md) and [.claude/TEAM_RESPONSIBILITIES.md](T
     to the Municipal Agriculture Office (`OUTBREAK_DECLARATION_AND_MAO_REFERRAL.md`, proposed).
   * "Approved by" is still blank for D-13 and in `docs/DEMO_FARM_AREA_METHOD.md`, and for D-07
     in `docs/OUTBREAK_DETECTION_METHOD.md`.
-  * Password reset is not available (it needs an email provider). Bisaya strings need a
-    translator. An in-app large-text setting is not built.
+  * Bisaya strings need a translator. An in-app large-text setting is not built.
   * Whole-plant or whole-scene photos of healthy corn are still misread (field healthy 3/9 as
     whole photos), and water drops can read as rust. One leaf filling the box reads correctly
     (10/10 on a phone). See `docs/ML_V5_PHONE_TEST.md`. The fix chosen on 2026-11-27 is guided
     one-leaf capture, not new data or retraining.
-  * `CornGuard/README.md` and `CornGuard/admin-web/README.md` still say alerts are sent
-    automatically. The code has an admin confirmation step (`backend/convex/lib/outbreakValidation.ts`,
-    `docs/OUTBREAK_ALERT_TRIGGER.md`); trust the code.
   * `CornGuard/claude/*` is partly out of date: it still describes Firebase and the original
     three-person plan, `15_CLAUDE.md` forbids a web admin dashboard that now exists, and D-03
     still says a farm's location is private (replaced in December 2026, see `lib/mapPrivacy.ts`). D-04

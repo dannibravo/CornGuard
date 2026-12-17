@@ -128,7 +128,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
           <p>Review leaf scans, monitor outbreak alerts and keep the farmer community healthy across Bukidnon.</p>
           <ul>
             <li><Icon name="map" size={18} /> Live outbreak map</li>
-            <li><Icon name="alert" size={18} /> Automatic disease alerts</li>
+            <li><Icon name="alert" size={18} /> Potential outbreak detection and review</li>
             <li><Icon name="shield" size={18} /> Scan & community moderation</li>
           </ul>
         </div>

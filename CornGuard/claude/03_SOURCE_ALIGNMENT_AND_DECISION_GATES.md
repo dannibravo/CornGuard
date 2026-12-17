@@ -214,6 +214,16 @@ Implement a configurable rule structure and use clearly marked development-only 
   - review periods
 - **Status:** the values stay development values. Details: `docs/OUTBREAK_DETECTION_METHOD.md`.
 
+### Expert follow-up (2026-12-17, awaiting signature)
+- **Reviewer:** the same. Answers received online; the form is to be signed on 18 December 2026.
+- **Moderate:** change to 3 farms from **3 different farmers** (was 2), at 2 times the usual.
+- **Severe:** agreed as set (5 farms, 3 farmers, 3 times the usual).
+- **Basis:** field experience and MAO practice. The MAO has no formal number for an outbreak.
+- **Applied:** `minModerateFarmers` is 3 in the code (2026-12-17), not yet deployed.
+- **Open:** file the signed form, then replace "awaiting signature" here and in
+  `docs/OUTBREAK_DETECTION_METHOD.md`. The yearly rise at the start of the rainy season is not
+  handled. The other recommended changes still have no replacement values.
+
 ---
 
 ## D-08 — Community Content Verification
