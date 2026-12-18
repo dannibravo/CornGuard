@@ -26,6 +26,29 @@ Newest entry first.
 
 ---
 
+## [2026-12-18] - Credit: Fabio worked on the model training commits
+
+Docs only. No code, model or history change.
+
+**Why:** the model training was done on Dave's laptop, so these commits carry only Dave's name.
+Fabio Joseph Tugonon worked on them too, and his co-authorship was not added at the time. The
+history is not rewritten: that would change the IDs of 253 commits on `develop` and the release
+tags, so the credit is recorded here instead.
+
+### 1. File: `.claude/TEAM.md`
+* Fabio Joseph Tugonon, "Work seen in the history": adds the model training commits below.
+
+**Commits credited** (author Dave Anthony Panes, with Fabio Joseph Tugonon as co-author):
+* `c9ab91f` (2026-09-21): ML training and export pipeline (dataset preparation to TFLite export)
+* `b1a90c9` (2026-09-24): the first trained model wired into the app
+* `1e773cf` (2026-11-22): the on-device corn gate model
+* `23e5a8d` (2026-11-28): the v5 field retraining pipeline
+* `0738f88` (2026-11-28): the v5 model bundled into the app
+
+**Unchanged:** the commits themselves and their authorship in `git log`.
+
+---
+
 ## [2026-12-18] - Handoff: build the app with the scan location fix
 
 Docs only.

@@ -49,7 +49,9 @@ Claude matches `git config user.name` against the **Git name** column. Add yours
 * **Work seen in the history:** UI redesign (earth palette, heatmap); five-tab navigation, Home
   area card, low-confidence retake and offline share queue; admin weekly reports and verification
   history; the verification audit trail; local-backend support for debug builds; the corn
-  gate/classifier photo test; design documents (multi-photo capture, scan review threshold,
+  gate/classifier photo test; model training with Dave on his laptop, so the commits carry only
+  Dave's name (`c9ab91f`, `b1a90c9`, `1e773cf`, `23e5a8d`, `0738f88`; recorded in
+  [FUNCTION_CHANGES.md](FUNCTION_CHANGES.md), 2026-12-18); design documents (multi-photo capture, scan review threshold,
   outbreak alert trigger, outbreak threshold and duration, MAO referral).
 * **Tooling:** uses Claude Code in this repository.
 
